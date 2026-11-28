@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /wiki/ai-knowledge/sources/
+
+Sitemap: https://antgwy.top/sitemap.xml

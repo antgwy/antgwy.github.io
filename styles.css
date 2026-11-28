@@ -1,13 +1,13 @@
 @font-face {
   font-family: 'OpenSansLight';
-  src: url("../fonts/OpenSans-Light-webfont.woff") format("woff"), url("../fonts/OpenSans-Light-webfont.ttf") format("truetype"), url("../fonts/OpenSans-Light-webfont.svg#OpenSansLight") format("svg");
+  src: url("fonts/OpenSans-Light-webfont.woff") format("woff");
   font-weight: normal;
   font-style: normal;
 }
 
 @font-face {
   font-family: 'OpenSansRegular';
-  src: url("../fonts/OpenSans-Regular-webfont.woff") format("woff"), url("../fonts/OpenSans-Regular-webfont.ttf") format("truetype"), url("../fonts/OpenSans-Regular-webfont.svg#OpenSansRegular") format("svg");
+  src: url("fonts/OpenSans-Regular-webfont.woff") format("woff");
   font-weight: normal;
   font-style: normal;
   -webkit-font-smoothing: antialiased;
