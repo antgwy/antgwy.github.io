@@ -73,9 +73,28 @@
 }
 
 @media screen and (max-width: 800px) {
-  /* Note's existing mobile header occupies the first 50px of the viewport. */
+  /* Note mobile: combined fixed header — agw on top (0–44px),
+     theme mobile navbar below it (44–94px). */
   .agw:has(+ #mobile-navbar) {
-    margin-top: 50px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    height: 44px;
+    margin-top: 0;
+  }
+  .agw:has(+ #mobile-navbar) a {
+    height: 44px;
+  }
+  body:has(#mobile-navbar) #mobile-navbar {
+    top: 44px;
+  }
+  body:has(#mobile-navbar) #mobile-panel {
+    margin-top: 94px;
+  }
+  html:has(body #mobile-navbar) {
+    scroll-padding-top: 104px;
   }
 }
 
