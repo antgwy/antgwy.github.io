@@ -78,3 +78,20 @@
     margin-top: 50px;
   }
 }
+
+@media screen and (max-width: 800px) {
+  /* Note drawer (Slideout) open: hide the agw strip (keep its layout box,
+     so the panel does not jump) and make the drawer fully opaque, so the
+     dark strip can never show through or overlap the drawer items. */
+  html.slideout-open .agw:has(+ #mobile-navbar) {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  html.slideout-open .agw:has(+ #mobile-navbar) * {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  body:has(#mobile-navbar) .mobile-menu.slideout-menu {
+    background-color: #f0f2f5;
+  }
+}
