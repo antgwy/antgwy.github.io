@@ -10,62 +10,247 @@
     <meta property="og:description" content="Wentao Yang (antgwy) 的个人主页：Note、Blog、Wiki 与联系方式。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://antgwy.top/">
-    <link rel="stylesheet" href="styles.css"> 
-    <style type="text/css">
-        p img {
-            width: 16px;
-            height: 16px;
-            margin-right: 5px;
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#16191D" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
+    <!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261204c"><!--/agw:css-->
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #16191D;
+        --surface: #1E2329;
+        --text: #E7E5DF;
+        --muted: #A8B0BA;
+        --accent: #F2C66D;
+        --line: color-mix(in srgb, var(--muted) 24%, transparent);
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          color-scheme: light;
+          --bg: #F8F7F4;
+          --surface: #FFFFFF;
+          --text: #242A31;
+          --muted: #59636F;
+          --accent: #855500;
         }
-        a {
-            font-family: ui-monospace, 'Ubuntu Mono', monospace;
-        }
-        .instagram-media,
-        .instagram-media-registered {
-            width: 100%;
-            max-width: 400px;
-        }
-        @media (min-width: 800px) {
-          #title {
-            margin-bottom: 64px !important;
-          }
-          .instagram-media,
-          .instagram-media-registered {
-              float: right;
-              max-width: 50% !important;
-          }
-          .first-paragraph {
-            display: inline;
-          }
-        }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.6 system-ui, sans-serif; }
+      main { width: min(760px, calc(100% - 32px)); margin: auto; padding-block: 32px 16px; }
+      h1, h2, p, ul { margin: 0; }
+      h1 { font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.08; letter-spacing: -.05em; }
+      h2 { font-size: 1rem; margin-bottom: 8px; }
+      a { color: var(--accent); text-underline-offset: .2em; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+      .agw a { height: 44px; }
+      .skip { position: absolute; z-index: 1; inset: 4px auto auto 8px; padding: 10px 16px; background: var(--surface); transform: translateY(-150%); }
+      .skip:focus { transform: none; }
+      .handle { color: var(--accent); font: 600 .875rem ui-monospace, monospace; }
+      .identity { color: var(--muted); margin-top: 8px; }
+      .identity a { display: inline-flex; align-items: center; min-height: 44px; }
+      .sites { margin-top: 24px; }
+      .cards, .details-grid, .platforms { display: grid; gap: 8px; }
+      .cards a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 56px;
+        padding: 12px 16px;
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        font-weight: 650;
+        text-decoration: none;
+      }
+      .cards a:hover { border-color: var(--accent); }
+      .cards span { color: var(--accent); }
+      .details-grid { gap: 24px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
+      .details-grid ul { list-style: none; padding: 0; }
+      .platforms { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+      .details-grid a { display: flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+      .platforms span { margin-inline-start: .35em; }
+      code { font-family: ui-monospace, monospace; }
+      details { margin-top: 24px; border-top: 1px solid var(--line); }
+      summary { align-content: center; min-height: 44px; color: var(--muted); font-size: 13px; cursor: pointer; }
+      details p { font-size: .875rem; color: var(--muted); overflow-wrap: anywhere; }
+      details p + p { margin-top: 8px; }
+      @media (min-width: 640px) {
+        main { padding-top: 56px; }
+        .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .cards a { min-height: 96px; }
+        .details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (min-width: 1024px) {
+        main { padding-top: 80px; }
+        .sites { margin-top: 40px; }
+      }
     </style>
-  <!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261204c"><!--/agw:css-->
+    <style id="constellation-style">
+      .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: center; }
+      #constellation { display: block; width: 100%; height: 72px; pointer-events: none; }
+      @media (min-width: 640px) {
+        .hero { grid-template-columns: minmax(0, 1fr) 32%; }
+        #constellation { height: 128px; }
+      }
+      @media (min-width: 1024px) {
+        #constellation { height: 152px; }
+      }
+    </style>
   </head>
   <body>
+    <a class="skip" href="#main">跳到主要内容</a>
     <!--agw:top--><nav class="agw" aria-label="全站导航"><a class="agw-brand" href="/">antgwy.top</a><a href="/" aria-current="page">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:top-->
-    <div class="wrapper">
-      <section>
-        <div id="title">
+    <main id="main" tabindex="-1">
+      <header class="hero">
+        <div>
+          <p class="handle">antgwy</p>
           <h1>Wentao Yang</h1>
+          <p class="identity">This page belongs to <a href="https://antgwy.top">this person</a>.</p>
         </div>
-        <p class="first-paragraph">This page belongs to <a href="https://antgwy.top">this person</a>. antgwy is originated from the code below</p>
-          <pre><code class="python">import random; random.seed(306); print(''.join(random.sample('wtyang', 6)));</code></pre>
-        <p>and the seed can be like 306, 507, 534, 757, 1890, 2106, 2453, 2977, 3339, 3500, 6747, 7398, 7685, 8044, 8813, 9233 ...</p>
-        <h2>我的站点</h2>
-        <p><a href="https://antgwy.top/blog/">博客</a> — 算法、图形学与数学相关文章。</p>
-        <p><a href="https://antgwy.top/note/">笔记</a> — 学习与实践中的随手记录。</p>
-        <p><a href="https://antgwy.top/wiki/">知识库</a> — 按主题整理的技术资料。</p>
-        <h2>其他平台</h2>
-        <p><a href="https://www.cnblogs.com/2inf/" target="_blank">cnblogs</a></p>
-        <p><a href="https://codeforces.com/profile/antgwy" target="_blank">Codeforces</a></p>
-        <p><a href="https://github.com/antgwy/" target="_blank"><img src="/images/github.png" alt="">GitHub</a></p>
-        <p><a href="https://steamcommunity.com/id/antgwy/" target="_blank"><img src="/images/steam.png" alt="">Steam</a></p>
-        <h2>联系方式</h2>
-        <p><a href="mailto:wtyang2000@foxmail.com" target="_blank"><img src="/images/mail.png" alt="">wtyang2000[AT]foxmail.com</a></p>
-        <p>PGP: <a href="./static/public_key.asc" target="_blank">AF0F0889CCD85EB77754190158959CA4413BC90B</a></p>
-        <p><a href="https://t.me/antgwy" target="_blank"><img src="/images/telegram.png" alt="">Telegram</a></p>
+        <canvas id="constellation" aria-hidden="true"></canvas>
+      </header>
+      <section class="sites" aria-labelledby="sites">
+        <h2 id="sites">我的站点</h2>
+        <nav class="cards" aria-labelledby="sites">
+          <a href="https://antgwy.top/blog/">博客 <span aria-hidden="true">→</span></a>
+          <a href="https://antgwy.top/note/">笔记 <span aria-hidden="true">→</span></a>
+          <a href="https://antgwy.top/wiki/">知识库 <span aria-hidden="true">→</span></a>
+        </nav>
       </section>
-    </div>
-    <!--agw:foot--><nav class="agw agw-foot" aria-label="全站导航（页脚）"><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:foot-->
+      <div class="details-grid">
+        <section aria-labelledby="platforms">
+          <h2 id="platforms">其他平台</h2>
+          <ul class="platforms">
+            <li><a href="https://www.cnblogs.com/2inf/" target="_blank">cnblogs <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://codeforces.com/profile/antgwy" target="_blank">Codeforces <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/antgwy/" target="_blank">GitHub <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://steamcommunity.com/id/antgwy/" target="_blank">Steam <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://www.exophase.com/user/wtyang/" target="_blank">Exophase <span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="contact">
+          <h2 id="contact">联系方式</h2>
+          <ul>
+            <li><a href="mailto:wtyang2000@foxmail.com" target="_blank">wtyang2000[AT]foxmail.com</a></li>
+            <li><a href="./static/public_key.asc" target="_blank"><span>PGP <code>AF0F<wbr>0889<wbr>CCD8<wbr>5EB7<wbr>7754<wbr>1901<wbr>5895<wbr>9CA4<wbr>413B<wbr>C90B</code></span></a></li>
+            <li><a href="https://t.me/antgwy" target="_blank">Telegram</a></li>
+          </ul>
+        </section>
+      </div>
+      <details>
+        <summary><code>random.seed(306)</code> · antgwy 的由来</summary>
+        <p><code class="python">import random; random.seed(306); print(''.join(random.sample('wtyang', 6)));</code></p>
+        <p>Seeds: 306, 507, 534, 757, 1890, 2106, 2453, 2977, 3339, 3500, 6747, 7398, 7685, 8044, 8813, 9233 …</p>
+      </details>
+    </main>
+    <footer>
+      <!--agw:foot--><nav class="agw agw-foot" aria-label="全站导航（页脚）"><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:foot-->
+    </footer>
+    <script>
+      (() => {
+        const canvas = document.querySelector('#constellation');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const theme = matchMedia('(prefers-color-scheme: light)');
+        const desktop = matchMedia('(min-width: 640px)');
+        const low = (navigator.hardwareConcurrency || 4) <= 2 ||
+          (navigator.deviceMemory || 4) <= 2;
+        const nodes = [[.19, .64], [.5, .28], [.81, .57]];
+        const particles = Array.from({ length: low ? 18 : 72 }, (_, index) => ({
+          node: nodes[index % nodes.length],
+          x: Math.random(), y: Math.random(),
+          angle: Math.random() * Math.PI * 2,
+          radius: 5 + Math.random() * 17,
+          size: .65 + Math.random() * .75
+        }));
+
+        let width, height, accent, count;
+        let elapsed = 0, previous, frame = 0, visible = false;
+
+        function dot(x, y, radius, opacity) {
+          ctx.globalAlpha = opacity;
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        function draw(time) {
+          const approach = 1 - (1 - Math.min(time / 1600, 1)) ** 3;
+          const pulse = time > 1600 && time < 2400
+            ? Math.sin(Math.PI * (time - 1600) / 800) : 0;
+          const drift = Math.max(0, time - 2400) / 1000;
+
+          ctx.clearRect(0, 0, width, height);
+          ctx.fillStyle = ctx.strokeStyle = accent;
+          ctx.globalAlpha = .28 * approach;
+          ctx.beginPath();
+          nodes.forEach(([x, y], i) => {
+            if (i === 0) ctx.moveTo(x * width, y * height);
+            else ctx.lineTo(x * width, y * height);
+          });
+          ctx.stroke();
+
+          for (let i = 0; i < count; i++) {
+            const p = particles[i];
+            const angle = p.angle + drift * .18;
+            const x = p.node[0] * width + Math.cos(angle) * p.radius;
+            const y = p.node[1] * height + Math.sin(angle) * p.radius * .62;
+            dot(p.x * width * (1 - approach) + x * approach,
+                p.y * height * (1 - approach) + y * approach,
+                p.size, .24 + .18 * approach);
+          }
+          for (const [x, y] of nodes) {
+            dot(x * width, y * height, 7 + 10 * pulse, .12 + .13 * pulse);
+            dot(x * width, y * height, 2.4 + pulse, .88);
+          }
+        }
+
+        function refresh() {
+          width = canvas.clientWidth;
+          height = canvas.clientHeight;
+          count = low ? 18 : desktop.matches ? 72 : 36;
+          const dpr = Math.min(devicePixelRatio || 1, low ? 1 : desktop.matches ? 1.5 : 1.25);
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          accent = getComputedStyle(canvas).getPropertyValue('--accent').trim();
+          draw(reduced.matches ? 8000 : elapsed);
+        }
+
+        function sync() {
+          if (visible && !document.hidden && !reduced.matches && elapsed < 8000) {
+            if (!frame) frame = requestAnimationFrame(tick);
+          } else {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            previous = undefined;
+          }
+        }
+
+        function tick(now) {
+          frame = 0;
+          elapsed = Math.min(8000, elapsed + (now - (previous ?? now)));
+          previous = now;
+          draw(elapsed);
+          sync();
+        }
+
+        document.addEventListener('visibilitychange', sync);
+        reduced.addEventListener('change', () => {
+          refresh();
+          sync();
+        });
+        theme.addEventListener('change', refresh);
+        window.addEventListener('resize', refresh);
+        new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          sync();
+        }).observe(canvas);
+        refresh();
+      })();
+    </script>
   </body>
 </html>
