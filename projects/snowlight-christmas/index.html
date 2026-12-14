@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071318"><meta name="description" content="看星光汇成一棵树，在雪夜里送出一份专属圣诞祝福。">
+<title>雪夜来信 · A Christmas Wish</title><link rel="stylesheet" href="./winter.css"><script src="./winter.js" defer></script>
+</head>
+<body>
+<main class="stage" id="stage" data-phase="gather">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <header class="brand"><span class="seal" aria-hidden="true">✦</span><span>冬夜来信<small>THE WINTER POST</small></span></header>
+  <span class="edition">CHRISTMAS EDITION <i></i></span>
+  <section class="letter" aria-label="圣诞祝福">
+    <p class="eyebrow"><span></span> A WISH IN STARLIGHT</p>
+    <h1 id="headline">Merry<br>Christmas</h1>
+    <p id="wish">愿今夜的星光，照亮你想去的地方。</p>
+  </section>
+  <footer class="foot">
+    <div class="phase"><i></i><span id="phase">星光正在汇聚</span></div>
+    <nav aria-label="动画与祝福">
+      <button id="replay" type="button" aria-label="重播动画"><span aria-hidden="true">↻</span> 重播</button>
+      <button id="edit" type="button" class="accent"><span aria-hidden="true">✎</span> 写祝福</button>
+    </nav>
+    <span class="sign">MADE OF STARLIGHT</span>
+  </footer>
+  <noscript>打开 JavaScript，即可观看星尘圣诞树。</noscript>
+</main>
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="card">
+    <div class="dialogTop"><p class="eyebrow"><span></span> MAKE IT YOURS</p><button type="button" id="dismiss" class="x" aria-label="关闭">×</button></div>
+    <h2 id="editor-title">写一封冬夜来信</h2>
+    <p class="explain">标题可以是名字、告白，或你自己的圣诞问候。</p>
+    <label for="title">标题</label><input id="title" maxlength="48" placeholder="Merry Christmas" autocomplete="off">
+    <label for="message">祝福语</label><textarea id="message" rows="3" maxlength="140" placeholder="愿今夜的星光，照亮你想去的地方。"></textarea>
+    <label class="check"><input type="checkbox" id="snow" checked> 播放飘雪</label>
+    <div class="dialogActions"><button type="button" id="share">复制专属链接</button><button type="submit" class="accent">应用祝福</button></div>
+    <p id="copyStatus" role="status"></p>
+    <input id="shareFallback" aria-label="手动复制专属链接" readonly hidden>
+  </form>
+</dialog>
+</body>
+</html>
