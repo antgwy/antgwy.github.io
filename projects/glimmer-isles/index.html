@@ -142,16 +142,63 @@ body[data-region="5"]{background:radial-gradient(ellipse at top,#5d4681,#181635)
 #dexGrid .dex-tag{margin-top:4px;font-size:.73rem;line-height:1.2}
 #dexGrid [data-dex-state=owned] .dex-tag{color:var(--gold)}
 #dexGrid [data-dex-state=seen] .dex-tag{color:#9edce4}
+
+#ledger{display:grid;gap:7px;min-width:0}
+#ledger p,#ledger ol{margin:0}
+#ledger ol{padding-inline-start:1.55em}
+#ledger .score-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#ledger .score-row button{line-height:1.3;min-height:44px;min-width:44px;padding:4px;overflow-wrap:anywhere}
+#ledger .score-row [aria-pressed=true]{border-color:#f7d367;background:#453a29}
+#ledger .score-strip{display:grid;grid-template-columns:repeat(var(--score-n),minmax(0,1fr));gap:4px;min-width:0}
+#ledger .score-strip span{display:grid;align-content:center;min-height:39px;border-radius:7px;border:1px dashed #91a8976e;padding:3px;text-align:center;font-size:.81rem}
+#ledger .score-note{border-left:3px solid #cdaa68;padding-inline-start:8px;color:#ffe4a0}
+#ledger details{background:#142c2b9c;padding:3px 8px;border-radius:8px}
+#ledger summary{display:flex;align-items:center;min-height:44px;color:#9be0d5;cursor:pointer}
+#ledger summary:before{content:'＋';color:#f4d594;margin-inline-end:7px}
+#ledger details[open] summary:before{content:'−'}
+#ledger .fact{font-size:.84rem;margin-bottom:3px}
+#ledger .toolbar{display:flex;flex-wrap:wrap;gap:4px}
+#ledger .toolbar button{min-height:44px;padding:4px 7px}
+#ledger .plans{display:grid;gap:6px}
+#ledger .plans button{text-align:start;min-height:44px}
+#ledger .plans b,#ledger .plans small{display:block}
+
+
+/* 航海记事界面 */
+#pulseMeter{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:4px 7px;margin:5px 0;padding:5px 7px;line-height:1.28;border:1px solid #6f7250;border-radius:9px;background:linear-gradient(100deg,#354137,#264140);color:#f5e6b7;font-size:.81rem}
+#pulseMeter b{text-align:center;border-right:1px solid #6f7250;word-break:normal;padding-right:6px;color:#ffdc91}
+#pulseMeter .pulseRead{overflow-wrap:anywhere;min-width:0}#pulseMeter strong,#pulseMeter small{display:block}#pulseMeter small{font-size:.76rem;color:#c1dfd5}#actionBar .onTone:not(:disabled){border-color:#a6e3c5;background:#294e44}
+#pulseTeach [data-lesson]{margin:7px 0;padding:7px;border-radius:6px;border-left:3px solid #dba784;background:#49372e;color:#ffe4ce}#pulseMeter[data-pulse=open]{color:#ccffec;border-color:#629a8d;background:#24534a}
+#pulseMeter[data-pulse=closed]{border-color:#847555}
+#campHint{margin-top:7px;padding:5px 8px;border-left:3px solid #e8ad67;background:#211e1a60;font-size:.8rem;color:#f1d7ad;overflow-wrap:anywhere}
+#pulseTeach{margin:8px 0;padding:9px;border:1px solid #5b776a;border-radius:12px;background:#13332f;font-size:.87rem}
+#pulseTeach ol{margin:6px 0 0;padding-left:1.5em}
+#pulseTeach li{margin:5px 0}#pulseTeach b{color:#f7d796}
+#pulseTeach details{margin-top:5px}
+#pulseTeach summary{min-height:44px;display:list-item;padding:9px 5px;color:#beebde;cursor:pointer}
+#pulseTeach summary:focus-visible{outline:2px solid #f7d796;border-radius:6px}
+#pulseTeach .sub{font-size:.8rem}
+#fight:has(#pulseMeter:not([hidden])) .intent{color:#f5da99;font-size:.79rem;line-height:1.25}
+@media(max-height:680px){
+ #pulseMeter{margin:3px 0;padding:3px 5px;font-size:.75rem}#pulseMeter small{font-size:.71rem;max-height:2.55em;overflow:auto}
+ #fight:has(#pulseMeter:not([hidden])) .battlelog:not(.results){max-height:2.6em}
+}
+@media(max-height:610px){
+ #fight:has(#pulseMeter:not([hidden])) .fighter canvas{width:38px}
+ #fight:has(#pulseMeter:not([hidden])) .battlelog:not(.results){margin:3px 0;font-size:.77rem;max-height:2.45em}
+ #fight:has(#pulseMeter:not([hidden])) .actions .ability{padding-block:3px}
+ #fight:has(#pulseMeter:not([hidden])) .actions .ability small{font-size:.72rem;line-height:1.13}
+}
 </style></head><body>
 <main><header class="top"><div><p class="kicker">GLIMMER ISLES / 野外笔记</p><h1>微光群岛</h1><p class="sub">探索岛屿，和野生岛灵结契。</p></div><button id="music" aria-pressed="false">♪ 开启音乐</button></header>
 <div class="layout"><section class="screen" aria-label="探索地图"><div class="hud"><strong id="zone"></strong><span id="hud"></span></div><div class="stage"><canvas id="map" tabindex="-1" width="456" height="312" aria-label="像素地图。树木、水域与地标不可通行，星点标记星辉草丛。"></canvas></div><div class="wayfinder"><strong id="routeText"></strong><span id="ferryNote"></span><button id="routeAction" hidden></button></div><div class="foot" role="status"><span id="notice"></span></div></section>
-<aside class="sidebar"><section class="card guide"><p class="eyebrow">当前目标</p><p class="objective" id="quest"></p><p class="sub" id="tip"></p><button id="onward" class="primary" hidden>前往下一章</button><div class="row legend"><span class="chip"><i class="swatch" id="grassKey"></i>草丛</span><span class="chip star-earned">✦ 星辉草丛 · 更易遭遇稀有岛灵</span><span class="chip"><i class="swatch" style="background:#ed9c58"></i>营火</span><span class="chip"><i class="swatch" style="background:#b398e6"></i>守岛台</span><span class="chip"><i class="swatch" style="background:#e9c866"></i>渡口</span></div></section>
+<aside class="sidebar"><section class="card guide"><p class="eyebrow">当前目标</p><p class="objective" id="quest"></p><p class="sub" id="tip"></p><p id="campHint" class="sub"></p><button id="onward" class="primary" hidden>前往下一章</button><div class="row legend"><span class="chip"><i class="swatch" id="grassKey"></i>草丛</span><span class="chip star-earned">✦ 星辉草丛 · 更易遭遇稀有岛灵</span><span class="chip"><i class="swatch" style="background:#ed9c58"></i>营火</span><span class="chip"><i class="swatch" style="background:#b398e6"></i>守岛台</span><span class="chip"><i class="swatch" style="background:#e9c866"></i>渡口</span></div></section>
 <section class="card control-card"><div class="controls"><div><p class="eyebrow" id="explore"></p><button class="primary" id="inspect" hidden>调查</button><p class="sub">方向键 / WASD<br>长按方向键连走</p></div><div class="pad" role="group" aria-label="移动方向"><button data-move="0,-1" aria-label="向上">▲</button><button data-move="-1,0" aria-label="向左">◀</button><button data-move="0,1" aria-label="向下">▼</button><button data-move="1,0" aria-label="向右">▶</button></div></div></section>
 <section class="card team"><div class="rhead"><b id="teamCount">伙伴队伍</b><button id="boxOpen">仓库</button></div>
 <div class="list" id="team"></div><div class="row"><button id="journey">航海志</button><button id="dexOpen">岛灵图鉴</button><button id="saveBtn">存档</button><button id="reset">重开</button></div></section></aside></div>
 <footer>草克水 · 水克火 · 火克草｜同属性招式额外增强｜进度自动保存</footer></main>
-<dialog id="intro" aria-labelledby="introTitle"><p class="eyebrow">岛屿入口</p><h2 id="introTitle">选择你的第一位伙伴</h2><p class="sub">草丛里住着野生岛灵。先削弱，再结契；橙色营火能恢复全队体力。</p><div class="list" id="starters"></div></dialog>
-<dialog id="fight" aria-labelledby="fightTitle"><p class="eyebrow">遭遇战</p><h2 id="fightTitle"></h2><div class="arena"><div class="fighter"><canvas id="allyArt" width="40" height="40" aria-hidden="true"></canvas><b id="allyName"></b><progress id="allyHP" aria-label="伙伴体力"></progress><small id="allyValue"></small><small id="allyStats" class="battle-stats"></small></div><div class="fighter"><canvas id="foeArt" width="40" height="40" aria-hidden="true"></canvas><b id="foeName"></b><progress id="foeHP" aria-label="对手体力"></progress><small id="foeValue"></small><small id="foeStats" class="battle-stats"></small></div></div><p class="battlelog" id="battlelog" role="status" aria-live="polite"></p><p class="intent" id="intent"></p><div class="actions" id="actionBar"><button id="atk" class="primary ability"><strong>普通攻击</strong><small>威力26 · 无属性物理<br>补充充能</small></button><button class="ability" id="skill"></button><button class="ability" id="skill4"></button><button class="ability" id="skill7"></button><button class="ability" id="skillX"></button><button id="capture"></button><button id="defend">防御（承伤-60%）</button><button id="swap">换伙伴</button><button id="run">撤离</button></div><div class="list" id="choices" hidden></div><div class="row end-actions"><button id="next" class="primary" hidden>返回地图</button><button id="skipCelebrate" hidden>跳过庆祝</button></div></dialog>
+<dialog id="intro" aria-labelledby="introTitle"><p class="eyebrow">岛屿入口</p><h2 id="introTitle">选择你的第一位伙伴</h2><p class="sub">草丛里住着野生岛灵。先削弱，再结契；可在橙色营火有限次整备。</p><div class="list" id="starters"></div></dialog>
+<dialog id="fight" aria-labelledby="fightTitle"><p class="eyebrow">遭遇战</p><h2 id="fightTitle"></h2><div class="arena"><div class="fighter"><canvas id="allyArt" width="40" height="40" aria-hidden="true"></canvas><b id="allyName"></b><progress id="allyHP" aria-label="伙伴体力"></progress><small id="allyValue"></small><small id="allyStats" class="battle-stats"></small></div><div class="fighter"><canvas id="foeArt" width="40" height="40" aria-hidden="true"></canvas><b id="foeName"></b><progress id="foeHP" aria-label="对手体力"></progress><small id="foeValue"></small><small id="foeStats" class="battle-stats"></small></div></div><p class="battlelog" id="battlelog" role="status" aria-live="polite"></p><p class="intent" id="intent"></p><div id="pulseMeter" aria-live="polite" hidden></div><div class="actions" id="actionBar"><button id="atk" class="primary ability"><strong>普通攻击</strong><small>威力26 · 无属性物理<br>补充充能</small></button><button class="ability" id="skill"></button><button class="ability" id="skill4"></button><button class="ability" id="skill7"></button><button class="ability" id="skillX"></button><button id="capture"></button><button id="defend">防御（承伤-60%）</button><button id="swap">换伙伴</button><button id="run">撤离</button></div><div class="list" id="choices" hidden></div><div class="row end-actions"><button id="next" class="primary" hidden>返回地图</button><button id="skipCelebrate" hidden>跳过庆祝</button></div></dialog>
 <dialog id="evolution" aria-labelledby="evoTitle"><p class="eyebrow">伙伴进化</p><h2 id="evoTitle"></h2><canvas id="evoArt" width="40" height="40" aria-hidden="true"></canvas><p class="sub" id="evoLine" role="status"></p><div class="row"><button id="evoSkip">跳过演出</button><button id="evoContinue" class="primary" hidden>继续冒险</button></div></dialog>
 <dialog id="misc" aria-labelledby="miscTitle"><p class="eyebrow">群岛记录</p><h2 id="miscTitle"></h2><div id="miscBody"></div></dialog>
 <script>
@@ -449,13 +496,13 @@ $('inspect').onclick=()=>{
  }
  save();render();showEvolution();
 };
-const key='glimmer-isles-v1', blank=()=>({damageV:2,mapV:2,sideTrail:maps.map(()=>false),x:spawn.x,y:spawn.y,party:[],box:[],relics:maps.map(()=>false),pairsBest:0,trials:maps.map(()=>0),rematch:maps.map(()=>0),side:maps.map(()=>false),wins:0,caught:0,won:false,encounters:0,region:0,badges:maps.map(()=>false),seen:[],secretsFound:[]}), mk=(id,lv=1)=>({id,hp:scaled(MON[id],lv).hp,lv,xp:0,slots:slotsFor({id,lv})});
+const key='glimmer-isles-v1', blank=()=>({damageV:2,mapV:2,tideV:1,scores:maps.map(()=>-1),campsUsed:maps.map(()=>0),lastLesson:maps.map(()=>''),sideTrail:maps.map(()=>false),x:spawn.x,y:spawn.y,party:[],box:[],relics:maps.map(()=>false),pairsBest:0,trials:maps.map(()=>0),rematch:maps.map(()=>0),side:maps.map(()=>false),wins:0,caught:0,won:false,encounters:0,region:0,badges:maps.map(()=>false),seen:[],secretsFound:[]}), mk=(id,lv=1)=>({id,hp:scaled(MON[id],lv).hp,lv,xp:0,slots:slotsFor({id,lv})});
 let msg='向右走两步，到最近的草丛。', banSave=false, state=loadGame(), battle=null, grassSteps=0, grace=0;
 function loadGame(){
  try{
   const raw=localStorage.getItem(key);if(!raw)return blank();
   const old=JSON.parse(raw),fresh=normalizeSave(old);
-  if(old.damageV!==2||old.mapV!==2||old.x!==fresh.x||old.y!==fresh.y)try{localStorage.setItem(key,JSON.stringify(fresh))}catch{}
+  if(old.damageV!==2||old.mapV!==2||old.tideV!==1||old.x!==fresh.x||old.y!==fresh.y)try{localStorage.setItem(key,JSON.stringify(fresh))}catch{}
   return fresh;
  }catch{msg="未能读取存档，已开启新的冒险。";return blank()}
 }
@@ -483,10 +530,122 @@ function normalizeSave(s){
  });
  const n=Math.min(6,s.party.length),tags=maps.map((_,i)=>s.badges?.[i]===true||(i===0&&s.won===true));
  const norm=k=>tags.map((b,i)=>k==='trials'&&b?3:Math.max(0,Math.min(3,s[k]?.[i]|0)));
- return {...blank(),...s,damageV:2,...migrateMap(region,s),sideTrail:maps.map((_,i)=>s.sideTrail?.[i]===true),relics:tags.map((_,i)=>s.relics?.[i]===true),pairsBest:Math.max(0,s.pairsBest|0),region,secretsFound:SECRET_POINTS.map((_,i)=>i).filter(i=>Array.isArray(s.secretsFound)&&s.secretsFound.includes(i)),badges:tags,trials:norm('trials'),side:tags.map((_,i)=>s.side?.[i]===true),rematch:norm('rematch'),party:fixed.slice(0,n),box:fixed.slice(n),wins:Math.max(0,s.wins|0),caught:Math.max(0,(s.caught??full.length-1)|0),encounters:Math.max(0,(s.encounters??s.caught??full.length-1)|0),won:tags[0],seen:[...new Set([...(Array.isArray(s.seen)?s.seen.filter(i=>Number.isInteger(i)&&MON[i]):[]),...full.map(p=>p.id)])]};
+ return {...blank(),...s,tideV:1,scores:tags.map((_,i)=>Number.isInteger(s.scores?.[i])&&s.scores[i]>=0&&s.scores[i]<3?s.scores[i]:-1),campsUsed:tags.map((b,i)=>Math.max(0,Math.min(2+ +b,s.campsUsed?.[i]|0))),lastLesson:tags.map((_,i)=>typeof s.lastLesson?.[i]==='string'?s.lastLesson[i].slice(0,100):''),damageV:2,...migrateMap(region,s),sideTrail:maps.map((_,i)=>s.sideTrail?.[i]===true),relics:tags.map((_,i)=>s.relics?.[i]===true),pairsBest:Math.max(0,s.pairsBest|0),region,secretsFound:SECRET_POINTS.map((_,i)=>i).filter(i=>Array.isArray(s.secretsFound)&&s.secretsFound.includes(i)),badges:tags,trials:norm('trials'),side:tags.map((_,i)=>s.side?.[i]===true),rematch:norm('rematch'),party:fixed.slice(0,n),box:fixed.slice(n),wins:Math.max(0,s.wins|0),caught:Math.max(0,(s.caught??full.length-1)|0),encounters:Math.max(0,(s.encounters??s.caught??full.length-1)|0),won:tags[0],seen:[...new Set([...(Array.isArray(s.seen)?s.seen.filter(i=>Number.isInteger(i)&&MON[i]):[]),...full.map(p=>p.id)])]};
 }
-function save(){try{localStorage.setItem(key,JSON.stringify(state));banSave=false;return true}catch{banSave=true;return false}}
+function save(){try{const keep=battle?.tide&&!battle.done?{...state,party:state.party.map((p,i)=>({...p,hp:battle.tide.snap[i]}))}:state;localStorage.setItem(key,JSON.stringify(keep));banSave=false;return true}catch{banSave=true;return false}}
 function rest(){allOwned().forEach(p=>p.hp=stat(p).hp)}
+const WILD_LEVEL=[1,4,7,10,14,18], WATCH_LEVEL=[4,7,10,13,17,21];
+const COLORS=['草','火','水'], PHASES=[2,2,2,3,3,3], NOTICE_STYLE=['雾钟','潮阶','月镜','熔羽','白夜','星陨'];
+function pulsePattern(r,phase=0,extra=0,score=state.scores[r]){
+ if(r===0&&!extra&&!phase)return ['任意','换色'];
+ const n=(r+phase+(score<0?0:score)+(extra?state.rematch[r]+1:0))%3;
+ const stride=phase%2||r===2?2:1,pattern=[COLORS[n],COLORS[(n+stride)%3]];
+ if(r>=4&&phase===2&&(r===5||extra))pattern.push(COLORS[(n+2*stride)%3]);
+ return pattern;
+}
+function pulseStep(b){
+ const t=b.tide;
+ t.pattern=pulsePattern(t.r,t.phase,b.extra,t.score);
+ t.aim=t.r<2?'':(t.r+t.phase+(b.extra?1:0))%2?'physical':'special';
+ t.step=0;t.src=-1;t.color='';t.known=false;t.open=0;t.tempo=false;t.damp=false;t.loan=t.score===1;t.dry=0;t.last='';t.times=0;t.loanUsed=false;
+}
+function pulseNew(r,extra,snap,floorAdds){
+ const score=state.scores[r];
+ const t={r,phase:0,phases:PHASES[r],score,wrong:0,guarded:0,uncovered:0,matched:0,missing:0,best:0,snap,floorAdds};
+ // Medal tiers trade generous windows for extra third beats in ice/sky, visible before combat.
+ pulseStep({tide:t,extra});
+ return t;
+}
+function pulseCut(b){
+ const n=b.tide.phases,p=b.tide.phase;
+ return Math.floor(b.f.hp*(n===2?[.48,0][p]:[.67,.33,0][p]));
+}
+function pulseFloor(b){
+ return b.tide?pulseCut(b)+(b.tide.known?0:1):0;
+}
+function pulseActive(b){return !!b?.tide}
+function pulseMatch(b,k,actor=b.active){
+ const t=b.tide,next=t.pattern[t.step],from=t.src!==actor;
+ if(!k)return false;
+ const color=next==='任意'||next==='换色'&&t.color!==k.type||next===k.type;
+ if(from&&color)return 1;
+ return t.loan&&(t.r<3||!t.loanUsed)&&(from||state.party.filter(x=>x.hp>0).length===1)?2:0;
+}
+function pulseHit(b,k){
+ const t=b.tide;if(!t)return [1,''];
+ let text='',mod=1;
+ if(k){
+  if(t.last===k.type){t.times++;mod*=t.times>=3?.40:.67;text+=' 同色受抗。'}
+  else{t.last=k.type;t.times=1}
+ }
+ if(t.open){t.open--;return [mod*1.35,text+' 破盾增伤。']}
+ if(!k)return [.14,' 护层压住普攻。'];
+ const answer=pulseMatch(b,k);
+ if(!answer){
+  t.wrong++;
+  if(t.src===b.active)text+=' 同伴不能接自己的音。';
+  else{text+=' 错拍，护层未开。';t.missing++}
+  return [mod*.14,text];
+ }
+ if(answer===2){t.loan=false;t.loanUsed=true;text+=' 借音代拍。'}
+ if(!t.step&&!t.known&&t.score===2){t.damp=true;text+=' 断拍削弱随后一击。'}
+ if(t.aim===k.kind)t.tempo=true;
+ t.src=b.active;t.color=k.type;t.step++;t.matched++;t.best=Math.max(t.best,t.step);t.dry=0;
+ if(t.step<t.pattern.length)return [mod*.20,text+' 记下一音；换伙伴接拍。'];
+ t.open=(b.extra?3:4)+(t.score===0?1:0)+(t.tempo?1:0);t.known=true;
+ t.step=0;t.src=-1;t.color='';t.tempo=false;t.loanUsed=false;
+ return [mod*1.50,text+' 潮谱合拍，护层打开！'];
+}
+function pulseAdvance(b){
+ const t=b.tide;if(!t||!t.known||t.phase+1>=t.phases||b.hp>pulseCut(b))return '';
+ t.phase++;pulseStep(b);
+ return ' 第'+(t.phase+1)+'幕响起：谱序轮换！';
+}
+function pulseInfo(b){
+ const t=b.tide;if(!t||b.done)return null;
+ const n=t.pattern[t.step],aim=t.aim==='physical'?'物理':t.aim==='special'?'特殊':'';
+ const line=NOTICE_STYLE[t.r]+' '+(t.phase+1)+'/'+t.phases+(t.open?' · 破盾 '+t.open+' 击':' · '+t.pattern.join('›')+' · 第'+(t.step+1)+'音');
+ let mini=t.open?(t.times>1?'换色避开适应抗性':'优先打输出；普攻可充能'):t.step&&t.src===b.active?'换伙伴接拍':b.ready?'按谱用属性技':'先普攻充能';
+ if(!t.open&&aim)mini+=' · '+aim+'可延窗';
+ if(!t.open&&t.loan&&!(t.r>=3&&t.loanUsed))mini+=' · 可借音';
+ if(!t.open&&t.r>=3&&t.loanUsed)mini='本轮借音已用 · 用实际属性接拍';
+ if(!t.open&&t.dry>=5)mini='护层待得越久，承伤越高';
+ return {line,mini,open:!!t.open,next:t.loan?'任意':n};
+}
+const pulseGuard=m=>m==='heavy'||m==='surge';
+function pulseFail(b){
+ const t=b.tide,need=new Set(t.pattern.filter(x=>COLORS.includes(x))),have=new Set(state.party.map(p=>MON[p.id].type));
+ const absent=[...need].filter(x=>!have.has(x));
+ const hint=absent.length?'缺'+absent.join('、')+'系。后3岛每轮只能借音一次；从仓库调入合适伙伴，或到本岛草丛结契。':
+  t.uncovered>=2?'没有防住'+t.uncovered+'次重击或脉潮。预告危险时先防御，借音能补缺拍。':
+  t.best<2?'只完成'+t.best+'个连续音。先用指定属性技，再换另一位并依照下一音出招。':
+  t.wrong>=3?'连续打错'+t.wrong+'拍。看面板当前音；谱不合时换人，不要重复同色。':
+  '已经奏出合拍。破盾后留足体力输出；从仓库换入能对上本幕物理/特殊的岛灵以延长窗口。';
+ state.lastLesson[t.r]='第'+(t.phase+1)+'幕 · '+hint;
+ return '航记 · '+state.lastLesson[t.r];
+}
+function pulseRestore(b,won=false){
+ if(!b.tide)return;
+ b.tide.snap.forEach((hp,i)=>{const a=state.party[i];if(a)a.hp=won?Math.max(0,a.hp-b.tide.floorAdds[i]):hp});
+}
+function campLeft(r=state.region){return Math.max(0,2+(state.badges[r]?1:0)-state.campsUsed[r])}
+function campInfo(r=state.region){return '营火整备 '+campLeft(r)+'/'+(2+(state.badges[r]?1:0))+' · 用尽仅救至45%'}
+function emergency(){for(const p of state.party)p.hp=Math.max(p.hp,Math.ceil(stat(p).hp*.45))}
+function campPrompt(){
+ const r=state.region,n=campLeft(r);
+ const text=n?'消耗1份本岛补给，立即恢复队伍和仓库的全部体力。两处营火共用此余量。':'无需补给：只把出战伙伴补至体力上限的45%，不能恢复仓库。';
+ popup('营火 · '+campInfo(r),'<p class="sub">'+text+'</p><div class="row"><button id="campGo" class="primary">'+(n?'使用1份补给':'领取应急照护')+'</button>'+closeBtn+'</div>');
+ $('campGo').onclick=()=>{
+  if(!$('misc').open||state.region!==r||battle||maps[r][state.y][state.x]!=='H')return;
+  $('misc').close();
+  if(n&&campLeft(r)){
+   if(allOwned().some(p=>p.hp<stat(p).hp)){state.campsUsed[r]++;rest();msg='整备完成 · '+campInfo(r)}
+   else msg='全体伙伴满血，没有消耗补给。';
+  }else{emergency();msg='仅为出战队伍提供45%应急照护。'}
+  save();render();leaveScene();
+ };
+}
+
 function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 
 const glyphs=`72ca71 e7a268 Mdbg9ed B9d53 B6g12 Bdg12 M67344466 M6664427375 M95c2c4a6 B7943 F6b31 M76548696 X58 X88 N5a Wbc Wdc B9h10
@@ -580,6 +739,115 @@ const STORY=[
  ['薄冰只能踩一次，护送邮差过湖。','冰镜鲤把信吞进了肚里。','在两两相映的冰花间找回信封。'],
  ['天穹庭的古琴记得最初的航线。','流云鲲守着最后一封信。','六封信原来是灯谱！重新点亮星空。']
 ];
+
+// One score per island. LEDGERS grammar: n=adjacent right, d=exact distance,
+// a=any distance right, m=mirror, p=known slot, c/h=current/previous ledger slot.
+const LEDGERS=[
+ ['风车维修簿','第一封回信','风叶 露珠 灯火 苔印',
+  [['n',1,3],['p',0,2],['a',0,2]],
+  [['c',2,3],['m',0,2],['a',3,1]]],
+ ['潮钟值班表','沉锚货签','赤帆 潮铃 海锚 星绳 晚灯',
+  [['d',3,4,2],['n',1,4],['n',4,0],['p',2,4]],
+  [['h',3,0],['c',1,0],['a',4,0],['a',1,2]]],
+ ['镜台星簿','映月投影','纸鹤 雪线 弦月 石镜 暮星',
+  [['d',2,4,2],['a',0,4],['d',4,3,2],['n',1,3]],
+  [['c',3,4],['h',4,1],['m',0,2],['a',0,2]]],
+ ['驿炉运筹盘','熔桥铺片','羽炉 驼铃 赤铜 黑沙 青釉',
+  [['d',4,0,2],['d',0,1,2],['m',2,3],['a',2,3]],
+  [['h',0,4],['c',4,2],['m',2,3],['a',2,1]]],
+ ['冰邮路书','逆镜交接','雪针 冰鲸 鼠灯 松枝 白湾 斜阳',
+  [['d',0,1,2],['n',1,3],['d',3,2,2],['m',4,5],['a',4,5]],
+  [['h',2,3],['c',5,1],['m',0,1],['a',1,0],['n',1,4]]],
+ ['古琴航序','天灯回路','天琴 星棱 海针 烛印 弥砂 晴翼',
+  [['n',5,1],['m',5,3],['d',1,4,2],['a',2,4],['n',4,0]],
+  [['c',0,2],['h',3,5],['m',5,1],['n',5,2],['a',4,1],['a',4,3]]]
+];
+// One solution each, exhaustively checked against inscription grammar. Used as
+// recovered records, not as the player validator, and never rendered pre-solve.
+const LEDGER_ARCHIVE=[[1,3,0,2],[3,1,4,0,2],[2,0,4,1,3],[4,2,0,3,1],[0,4,1,3,5,2],[5,1,2,4,0,3]];
+function slateText(r){return LEDGERS[r][2].split(' ')}
+function scoreFact(r,f){
+ const [k,a,b,d]=f, names=slateText(r), A=names[a],B=names[b];
+ return {n:A+'紧挨着'+B+'，且在它左边。',d:A+'向右数 '+d+' 格正好是'+B+'（紧邻算 1 格）。',a:A+'在'+B+'左边，不必相邻。',m:A+'和'+B+'关于整排的中轴对称。',p:A+'刻在从左数第 '+(b+1)+' 格。',c:A+'与本岛抄本上的「'+B+'」占同一格号。',h:A+'的格号照抄前岛簿里的「'+(r?slateText(r-1)[b]:'')+'」。'}[k];
+}
+function holdsScore(r,f,pos,n){
+ const [k,a,b,d]=f;
+ return {n:pos[b]-pos[a]===1,d:pos[b]-pos[a]===d,a:pos[a]<pos[b],m:pos[a]+pos[b]===n-1,p:pos[a]===b,c:pos[a]===LEDGER_ARCHIVE[r].indexOf(b),h:r>0&&pos[a]===LEDGER_ARCHIVE[r-1].indexOf(b)}[k];
+}
+function scoreRows(r,i){
+ if(!i)return '';
+ const archive=(r,title)=>'<p class="fact">'+title+' · '+LEDGERS[r][0]+'：'+LEDGER_ARCHIVE[r].map((j,i)=>(i+1)+' '+slateText(r)[j]).join('　')+'</p>';
+ return '<details id="scoreArchive"><summary>查看航海志抄本（无需返航）</summary>'+archive(r,'本岛记录')+(r?archive(r-1,'前岛记录'):'')+'</details>';
+}
+function finishLedger(r,i){
+ if(r!==state.region||state.trials[r]!==i||!onSpot())return false;
+ state.trials[r]++;$('misc').close();
+ const xp=9+5*r;
+ msg='航标 '+(i+1)+'/3 点亮！'+(i===2?'守岛台已开放，潮谱就绪。':'首张航谱已记入航海志，试炼路标已点亮。')+' 首发 +'+xp+' XP。'+giveXP(0,false,0,xp);
+ sfx(880);save();render();if(evolutionQueue.length)showEvolution();else leaveScene();
+ return true
+}
+function ledger(r,i){
+ if(r!==state.region||state.trials[r]!==i||!onSpot())return;
+ const [n0,n2]=LEDGERS[r],label=i?n2:n0,local=slateText(r),n=local.length,facts=LEDGERS[r][i?4:3],order=[];
+ const board='<div id="scoreStrip" class="score-strip" style="--score-n:'+n+'"></div>',tokens='<div class="score-row">'+local.map((x,j)=>'<button data-token="'+j+'" aria-pressed="false">'+x+'</button>').join('')+'</div>';
+ const action='<div class="toolbar"><button id="checkScore" class="primary">校对航片</button><button id="undoScore">后退</button><button id="resetScore">清空</button><button id="scoreHint">提示</button>'+closeBtn+'</div>';
+ popup(label,'<div id="ledger"><p class="sub">'+STORY[r][i]+' 按从左到右摆好航片，所有刻文都要成立。</p><details open><summary>观察 · 石刻与器件</summary><ol>'+facts.map(f=>'<li class="fact">'+scoreFact(r,f)+'</li>').join('')+'</ol></details>'+scoreRows(r,i)+board+tokens+'<p class="score-note" id="scoreNote" aria-live="polite"></p>'+action+'</div>');
+ const page=$('scoreStrip'),note=$('scoreNote'),buttons=[...$('miscBody').querySelectorAll('[data-token]')];
+ function paint(text=''){
+  page.innerHTML=local.map((_,j)=>'<span><small>'+(j+1)+'</small><b>'+(order[j]==null?'空':local[order[j]])+'</b></span>').join('');
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(order.includes(j))));
+  note.textContent=text||'已放入 '+order.length+'/'+n+' 枚。点击已放入的航片可撤去。';
+ }
+ for(const b of buttons)b.onclick=()=>{
+  const j=+b.dataset.token,at=order.indexOf(j);
+  if(at>=0)order.splice(at,1);else if(order.length<n)order.push(j);
+  paint()
+ };
+ $('undoScore').onclick=()=>{order.pop();paint()};
+ $('resetScore').onclick=()=>{order.length=0;paint('航片归零；刻文可随时翻看。')};
+ $('scoreHint').onclick=()=>{
+  const f=(i?facts.find(([k])=>k==='c'||k==='h'):facts.find(([k])=>k==='p'))||facts[0];
+  const k=f[0];if($('scoreArchive')&&(k==='c'||k==='h'))$('scoreArchive').open=true;
+  paint((i?'先对照抄本锁定同格，再推其余航片：':'找一个确定格或相邻组合，再判断其他位置：')+scoreFact(r,f))
+ };
+ $('checkScore').onclick=()=>{
+  if(!$('misc').open||r!==state.region||state.trials[r]!==i||!onSpot())return;
+  if(order.length<n){paint('还有空格；请放全再校对。');return}
+  const bad=facts.find(f=>!holdsScore(r,f,local.map((_,j)=>order.indexOf(j)),n));
+  if(bad){paint('这条刻文未满足：'+scoreFact(r,bad)+' 不损失进度或体力。');return}
+  if(!i){finishLedger(r,i);return}
+  $('misc').close();chooseScore(r,true)
+ };
+ paint();
+}
+function chooseScore(r,fromPuzzle=false){
+ if(r!==state.region||(!fromPuzzle&&state.trials[r]<3))return;
+ const plans=scoreChoices(r),cur=state.scores[r];
+ popup('潮谱 · '+names[r],'<div id="ledger"><p class="sub">'+(fromPuzzle?'航片正确。选择试炼前的演奏方式；可在航海志重新配置。':'这些选择只改变后续战斗，不会重置通过的谜题或重复授予经验。')+'</p><div class="plans">'+plans.map(([title,text],i)=>'<button data-plan="'+i+'" aria-pressed="'+(cur===i)+'"><b>'+title+'</b><small>'+text+'</small></button>').join('')+'</div>'+closeBtn+'</div>');
+ $('miscBody').querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{
+  if(!b.isConnected||!$('misc').open||r!==state.region)return;
+  state.scores[r]=+b.dataset.plan;
+  if(fromPuzzle){finishLedger(r,2);return}
+  $('misc').close();msg='已选潮谱 · '+plans[+b.dataset.plan][0]+'。';save();render();leaveScene();
+ });
+}
+function scoreChoices(r){
+ const names=['余音','静潮','断拍'];
+ const info=['每次破盾，多一次攻击机会。','每幕一枚借音，可用非指定属性代拍；接拍通常须换伙伴。','每幕第一个正确音，使紧随的敌方伤害减半一次。'];
+ return names.map((x,i)=>[x,info[i]+' 首幕 '+pulsePattern(r,0,0,i).join(' → ')+(r===0?'；次幕 '+pulsePattern(r,1,0,i).join(' → '):'')+'。'])
+}
+function ledgerJournal(r){
+ if(!state.party.length)return '';
+ const a=(state.trials[r]>=3?'<button id="reviewScore">查看与配置潮谱</button>':'')+(state.trials[r]>0?'<button id="practiceScore">旧机关练习</button>':'');
+ return a?'<div class="logbook"><b>航谱笔记</b><p class="sub">'+(state.scores[r]>=0?'当前 · '+scoreChoices(r)[state.scores[r]][0]:state.trials[r]>=3?'旧档 · 可补选潮谱，无需重解。':'已记录前置刻文。')+'</p><div class="row">'+a+'</div></div>':'';
+}
+function oldRunes(r){
+ popup('旧机关练习','<p class="sub">旧式机关仍可练习，不影响当前航标或奖励。</p><div class="row"><button id="oldOne">先前机关</button>'+(state.trials[r]>=3?'<button id="oldTwo">次级机关</button>':'')+closeBtn+'</div>');
+ $('oldOne').onclick=()=>{$('misc').close();rune(TRIALS[r][0],r,0,false,true)};
+ if($('oldTwo'))$('oldTwo').onclick=()=>{$('misc').close();rune(TRIALS[r][2],r,2,false,true)};
+}
+
 const TRIALS=[[0,3,1],[2,8,3],[1,14,3],[0,20,2],[3,28,1],[2,33,0]];
 function waypoint(){
  const r=state.region;
@@ -591,7 +859,7 @@ function onSpot(){
 }
 function trialName(){
  const r=state.region,i=state.trials[r],k=TRIALS[r][i];
- return i===1?MON[k].name+'的考验':['引航灯阵','翻牌寻对','回声乐谱','一笔连线'][k]
+ return i===1?MON[k].name+'的考验':LEDGERS[r][i===0?0:1]
 }
 function trialWin(b){
  const r=state.region;
@@ -610,17 +878,18 @@ function trialPrompt(){
   popup(trialName(),'<p>'+STORY[r][i]+'</p><p class="sub">胜利或结契都能点亮航标。撤退后可再次挑战。</p><div class="row"><button id="trialGo" class="primary">接受考验</button>'+closeBtn+'</div>');
   $('trialGo').onclick=()=>{if(!$('misc').open||!onSpot())return;$('misc').close();start(k,r<2?1:2);battle.trial=r+1};return;
  }
- rune(k,r,i,false)
+ ledger(r,i)
 }
-function rune(k,r,i,play){
+function rune(k,r,i,play,practice=false){
  const n=k===0?[2,0,0,3,0,4][r]:k===1?(r===0?3:4):k===3&&r!==4?3:4;
  const sz=k===1?(r===0?6:r===2?12:16):k===2?4:n*n;
  const rules=['点一盏灯会翻转自己和相邻的上下左右，全部点亮。','翻开两个相同图案，配齐所有对子。','记下旋律，合起乐谱后按顺序演奏。','从 1 沿上下左右走到旗帜，踏遍每个格子一次。点末格可后退。'];
  const score=()=>state.pairsBest|0;
- popup(play?'星巡赛 · 翻牌竞速':trialName(),'<p>'+(play?'最少步数纪录：'+(score()||'暂无'):STORY[r][i])+'</p><p class="sub">'+rules[k]+'</p><div id="gems" style="--n:'+n+'">'+Array.from({length:sz},(_,j)=>'<button aria-label="格 '+(j+1)+'"></button>').join('')+'</div><p id="hintline"></p><div class="row"><button id="clue">'+['提示一步','重新洗牌','再看乐谱','提示一步'][k]+'</button>'+closeBtn+'</div>');
+ popup(play?'星巡赛 · 翻牌竞速':practice?'旧机关 · '+['引航灯阵','翻牌寻对','回声乐谱','一笔连线'][k]:trialName(),'<p>'+(play?'最少步数纪录：'+(score()||'暂无'):STORY[r][i])+'</p><p class="sub">'+rules[k]+'</p><div id="gems" style="--n:'+n+'">'+Array.from({length:sz},(_,j)=>'<button aria-label="格 '+(j+1)+'"></button>').join('')+'</div><p id="hintline"></p><div class="row"><button id="clue">'+['提示一步','重新洗牌','再看乐谱','提示一步'][k]+'</button>'+closeBtn+'</div>');
  const btn=[...$('gems').children],hint=$('hintline'),clue=$('clue');
  function done(){
   if(!$('misc').open)return;
+  if(practice){$('misc').close();popup('旧机关 · 完成','<p>本次为练习，无重复奖励。</p>'+closeBtn);return}
   if(play){
    const best=!score()||turns<score();if(best)state.pairsBest=turns;
    $('misc').close();save();popup(best?'星巡赛 · 新纪录':'星巡赛 · 完赛','<p>用了 '+turns+' 次翻牌，最佳 '+score()+' 次。</p>'+closeBtn);return
@@ -664,7 +933,7 @@ function rune(k,r,i,play){
     if(won===sz)done()
    }
   });
-  clue.onclick=()=>{$('misc').close();rune(k,r,i,play)}
+  clue.onclick=()=>{$('misc').close();rune(k,r,i,play,practice)}
  }else if(k===2){
   const seq=['','01203','','203120','','01321103'][r],keys='宫商角羽';
   let at=0;
@@ -765,12 +1034,14 @@ function journal(){
  const count=state.secretsFound.filter(id=>id<18&&SECRET_POINTS[id][0]===r).length;
  const side=['补全风车的维修图','搜集水手的漂流瓶','为观星客绘制星图','为驼队标出水源','寻找雪地邮差的脚印','重建失落的星灯谱'][r];
  const reward=25+10*r;
- popup('航海志 · '+names[r],'<p class="sub">已结契 '+allOwned().length+'/'+wildIds.length+' · 秘藏 '+state.secretsFound.length+'/'+SECRET_POINTS.length+' · 委托 '+state.side.filter(Boolean).length+'/6</p><div class="logbook"><b>支线 · '+side+'</b><p class="sub">调查本岛 3 个隐藏点，领取首发 '+reward+' XP 与全队治疗。靠近时点「调查」。</p>'+(state.side[r]?'已完成':count===3?'<button id="sidepay">领取报酬</button>':'线索 '+count+'/3 · '+['风车、树荫、东岸','灯塔、浅滩、浪堤','山口、池畔、东峰','熔川、南崖、花田','西湾、东岸、南桥','南岸、西台、北门'][r])+'</div>'+relicSection(r)+trailSection(r)+'<b>星灯航线 · 快速回访</b><div class="row">'+names.map((a,j)=>'<button data-sail="'+j+'" '+(j===r||j&&!state.badges[j-1]?'disabled':'')+'>'+(state.badges[j]?'✦ ':'')+a+'</button>').join('')+'</div>'+(fin?'<div class="logbook"><b>星巡赛 · '+state.rematch.reduce((a,b)=>a+b,0)+'/18 阶</b><p class="sub">本岛已过 '+state.rematch[r]+'/3 阶。回访各岛挑战强化守岛灵，或刷新翻牌纪录。</p><div class="row"><button id="replay">重赛守岛灵</button><button id="pairs">翻牌竞速 · '+(state.pairsBest||'未挑战')+'</button></div></div>':'<p class="sub">集齐六枚徽章，开放星巡赛。</p>')+closeBtn);
+ popup('航海志 · '+names[r],'<p class="sub">已结契 '+allOwned().length+'/'+wildIds.length+' · 秘藏 '+state.secretsFound.length+'/'+SECRET_POINTS.length+' · 委托 '+state.side.filter(Boolean).length+'/6</p><div class="logbook"><b>支线 · '+side+'</b><p class="sub">调查本岛 3 个隐藏点，领取首发 '+reward+' XP 与全队治疗。靠近时点「调查」。</p>'+(state.side[r]?'已完成':count===3?'<button id="sidepay">领取报酬</button>':'线索 '+count+'/3 · '+['风车、树荫、东岸','灯塔、浅滩、浪堤','山口、池畔、东峰','熔川、南崖、花田','西湾、东岸、南桥','南岸、西台、北门'][r])+'</div>'+relicSection(r)+trailSection(r)+ledgerJournal(r)+'<b>星灯航线 · 快速回访</b><div class="row">'+names.map((a,j)=>'<button data-sail="'+j+'" '+(j===r||j&&!state.badges[j-1]?'disabled':'')+'>'+(state.badges[j]?'✦ ':'')+a+'</button>').join('')+'</div>'+(fin?'<div class="logbook"><b>星巡赛 · '+state.rematch.reduce((a,b)=>a+b,0)+'/18 阶</b><p class="sub">本岛已过 '+state.rematch[r]+'/3 阶。回访各岛挑战强化守岛灵，或刷新翻牌纪录。</p><div class="row"><button id="replay">重赛守岛灵</button><button id="pairs">翻牌竞速 · '+(state.pairsBest||'未挑战')+'</button></div></div>':'<p class="sub">集齐六枚徽章，开放星巡赛。</p>')+closeBtn);
  $('miscBody').querySelectorAll('[data-sail]').forEach(b=>b.onclick=()=>{const j=+b.dataset.sail;if(b.disabled||j&&!state.badges[j-1])return;$('misc').close();travel(j,true);leaveScene()});
  if($('sidepay'))$('sidepay').onclick=()=>{
   if(state.side[r]||count!==3)return;
   state.side[r]=true;msg=side+' · 首发 +'+reward+' XP。'+giveXP(0,false,0,reward);rest();save();$('misc').close();render();if(evolutionQueue.length)showEvolution();else leaveScene()
  };
+ if($('reviewScore'))$('reviewScore').onclick=()=>{$('misc').close();chooseScore(r)};
+ if($('practiceScore'))$('practiceScore').onclick=()=>{$('misc').close();oldRunes(r)};
  if($('trailTrace'))$('trailTrace').onclick=()=>{$('misc').close();tracking=tracking===r?-1:r;render();leaveScene()};
  if($('trailClaim'))$('trailClaim').onclick=()=>claimTrail(r);
  if($('treasure'))$('treasure').onclick=()=>{$('misc').close();expedition()};
@@ -1019,7 +1290,7 @@ function render(team=true){
  $('tip').textContent=total===6?'打开航海志，重赛守岛灵、挑战记忆赛。':cleared&&hasNext?'可直接登船，或在航海志中回访。':pt?STORY[r][state.trials[r]]:'探索新区域，寻找隐藏线索。';
  $('onward').hidden=!cleared||!hasNext;
  $('onward').textContent='前往'+(names[state.region+1]||'下一章');
- if(!team)return;
+ updateCampUI();if(!team)return;
  $('teamCount').textContent='伙伴队伍 '+state.party.length+'/6';
  $('boxOpen').textContent='仓库 · '+state.box.length;
  $('team').replaceChildren(...state.party.map((p,i)=>rosterButton(p,i,()=>partner(p),!i,true)));
@@ -1031,7 +1302,7 @@ function move(dx,dy){
  state.x=next.x;state.y=next.y;
  if(onSpot()){save();render(false);trialPrompt();return}
  if(next.tile==='Q'||next.tile==='P'){save();render();travelPrompt(next.tile==='Q'?1:-1);return}
- if(next.tile==='H'){rest();msg='营火把全队体力恢复到了上限。';save();render();return}
+ if(next.tile==='H'){save();render();campPrompt();return}
  if(next.tile==='B'){save();render(false);if(!state.badges[state.region]||state.badges.every(Boolean))bossPrompt();else{msg='守岛台静静发光。你已经取得'+badges[state.region]+'。';render(false)}return}
  if(grace>0){grace--;save();render(false);return}
  const star=isStar(next.x,next.y);
@@ -1048,13 +1319,19 @@ function move(dx,dy){
 
 function start(id,extra=0){
  stopWalk();
- if(!state.party.some(p=>p.hp>0)){rest()}
- const base=MON[id],low=1+3*state.region,tutorial=!base.boss&&state.encounters<=1&&state.caught===0;
- const f=scaled(base,base.boss?low+2+extra:tutorial?1:low+extra+Math.floor(Math.random()*3));
+ if(!MON[id].boss&&!state.party.some(p=>p.hp>0))emergency();
+ const r=state.region,base=MON[id],low=WILD_LEVEL[r],tutorial=!base.boss&&state.encounters<=1&&state.caught===0;
+ const f=scaled(base,base.boss?WATCH_LEVEL[r]+extra:tutorial?1:low+extra+Math.floor(Math.random()*3));
  if(!state.seen.includes(id))state.seen.push(id);
  if(base.boss&&state.region===5){f.hp+=46;f.atk+=4}
- if(base.boss&&extra){f.hp+=Math.round(f.lv*4+10*(5-state.region));f.atk+=6;f.spa+=6}
- battle={f,extra,hp:f.hp,active:state.party.findIndex(p=>p.hp>0),turn:0,ready:true,done:false,tutorial,guard:false,barrier:0,fracture:0,shield:!!base.boss&&state.region===1,vuln:false,enraged:false,log:f.boss?f.name+'踏出守岛台。它只接受挑战。':'草丛晃了一下，'+f.name+'出现了。'+(allOwned().some(x=>x.id===id)?' 已结契，可再结契转化为经验。':' 尚未收录。')+(tutorial?' 教学战：你先手，伙伴受到保护；削至65%或以下可必定结契。':''),swap:false};save();
+ if(base.boss&&r>=3)f.hp=Math.round(f.hp*.86);
+ if(base.boss&&extra){f.hp+=Math.round(f.lv*1.7+6*(5-r));f.atk+=3;f.spa+=3}
+ const snap=base.boss?state.party.map(p=>p.hp):[];
+ // Only the challenge supplies reserve HP. No consumables, level gains or reloading can bank it.
+ const add=base.boss?state.party.map(p=>{
+  const n=Math.max(0,Math.ceil(stat(p).hp*(campLeft(r)?.62:.72))-p.hp);p.hp+=n;return n;
+ }):[];
+ battle={f,extra,tide:base.boss?pulseNew(r,extra,snap,add):null,hp:f.hp,active:state.party.findIndex(p=>p.hp>0),turn:0,ready:true,done:false,tutorial,guard:false,barrier:0,fracture:0,shield:!!base.boss&&state.region===1,vuln:false,enraged:false,log:f.boss?f.name+'踏出守岛台。它只接受挑战。':'草丛晃了一下，'+f.name+'出现了。'+(allOwned().some(x=>x.id===id)?' 已结契，可再结契转化为经验。':' 尚未收录。')+(tutorial?' 教学战：你先手，伙伴受到保护；削至65%或以下可必定结契。':''),swap:false};save();
  $('fightTitle').textContent=f.boss?'守岛挑战 · '+f.name:'野生 · '+f.name;
  battleView();$('fight').showModal();$('atk').focus();
 }
@@ -1065,12 +1342,13 @@ function moveFocus(){
 }
 function intentText(){const b=battle;if(!b||b.done)return'';const f=b.f,next=b.turn+1;
  if(b.tutorial)return'敌方意图：普通攻击（教学战）';
- if(f.boss&&state.region===0)return'敌方意图：'+['普通攻击','蓄力（下回合重击，宜防御）','重击！（宜防御）','休息（它将易伤）'][(next-1)%4];
+ if(planEnemy(b)==='surge')return '敌方意图：脉潮！防御可获借音';
+ if(f.boss&&state.region===0)return'敌方意图：'+['普通攻击','蓄力（下回合重击，宜防御）','重击！防御可获借音','休息（它将易伤）'][(next-1)%4];
  if(f.boss&&state.region>=3){
   const n=planEnemy(b);
-  return '敌方意图：'+({normal:'普通攻击',charge:'蓄力 · 下一击重击',heavy:'星陨！防御使其易伤',special:f.skill+' · 可防御',sleep:'冬眠回血 · 属性技打断'}[n])+(state.region===3?(b.cool?' · 熔甲冷却':' · 普攻反伤，属性技熄甲'):'');
+  return '敌方意图：'+({normal:'普通攻击',charge:'蓄力 · 下一击重击',heavy:'星陨！防御反震并获借音',special:f.skill+' · 可防御',sleep:'冬眠回血 · 属性技打断'}[n])+(state.region===3?(b.cool?' · 熔甲冷却':' · 普攻反伤，属性技熄甲'):'');
  }
- const skill=next%3===0;
+ const skill=planEnemy(b)==='special';
  if(f.boss&&state.region===1&&b.shield)return'敌方意图：'+(skill?'属性技 '+f.skill:'普通攻击')+' · 潮汐护盾中（普攻减半，属性技破盾）';
  if(f.boss&&state.region===2)return'敌方意图：'+(skill?'属性技 '+f.skill:'普通攻击')+(b.enraged?' · 已狂怒（双攻+20%）':' · 半血后将狂怒');
  return'敌方意图：'+(skill?'属性技 '+f.skill+'（可防御减伤）':'普通攻击');}
@@ -1080,6 +1358,32 @@ function sfx(freq){try{
  const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.15)
 }catch{}}
 function fx(side,text,crit){const host=$(side+'Art').parentElement;host.classList.remove('hit');void host.offsetWidth;host.classList.add('hit');const el=document.createElement('span');el.className='float'+(crit?' crit':'');el.textContent=text;host.append(el);setTimeout(()=>{el.remove();host.classList.remove('hit')},780);sfx(crit?880:440)}
+
+function updatePulseUI(b){
+ const meter=$('pulseMeter'),visible=!b.done&&pulseActive(b),ids=['skill','skill4','skill7','skillX'];
+ meter.hidden=!visible;
+ if(!visible){meter.textContent='';ids.forEach(id=>$(id).classList.remove('onTone'));return}
+ const {line,mini,open,next}=pulseInfo(b);
+ meter.dataset.pulse=open?'open':'closed';
+ meter.innerHTML='<b>潮谱</b><span class="pulseRead"><strong>'+esc(line||'观察守岛灵的预告')+'</strong>'+(mini&&mini!==line?'<small>'+esc(mini)+'</small>':'')+'</span>';
+ const pack=slotted(state.party[b.active]);
+ ids.forEach((id,i)=>{$(id).classList.toggle('onTone',!open&&b.ready&&!!pack[i]&&pulseMatch(b,pack[i])>0)});
+}
+function updateCampUI(){
+ const hint=$('campHint');hint.textContent=campInfo();
+}
+function pulseTeaching(r,extra=0){
+ const last=state.lastLesson?.[r],spectra=Array.from({length:PHASES[r]},(_,i)=>pulsePattern(r,i,extra));
+ const have=new Set(state.party.map(p=>MON[p.id].type)),missing=[...new Set(spectra.flat().filter(c=>COLORS.includes(c)&&!have.has(c)))];
+ const opener='<p class="sub"><b>首幕 · '+spectra[0].join(' › ')+'</b>'+(missing.length?' · 队伍缺 '+missing.join('、')+'系，建议换入或在战中借音':'')+'</p>';
+ const score='<details><summary>查看各幕声部</summary><p class="sub">'+spectra.map((a,i)=>'第'+(i+1)+'幕：'+a.join(' › ')).join('。')+'</p></details>';
+ return '<section id="pulseTeach" aria-label="潮谱战斗手记"><b>潮谱手记</b>'+opener+score+pulseTeachText(r)+(last?'<p data-lesson><b>上次挑战的回响</b><br>'+esc(last)+'</p>':'')+'</section>'
+}
+
+function pulseTeachText(r){
+ return '<ol><li><b>按谱接音。</b> 用高亮所需属性的招式。接下一拍通常要换伙伴；主动换人会让对手行动，但会补满充能。</li><li><b>防住脉潮。</b> 预告脉潮或重击时防御，能借音代替缺的颜色。第4–6岛每轮最多代一拍；只剩一位能出战时可由它代接。</li><li><b>破盾才输出。</b> 接完本幕，守岛灵才真正失去护层。窗口按出招计，不按换人计。连续用同色会被记住。</li></ol><details><summary>航标与备战</summary><p class="sub">余音延长破盾窗口，静潮每幕给一次借音，断拍让本幕第一拍接好后的敌袭减伤。守岛挑战失败恢复挑战前体力，不花补给；营火用尽只把出战成员救至 45%。</p></details>'
+}
+
 function battleView(){
  const b=battle,p=state.party[b.active],m=stat(p),f=b.f;
  for(const [k,data,hp] of [['ally',m,p.hp],['foe',f,b.hp]]){
@@ -1103,7 +1407,7 @@ function battleView(){
   for(const [i,x] of state.party.entries()){if(i!==b.active&&x.hp>0)$('choices').append(rosterButton(x,i,()=>switchTo(i)))}
   if(p.hp>0){const cancel=document.createElement('button');cancel.textContent='取消换人';cancel.onclick=()=>{b.swap=false;battleView();$('swap').focus()};$('choices').append(cancel)}
  }
- moveFocus();
+ updatePulseUI(b);moveFocus();
 }
 
 function finish(s){
@@ -1113,13 +1417,14 @@ function finish(s){
  sfx(660);celebrateSound=setTimeout(()=>sfx(990),140);celebrateTimer=setTimeout(skipCelebration,1550);
 }
 function planEnemy(b=battle){
- const next=b.turn+1;
- if(b.f.boss&&state.region>=3)return [
+ const next=b.turn+1,r=state.region;
+ let base=b.f.boss&&r>=3?[
  ['normal','special','normal','special'],
  ['normal','special','normal','sleep'],
  ['special','charge','heavy','normal']
- ][state.region-3][(next-1)%4];
- return b.tutorial?'normal':b.f.boss&&state.region===0?['normal','charge','heavy','rest'][(next-1)%4]:next%3===0?'special':'normal';
+ ][r-3][(next-1)%4]:b.tutorial?'normal':b.f.boss&&r===0?['normal','charge','heavy','rest'][(next-1)%4]:next%3===0?'special':'normal';
+ if(b.tide&&r>0&&r<5&&['normal','special'].includes(base)&&(next-(r%2?4:5))%(b.extra?5:6)===0)return 'surge';
+ return base;
 }
 function queueRage(){
  const b=battle,f=b.f;
@@ -1136,9 +1441,15 @@ function enemyAction(mode){
   b.guard=false;
   return f.name+(mode==='charge'?'正在蓄力，下一回合将重击！':'喘息休息。');
  }
- const special=mode==='special',heavy=mode==='heavy',a=stat(p);
- const k=special?skills(f)[0]:heavy?(state.region===5?STARFALL:HEAVY):BASIC;
+ const special=mode==='special',heavy=mode==='heavy',surge=mode==='surge',a=stat(p),t=b.tide;
+ const k=surge?{power:47,type:'星',kind:'special'}:special?skills(f)[0]:heavy?(state.region===5?STARFALL:HEAVY):BASIC;
  let out='',mod=1;
+ if(t){
+  t.dry++;
+  mod*= (t.open?.68+.016*t.r:.71+.019*t.r)*(1+Math.min(.5,Math.max(0,t.dry-5)*.07));
+  if(t.damp){mod*=.5;t.damp=false}
+  if(pulseGuard(mode)){if(b.guard){t.loan=t.r<3||!t.loanUsed;t.guarded++;t.dry=Math.max(0,t.dry-2);out+=t.loan?' 防线稳住，获得借音。':' 防线稳住。该轮借音已用。'}else t.uncovered++}
+ }
  if(heavy&&state.region===5&&b.guard){b.vuln=true;out+=' 星陨反震 · 对手易伤。'}
  if(b.chill){mod*=1-b.chill;b.chill=0;out+=' 虚弱。'}
  const reduce=Math.max(b.guard?.6:0,b.barrier||0);
@@ -1147,17 +1458,19 @@ function enemyAction(mode){
  let n=Math.min(dealt,limit);if(n<dealt)out+=' 韧性挡下一部分伤害。';
  b.guard=false;b.barrier=0;
  if(b.tutorial)n=Math.max(0,Math.min(n,4,p.hp-Math.ceil(stat(p).hp*.6)));
- if(b.mirror){const t=Math.min(b.hp-1,Math.round(n*b.mirror));b.hp-=t;b.mirror=0;out+=' 反击 −'+t+'。'}
- if(b.burn){const t=Math.min(b.hp-1,b.heat);b.hp-=t;b.burn--;out+=' 烧灼 −'+t+'。'}
+ if(b.mirror){const t=Math.max(0,Math.min(b.hp-1,b.hp-pulseFloor(b),Math.round(n*b.mirror)));b.hp-=t;b.mirror=0;out+=' 反击 −'+t+'。'}
+ if(b.burn){const t=Math.max(0,Math.min(b.hp-1,b.hp-pulseFloor(b),b.heat));b.hp-=t;b.burn--;out+=' 烧灼 −'+t+'。'}
  p.hp=Math.max(0,p.hp-n);fx('ally' ,n?'-'+n:'保护',mode!=='normal');
- return out+f.name+(special?'使出'+f.skill:heavy?'蓄力重击':'攻击')+'，造成 '+n+' 点伤害。'+hitTag(f,a,k);
+ return out+f.name+(surge?'卷起脉潮':special?'使出'+f.skill:heavy?'蓄力重击':'攻击')+'，造成 '+n+' 点伤害。'+hitTag(f,a,k);
 }
 function roundEnd(log){
  const b=battle,p=state.party[b.active];
  if(b.sleep){if(b.interrupt)log+=' 冬眠被打断！';else{const h=Math.min(b.f.hp-b.hp,Math.ceil(b.f.hp*.16));b.hp+=h;log+=' 冬眠恢复 '+h+' HP。'}b.sleep=false}
- b.interrupt=false;b.log=log+queueRage();
+ b.interrupt=false;b.log=log+pulseAdvance(b)+queueRage();
  if(!state.party.some(x=>x.hp>0)){
-  rest();Object.assign(state,camps[state.region]);finish(log+' 全队退回营火，体力已恢复。');return true;
+  if(b.tide){const lesson=pulseFail(b);pulseRestore(b);finish('守岛挑战失败。本场补给与挑战前体力不变。 '+lesson)}
+  else{emergency();Object.assign(state,camps[state.region]);finish(log+' 全队退回营火，仅应急恢复出战队伍至45%。')}
+  return true;
  }
  if(p.hp===0){b.swap=true;b.barrier=0;b.log+=' '+stat(p).name+'倒下了，选下一位伙伴。'}
  save();battleView();return p.hp===0;
@@ -1183,9 +1496,10 @@ function playerHit(k,mode){
  if(['focus','chill','mirror'].includes(k?.fx)){b[k.fx]=k.ratio;extra+=' '+effects[k.fx]+'！'}
  if(shieldWas){if(special){b.shield=false;b.vuln=true;extra+=' 击破潮汐护盾！下一击伤害+25%。'}else{mod*=.5;extra+=' 护盾压制普攻。'}}
  else if(b.vuln||(f.boss&&state.region===0&&mode==='rest')){mod*=1.25;b.vuln=false;extra+=' 命中弱点，伤害+25%！'}
- const dealt=damage(a,target,move,Math.random,mod),limit=steadyLimit(a,f,f.boss);
+ const [harmonic,note]=pulseHit(b,k);extra+=note;
+ const dealt=damage(a,target,move,Math.random,mod*harmonic),limit=steadyLimit(a,f,f.boss);
  if(dealt>limit)extra+=' 对手以韧性减轻一击。';
- const d=Math.min(dealt,limit,b.hp-(b.tutorial?1:0));b.hp-=d;
+ const d=Math.max(0,Math.min(dealt,limit,b.hp-(b.tutorial?1:pulseFloor(b))));b.hp-=d;
  if(k?.fx==='heal'){const restored=Math.min(a.hp-p.hp,Math.floor(d*k.ratio));p.hp+=restored;if(restored)extra+=' 吸取 '+restored+' HP。';}
  if(k?.fx==='wall'){b.barrier=k.ratio;extra+=' 张开护盾。';}
  if(k?.fx==='break'&&b.hp){b.fracture=k.ratio;extra+=' 对手双防下降，下次受击时消耗。';}
@@ -1210,7 +1524,7 @@ function act(which){
  if(k&&(!b.ready||a.lv<k.level)||which==='cap'&&f.boss)return;
  const now=performance.now();if(b.lastAction!=null&&now-b.lastAction<200)return;b.lastAction=now;
  if(which==='defend'){b.guard=true;counter('你摆出防御姿态。');return}
- if(which==='run'){if(f.boss){Object.assign(state,camps[state.region]);rest();finish('离开守岛台，回营地整队后可以再来。')}else finish('你和伙伴安全离开了草丛。');return}
+ if(which==='run'){if(f.boss){const lesson=pulseFail(b);pulseRestore(b);finish('撤离守岛台 · 恢复开打前体力，补给不消耗。 '+lesson)}else finish('你和伙伴安全离开了草丛。');return}
  if(which==='cap'){
   const duplicate=allOwned().some(x=>x.id===f.id),guaranteed=b.tutorial&&b.hp<=f.hp*.65;
   if(guaranteed||Math.random()<catchChance(f,b.hp)){
@@ -1231,6 +1545,7 @@ function act(which){
  }
  log+=(log?' ':'')+playerHit(k,mode);
  if(!b.hp){
+  if(f.boss)pulseRestore(b,true);
   state.wins++;const note=giveXP(f.lv,f.boss,b.active)+(b.trial?trialWin(b):'');
   if(f.boss&&b.extra){finish(bonusWin(b)+note);return}
   if(f.boss){
@@ -1291,8 +1606,8 @@ function bossPrompt(){
  if(re&&!state.badges.every(Boolean))return;
  if(!re&&(state.trials[r]<3||r===0&&!state.caught)){
  popup('守岛台 · 暂未点亮','<p>跟随金色路标，完成本岛三道航标试炼。</p>'+closeBtn);return}
- const tier=Math.min(3,state.rematch[r]+1),extra=re?18+2*tier-3*(r+1):0;
- popup(re?'星巡赛 · '+['铜','银','金'][tier-1]+'阶':'守岛台','<p><b>'+m.name+' · Lv.'+(3*(r+1)+extra)+'</b></p><p class="sub">'+['看准重击防御，趁休息进攻。','属性技可破盾，下一击伤害提高。','半血后双攻提高，注意属性技预告。','熔甲反震：普攻反伤，属性技暂熄。','冬眠回血，及时用属性技打断。','星陨蓄力，防御后趁易伤反攻。'][r]+'建议带 '+[2,2,3,3,4,4][r]+' 位同级满血伙伴。守岛灵不能结契。</p><div class="row"><button id="challenge" class="primary">开始挑战</button>'+closeBtn+'</div>');
+ const tier=Math.min(3,state.rematch[r]+1),extra=re?21+2*tier-WATCH_LEVEL[r]:0;
+ popup(re?'星巡赛 · '+['铜','银','金'][tier-1]+'阶':'守岛台','<p><b>'+m.name+' · Lv.'+(WATCH_LEVEL[r]+extra)+'</b></p><p class="sub">'+['看准重击防御，趁休息进攻。','属性技可破盾，下一击伤害提高。','半血后双攻提高，注意属性技预告。','熔甲反震：普攻反伤，属性技暂熄。','冬眠回血，及时用属性技打断。','星陨蓄力，防御后趁易伤反攻。'][r]+'建议带 '+[2,2,3,3,4,4][r]+' 位属性互补的伙伴。挑战内仅临时补足低血队员，撤退或失败恢复战前状态。</p>'+pulseTeaching(r,extra)+'<div class="row"><button id="challenge" class="primary">开始挑战</button>'+closeBtn+'</div>');
  $('challenge').onclick=()=>{$('misc').close();start(id,extra)};
 }
 $('onward').onclick=()=>travelPrompt(1);
