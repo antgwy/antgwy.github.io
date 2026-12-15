@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1017">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>回撤生存实验室</title>
+<style>
+:root{
+ color-scheme:dark;--bg:#0a1017;--surface:#101923;--line:#2b3a49;--sub:#a5b7c8;
+ --ink:#edf5fb;--green:#aff487;--red:#ff9184;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 78% -35%,#183b3c 0,transparent 55%),var(--bg);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink);min-height:100svh}
+main{max-width:1210px;margin:auto;padding:clamp(16px,3.6vw,44px) clamp(12px,3vw,36px) 30px}
+h1,h2,p,dl,dd,figure{margin:0}h1{font-size:clamp(1.85rem,4vw,3rem);line-height:1.2;letter-spacing:-.03em;margin:11px 0 6px}
+h2{font-size:1.08rem;line-height:1.4}header,.row,.metric,summary,.label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 18px;align-items:center;margin-bottom:24px}.eyebrow,.intro{grid-column:1/-1}.intro{color:var(--sub);font-size:.98rem}
+.eyebrow{display:flex;align-items:center;gap:10px;font:700 .75rem/1.4 var(--mono);letter-spacing:.13em;color:var(--green)}
+.pulse{width:32px;height:16px;background:var(--green);clip-path:polygon(0 46%,24% 46%,34% 10%,47% 79%,60% 25%,71% 46%,100% 46%,100% 60%,67% 60%,61% 50%,46% 100%,33% 37%,27% 60%,0 60%)}
+.layout{display:grid;grid-template-columns:minmax(245px,28%) minmax(0,1fr);gap:16px}
+.panel,.sheet{background:var(--surface);border:1px solid var(--line);border-radius:18px;min-width:0}
+.panel{padding:20px;display:flex;flex-direction:column;gap:18px}.panel h2{padding-bottom:13px;border-bottom:1px solid var(--line)}
+small,.small{font-size:.82rem;color:var(--sub)}.label{font-size:.92rem;font-weight:600}.label output{font:600 1.15rem var(--mono);color:var(--green)}
+.edge{display:flex;justify-content:space-between;color:var(--sub);font: .75rem/1 var(--mono);margin-top:-3px;pointer-events:none}
+button, input, summary{font:inherit;color:inherit;min-width:44px;min-height:44px}
+button,summary,input[type=range]{cursor:pointer;touch-action:manipulation}
+button,input[type=text]{border-radius:10px;background:#192532;border:1px solid #354657;padding:8px 12px;line-height:1.3;font-weight:600}
+button{font-size:.92rem}button:hover{background:#23384a;border-color:#587186}
+button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #95d8ff;outline-offset:3px}
+input[type=range]{display:block;appearance:none;width:100%;height:44px;background:transparent;margin:0;padding:0;border:0;--pos:50%}
+input[type=range]::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--green) var(--pos),#344755 var(--pos));border-radius:8px}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--green);height:19px;width:19px;border-radius:50%;margin-top:-7px;box-shadow:0 0 0 4px #aff48718}
+input[type=range]::-moz-range-track{height:5px;background:#344755;border-radius:8px}
+input[type=range]::-moz-range-progress{height:5px;background:var(--green)}
+input[type=range]::-moz-range-thumb{height:19px;width:19px;background:var(--green);border:none;border-radius:50%}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:7px}
+.pair button[aria-pressed=true]{color:var(--green);border-color:#81bc69;background:#1c3327}
+.seedrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:7px}
+input[type=text]{width:100%;font:1rem var(--mono);background:var(--bg)}
+#shuffle{color:var(--sub)}#shuffle:hover{color:var(--ink)}
+.actions{margin-top:auto;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+#run{grid-column:1/-1;background:var(--green);color:#10230e;border-color:var(--green);font-size:1rem;min-height:48px}
+#run:hover{background:#c5fbaa}#play[aria-pressed=true]{background:#352d19;color:#ffd987;border-color:#806835}
+#share{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;background:#182630}.copy{height:15px;width:12px;border:1.5px solid currentColor;border-radius:2px;box-shadow:3px -3px 0 -1px #182630,3px -3px 0 0 currentColor;margin-right:3px}
+.visual{min-width:0;display:grid;grid-template-rows:1fr auto;gap:12px}.chart{padding:18px 20px 12px;display:flex;flex-direction:column;min-width:0}
+.meta{flex-wrap:wrap;align-items:center}.meta span{font:600 .84rem/1.5 var(--mono);font-variant-numeric:tabular-nums;color:var(--sub)}
+#progress{color:var(--ink)}.legends{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.tag,.risk{display:inline-flex;align-items:center;gap:6px;letter-spacing:.015em;font:700 .87rem var(--mono);color:var(--c)}
+.tag:before{content:"";width:16px;height:3px;background:var(--c);border-radius:5px}
+.risk{font-size:.76rem;color:var(--red);font-weight:500}.risk:before{content:"";width:17px;border-top:1.5px dashed var(--red)}
+.plot{position:relative;min-height:251px;flex:1;margin-top:4px;min-width:0}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+figcaption{display:flex;justify-content:space-between;gap:6px;color:var(--sub);font-size:.77rem;flex-wrap:wrap}
+#results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{padding:14px 16px;min-width:0;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:linear-gradient(105deg,color-mix(in srgb,var(--c) 5%,var(--surface)),var(--surface))}
+.card .tag{font-size:1rem}.tag strong{font-size:.8rem;font-weight:500;color:var(--sub)}
+.total{font:700 clamp(1.25rem,2.35vw,1.78rem)/1.2 var(--mono);letter-spacing:-.05em;color:var(--ink);display:block;margin:6px 0 10px;overflow-wrap:anywhere}
+.total-label{color:var(--sub);font-size:.77rem;margin-top:9px}.metric{font-size:.84rem;gap:4px;margin-top:5px}
+.metric dt{color:var(--sub)}.metric dd{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
+.hit{color:var(--red)}.safe{color:var(--green)}
+#status{font-size:.85rem;color:var(--sub);margin:13px 0 8px;min-height:1.5em;overflow-wrap:anywhere}
+#manual{margin:0 0 14px}#manual input{margin-top:5px}
+details{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+summary{padding:9px 0;list-style:none;font-size:.92rem;font-weight:650}summary::-webkit-details-marker{display:none}
+summary:after{content:'＋';color:var(--sub)}details[open] summary:after{content:'−'}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;font-size:.88rem;color:var(--sub);padding:4px 0 18px}
+.explain strong{color:var(--ink)}.formula{font:600 .92rem/1.7 var(--mono);color:var(--green);overflow-wrap:anywhere}
+footer{font-size:.82rem;color:var(--sub);padding-top:14px}
+[hidden]{display:none!important}
+@media(max-width:960px){
+ .layout{grid-template-columns:245px minmax(0,1fr);gap:10px}.panel{padding:15px;gap:14px}
+ .chart{padding:14px}.card{padding:12px 10px}.metric{font-size:.79rem}.metric dd{font-size:.83rem}
+ #results{gap:6px}.legends{gap:10px}.plot{min-height:238px}
+}
+@media(max-width:810px){
+ .layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px}
+ .panel h2{display:none}.actions{grid-column:1/-1;grid-template-columns:1.2fr 1fr .75fr;margin:0}
+ #run{grid-column:auto;min-height:44px}.plot{min-height:238px}.card{padding:14px}.metric{font-size:.85rem}
+ .total{font-size:1.42rem}.explain{grid-template-columns:1fr}
+}
+@media(max-width:550px){
+ main{padding-top:18px}header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 4px;margin-bottom:14px;align-items:center}
+ .eyebrow,.intro{grid-column:1/-1}.intro{font-size:.89rem}h1{margin:0;font-size:clamp(1.45rem,6.45vw,1.85rem)}
+ #share{padding:6px 9px;font-size:.8rem}.copy{display:none}.label{font-size:.86rem}.label output{font-size:1rem}
+ .panel{padding:12px;gap:14px 12px}.pair button,.actions button,#run,#shuffle{padding:7px 4px;font-size:.86rem}
+ .seedrow{gap:4px}.seedrow input{padding:7px 5px;font-size:1rem}#shuffle{min-width:44px}
+ .edge{font-size:.71rem}.chart{padding:12px 10px 9px}.plot{min-height:208px}
+ .meta h2{font-size:1rem}.meta span{font-size:.76rem}.legends{gap:10px}.legends .tag{font-size:.8rem}
+ .tag:before{width:12px}.legends .risk{font-size:.72rem}figcaption{font-size:.72rem}
+ .visual{gap:8px}.card{padding:10px 8px;border-radius:12px}.card .tag{font-size:.93rem}.tag strong{display:none}
+ .total{font-size:clamp(.95rem,4.45vw,1.25rem);margin:2px 0 8px}.total-label{font-size:.74rem;margin-top:5px}
+ .metric{display:block;margin:5px 0 0;line-height:1.4;font-size:.74rem}.metric dd{font-size:.88rem}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow"><span class="pulse" aria-hidden="true"></span>DRAWDOWN / LAB</div>
+<h1>回撤生存实验室</h1>
+<button id="share"><span class="copy" aria-hidden="true"></span>复制分享链接</button>
+<p class="intro">同一串交易胜负，不同仓位，谁能活到最后？</p>
+</header>
+<div class="layout">
+<section class="panel" aria-label="模拟参数">
+<h2>实验参数</h2>
+<div>
+<label class="label" for="win">胜率 <output id="winText" for="win">50%</output></label>
+<input id="win" type="range" min="0" max="100" step="1" value="50">
+<div class="edge"><span>0%</span><span>100%</span></div>
+</div>
+<div>
+<label class="label" for="ratio">盈亏比 <output id="ratioText" for="ratio">1.2 R</output></label>
+<input id="ratio" type="range" min="0.5" max="3" step="0.1" value="1.2">
+<div class="edge"><span>0.5 R</span><span>3.0 R</span></div>
+</div>
+<div>
+<span class="label" id="countLabel">交易次数</span>
+<div class="pair" role="group" aria-labelledby="countLabel">
+<button id="count50" aria-pressed="true">50 笔</button><button id="count100" aria-pressed="false">100 笔</button>
+</div>
+</div>
+<div>
+<label class="label" for="seed">随机种子</label>
+<div class="seedrow">
+<input id="seed" type="text" inputmode="numeric" pattern="[0-9]{1,10}" maxlength="10" value="42" autocomplete="off" spellcheck="false" aria-label="随机种子，0 到 4294967295 的整数">
+<button id="shuffle" aria-label="生成新随机种子">随机</button>
+</div>
+</div>
+<div class="actions">
+<button id="run">一次模拟</button>
+<button id="play" aria-pressed="false">逐笔播放</button>
+<button id="reset">重置</button>
+</div>
+</section>
+<section class="visual" aria-label="实验结果">
+<figure class="sheet chart">
+<div class="row meta"><h2>净值轨迹</h2><span><span id="progress">0 / 50</span> 笔 · <span id="score">0 胜 0 负</span></span></div>
+<div class="legends">
+<span class="tag" style="--c:#8bf0bc">1%</span><span class="tag" style="--c:#7ebaff">3%</span><span class="tag" style="--c:#ffc371">8%</span>
+<span class="risk">风险线 2,000</span>
+</div>
+<div class="plot"><canvas id="chart" role="img" aria-label="三种仓位的净值曲线，数值见下方"></canvas></div>
+<figcaption><span id="scale">起始 10,000 · 线性纵轴</span><span>横轴：交易笔数</span></figcaption>
+</figure>
+<div id="results" aria-label="各仓位的统计结果"></div>
+</section>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<label id="manual" class="label" hidden>手动复制分享链接<input id="shareText" type="text" readonly></label>
+<details>
+<summary>规则与计算假设</summary>
+<div class="explain">
+<p><strong>一串胜负，三种仓位。</strong> 初始资金均为 10,000。每笔独立抽取胜负，胜率是单笔概率，不保证实际胜率刚好等于设定值。种子决定抽样顺序，三条曲线共用同一串胜负。</p>
+<p><strong>按当前净值承担风险。</strong> 仓位 f 固定为 1%、3%、8%，每笔风险 1R = 当前净值 × f。赢时 R 为所设盈亏比，输时 R = −1。<br><span class="formula">E(t+1) = E(t) × (1 + f × R)</span></p>
+<p><strong>最大回撤。</strong> 在任意一笔后，把净值与截至该笔的历史峰值相比，取最大跌幅。峰值和最低资产均包含初始资金。<br><span class="formula">MDD = maxₜ [1 − E(t) / maxₖ≤ₜ E(k)]</span></p>
+<p><strong>风险线只作标记。</strong> 任何时点净值 ≤ 2,000（初始资金的 20%）即算触线。即使后来恢复，也保留该标记；触线后继续计算直至最后一笔。这是游戏规则，并非真实强平标准。</p>
+<p><strong>重放与分享。</strong> 修改参数立即重算；逐笔播放可随时暂停。重置会回到默认参数。分享链接仅包含参数与种子，打开后直接重建完整结果。浏览器可用时，最近一组参数保存在本机。</p>
+<p><strong>模型边界。</strong> 本实验使用固定盈亏比，不包含手续费、滑点、融资、税费、行情或真实清算机制。只是一条模拟路径，不代表真实市场表现。</p>
+</div>
+</details>
+<footer>仅供数学演示，不构成交易建议或收益保证。风险线是模拟判定，不是真实强平标准。</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const KEY='antgwy:drawdown-arcade:v1', VERSION=1;
+const DEFAULTS=Object.freeze({win:50,ratio:1.2,count:50,seed:42});
+const START=10000, LIMIT=START*.2, FRACTIONS=[.01,.03,.08];
+const COLORS=['#8bf0bc','#7ebaff','#ffc371'];
+const isInt=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi;
+function valid(p){
+  return !!p && typeof p==='object' && !Array.isArray(p) &&
+    isInt(p.win,0,100) && isInt(p.ratio*10,5,30) && p.ratio===Math.round(p.ratio*10)/10 &&
+    (p.count===50||p.count===100) && isInt(p.seed,0,4294967295);
+}
+function pick(p){return {win:p.win,ratio:p.ratio,count:p.count,seed:p.seed}}
+function checksum(s){
+  let x=0x811c9dc5;
+  for(let i=0;i<s.length;i++)x=Math.imul(x^s.charCodeAt(i),16777619);
+  return ((x>>>0)%46656).toString(36).padStart(3,'0');
+}
+function encode(p){
+  if(!valid(p))throw new RangeError('无效参数');
+  const data=[VERSION,p.win,p.ratio*10,p.count/50,p.seed].map(n=>n.toString(36)).join('.');
+  return '#s='+data+'.'+checksum(data);
+}
+function decode(hash){
+  if(typeof hash!=='string'||hash.length>32||!/^#s=1\.[0-9a-z]{1,2}\.[0-9a-z]\.[12]\.[0-9a-z]{1,7}\.[0-9a-z]{3}$/.test(hash))return null;
+  const v=hash.slice(3).split('.');
+  const p={win:parseInt(v[1],36),ratio:parseInt(v[2],36)/10,count:Number(v[3])*50,seed:parseInt(v[4],36)};
+  return valid(p)&&encode(p)===hash?p:null;
+}
+let storeOK=true;
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);if(raw==null)return {...DEFAULTS};
+    if(raw.length>512)return null;
+    const saved=JSON.parse(raw);
+    if(!valid(saved)||saved.schemaVersion!==VERSION)return null;
+    return pick(saved);
+  }catch(e){
+    if(!(e instanceof SyntaxError))storeOK=false;
+    return null;
+  }
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify({schemaVersion:VERSION,...pick(params)}));storeOK=true}
+  catch{storeOK=false}
+}
+// A single Mulberry32 stream is consumed once per trade, not once per position.
+function rngFor(seed){
+  let x=seed>>>0;
+  return function(){
+    x=(x+0x6d2b79f5)>>>0;
+    let t=x;
+    t=Math.imul(t^(t>>>15),t|1);
+    t^=t+Math.imul(t^(t>>>7),t|61);
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+function summarize(path){
+  let peak=path[0],low=path[0],mdd=0;
+  for(const value of path){
+    peak=Math.max(peak,value);low=Math.min(low,value);
+    mdd=Math.max(mdd,1-value/peak);
+  }
+  return {mdd,low,touched:low<=LIMIT};
+}
+function simulate(p){
+  if(!valid(p))throw new RangeError('无效参数');
+  const random=rngFor(p.seed);
+  const outcomes=Array.from({length:p.count},()=>random()<p.win/100);
+  const runs=FRACTIONS.map(fraction=>{
+    const path=[START],drawdowns=[0],lows=[START],touches=[false];
+    let equity=START,peak=START,low=START,mdd=0;
+    for(const win of outcomes){
+      equity*=1+fraction*(win?p.ratio:-1);
+      peak=Math.max(peak,equity);low=Math.min(low,equity);
+      mdd=Math.max(mdd,1-equity/peak);
+      path.push(equity);drawdowns.push(mdd);lows.push(low);touches.push(low<=LIMIT);
+    }
+    return {fraction,path,drawdowns,lows,touches};
+  });
+  return {outcomes,runs};
+}
+const canvas=$('chart'),c=canvas.getContext('2d');
+const group=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+function amount(v){
+  if(v>=1e8)return +(v/1e8).toFixed(2)+'亿';
+  if(v>=1e5)return +(v/1e4).toFixed(2)+'万';
+  if(v<100)return v.toFixed(2);
+  return group.format(v);
+}
+function axis(v){
+  if(v>=1e8)return +(v/1e8).toPrecision(3)+'亿';
+  if(v>=1e4)return +(v/1e4).toPrecision(3)+'万';
+  return group.format(v);
+}
+function draw(){
+  if(!result||!c)return;
+  const box=canvas.getBoundingClientRect();
+  if(box.width<1||box.height<1)return;
+  const w=box.width,h=box.height,dpr=Math.min(3,window.devicePixelRatio||1);
+  const W=Math.round(w*dpr),H=Math.round(h*dpr);
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+  c.setTransform(W/w,0,0,H/h,0,0);c.clearRect(0,0,w,h);
+  const left=w<400?49:56,right=w-10,top=16,bottom=h-27;
+  const width=right-left,height=bottom-top;
+  const maximum=Math.max(...result.runs.map(r=>Math.max(...r.path)));
+  const minimum=Math.min(LIMIT,...result.runs.map(r=>Math.min(...r.path)));
+  const logMode=maximum>8*START;
+  const lo=logMode?Math.log10(minimum*.72):0;
+  const unit=maximum>35000?10000:maximum>18000?5000:2500;
+  const hi=logMode?Math.log10(maximum*1.3):Math.ceil(maximum*1.045/unit)*unit;
+  const X=i=>left+i*width/params.count;
+  const Y=v=>bottom-(logMode?Math.log10(v)-lo:v-lo)/(hi-lo)*height;
+  const riskY=Y(LIMIT);
+  $('scale').textContent='起始 10,000 · '+(logMode?'对数纵轴':'线性纵轴');
+  function line(x1,y1,x2,y2,col,dash=[]){
+    c.beginPath();c.strokeStyle=col;c.lineWidth=1;c.setLineDash(dash);
+    c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);
+  }
+  c.font='11px ui-monospace,monospace';
+  c.textBaseline='middle';c.textAlign='right';
+  c.fillStyle='#ff91840b';c.fillRect(left,riskY,width,bottom-riskY);
+  const labels=[{value:LIMIT,y:riskY,col:'#ff9184'},{value:START,y:Y(START),col:'#c3d4e5'}];
+  const levels=logMode?Array.from({length:Math.floor(hi)-Math.ceil(lo)+1},(_,k)=>10**(Math.ceil(lo)+k)):Array.from({length:6},(_,i)=>hi*i/5);
+  for(const v of levels){
+    const y=Y(v);
+    if(labels.every(l=>Math.abs(l.y-y)>15))labels.push({value:v,y,col:'#91a9bc'});
+  }
+  for(const {value,y,col} of labels){
+    const risk=value===LIMIT,base=value===START;
+    line(left,y,right,y,risk?'#c36d66':base?'#526a7e':'#263441',risk?[5,4]:base?[3,4]:[]);
+    c.fillStyle=col;c.fillText(axis(value),left-7,y,left-9);
+  }
+  const steps=5;
+  for(let i=0;i<=steps;i++){
+    const n=params.count*i/steps,x=X(n);
+    line(x,top,x,bottom,'#53657535');
+    c.textAlign=i===steps?'right':i===0?'left':'center';c.fillStyle='#91a9bc';c.fillText(String(n),x,bottom+16);
+  }
+  if(cursor<params.count)line(X(cursor),top,X(cursor),bottom,'#c9daee70',[2,3]);
+  for(const i of [2,1,0]){
+    const path=result.runs[i].path;
+    c.beginPath();c.moveTo(X(0),Y(path[0]));
+    for(let j=1;j<=cursor;j++)c.lineTo(X(j),Y(path[j]));
+    c.strokeStyle=COLORS[i];c.lineWidth=w<400?1.85:2.3;c.lineCap='round';c.lineJoin='round';c.stroke();
+    c.beginPath();c.arc(X(cursor),Y(path[cursor]),3.2,0,Math.PI*2);c.fillStyle=COLORS[i];c.fill();
+    c.strokeStyle='#101923';c.lineWidth=1;c.stroke();
+  }
+}
+function createCards(){
+  $('results').innerHTML=FRACTIONS.map((f,i)=>
+    '<article class="card" style="--c:'+COLORS[i]+'"><h2 class="tag">'+Math.round(f*100)+'% <strong>仓位</strong></h2>'+
+    '<p class="total-label" id="t'+i+'">最终资产</p><b class="total" id="v'+i+'"></b><dl>'+
+    '<div class="metric"><dt>最大回撤</dt><dd id="d'+i+'"></dd></div>'+
+    '<div class="metric"><dt>最低资产</dt><dd id="l'+i+'"></dd></div>'+
+    '<div class="metric"><dt>风险线</dt><dd id="r'+i+'"></dd></div></dl></article>'
+  ).join('');
+}
+let params={...DEFAULTS},result=null,cursor=0,timer=null;
+function showStatus(text){
+  $('status').textContent=text+(storeOK?'':' 当前浏览器无法保存，仍可复制链接。');
+}
+function render(){
+  const wins=result.outcomes.slice(0,cursor).filter(Boolean).length;
+  $('progress').textContent=cursor+' / '+params.count;
+  $('score').textContent=wins+' 胜 '+(cursor-wins)+' 负';
+  $('play').textContent=timer!==null?'暂停':cursor>0&&cursor<params.count?'继续播放':'逐笔播放';
+  $('play').setAttribute('aria-pressed',String(timer!==null));
+  result.runs.forEach((r,i)=>{
+    $('t'+i).textContent=cursor===params.count?'最终资产':'当前资产';
+    $('v'+i).textContent=amount(r.path[cursor]);$('v'+i).title=r.path[cursor].toFixed(2);
+    $('d'+i).textContent=(r.drawdowns[cursor]*100).toFixed(2)+'%';
+    $('l'+i).textContent=amount(r.lows[cursor]);$('l'+i).title=r.lows[cursor].toFixed(2);
+    $('r'+i).textContent=r.touches[cursor]?'已触线':'未触线';
+    $('r'+i).className=r.touches[cursor]?'hit':'safe';
+  });
+  draw();
+}
+function stop(){
+  if(timer!==null)clearInterval(timer);
+  timer=null;
+}
+function inputs(){
+  for(const id of ['win','ratio','seed'])$(id).value=String(params[id]);
+  $('winText').textContent=params.win+'%';
+  $('ratioText').textContent=params.ratio.toFixed(1)+' R';
+  $('win').style.setProperty('--pos',params.win+'%');
+  $('ratio').style.setProperty('--pos',(params.ratio-.5)/2.5*100+'%');
+  for(const n of [50,100])$('count'+n).setAttribute('aria-pressed',String(params.count===n));
+}
+function clearHash(){
+  if(!location.hash)return;
+  try{history.replaceState(null,'',location.href.split('#')[0])}catch{location.hash=''}
+}
+function apply(p,note,keepHash=false){
+  stop();params=valid(p)?pick(p):{...DEFAULTS};
+  if(!keepHash)clearHash();
+  $('manual').hidden=true;inputs();save();
+  result=simulate(params);cursor=params.count;render();showStatus(note);
+}
+function restore(){
+  const shared=!!location.hash;
+  const p=shared?decode(location.hash):load();
+  apply(p||DEFAULTS,!p?(shared?'分享参数无效，已恢复默认值。':'未能读取有效参数，已使用默认值。'):
+   shared?'已从链接还原参数与种子。':'三种仓位共用同一串胜负。可逐笔播放观察回撤。',shared&&!!p);
+}
+function change(changes){
+  apply({...params,...changes},'参数已更新，三种仓位使用同一串胜负。');
+}
+function commitSeed(){
+  const raw=$('seed').value.trim();
+  const n=Number(raw);
+  if(!/^[0-9]{1,10}$/.test(raw)||!isInt(n,0,4294967295)){
+    apply(DEFAULTS,'种子需为 0 至 4294967295 的整数，已恢复默认参数。');return false;
+  }
+  if(n!==params.seed)change({seed:n});else $('seed').value=String(n);
+  return true;
+}
+$('win').oninput=()=>change({win:Number($('win').value)});
+$('ratio').oninput=()=>change({ratio:Number($('ratio').value)});
+$('count50').onclick=()=>change({count:50});
+$('count100').onclick=()=>change({count:100});
+$('seed').oninput=()=>{
+  const s=$('seed').value;
+  if(/^[0-9]{1,10}$/.test(s)&&isInt(Number(s),0,4294967295)){
+    const pos=$('seed').selectionStart;change({seed:Number(s)});
+    $('seed').value=s;if(pos!=null)$('seed').setSelectionRange(pos,pos);
+  }
+};
+$('seed').onchange=commitSeed;
+$('seed').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commitSeed();$('seed').blur()}};
+$('shuffle').onclick=()=>{
+  const next=Math.floor(rngFor(params.seed^0x59b734c1)()*4294967296);
+  change({seed:next===params.seed?(next+1)>>>0:next});
+};
+$('run').onclick=()=>{if(commitSeed())apply(params,'模拟完成 · 同一组参数和种子可重复本次结果。',true)};
+$('play').onclick=()=>{
+  if(!commitSeed())return;
+  if(timer!==null){stop();render();showStatus('已暂停。再次点击继续播放。');return}
+  if(cursor===params.count)cursor=0;
+  timer=setInterval(()=>{
+    cursor++;
+    if(cursor>=params.count){stop();showStatus('播放完成 · 共 '+params.count+' 笔。')}
+    render();
+  },290);
+  render();showStatus('逐笔播放中。可暂停，或点「一次模拟」直接查看终点。');
+};
+$('reset').onclick=()=>apply(DEFAULTS,'已重置为默认参数与种子。');
+$('share').onclick=async()=>{
+  if(!commitSeed())return;
+  const offline=location.protocol==='file:';
+  const fragment=encode(params);
+  const link=(offline?'https://antgwy.top/projects/drawdown-arcade/':location.href.split('#')[0])+fragment;
+  const hint=offline?' 离线版按预定站址生成，上线后可访问。':'';
+  $('manual').hidden=true;
+  try{
+    await navigator.clipboard.writeText(link);
+    showStatus('已复制分享链接。'+hint);
+  }catch{
+    $('manual').hidden=false;$('shareText').value=link;$('shareText').focus();$('shareText').select();
+    showStatus('浏览器未授权剪贴板，请手动复制下方链接。'+hint);
+  }
+};
+window.addEventListener('hashchange',restore);
+window.addEventListener('resize',draw);
+if('ResizeObserver'in window)new ResizeObserver(draw).observe(canvas.parentElement);
+createCards();restore();
+</script>
+</body>
+</html>
+

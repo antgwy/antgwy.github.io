@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e1d23">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>年度像素年轮</title>
+<style>
+:root{color-scheme:dark;--ink:#f6f1db;--fog:#abc3c5;--honey:#f6d185;--line:#30464c;--paper:#0e1d23;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100svh}
+h1,h2,p,figure{margin:0}
+main{width:min(1110px,100%);margin:auto;padding:clamp(20px,5vh,58px) clamp(18px,4.2vw,54px) 24px}
+header,.row,footer,.steps{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:13px}
+h1{font:700 clamp(1.3rem,3vw,1.65rem)/1.35 var(--serif);letter-spacing:.07em}
+#mark{width:36px;height:36px}
+canvas{display:block;image-rendering:pixelated}
+button,a{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;font-weight:550;line-height:1.45;color:var(--ink);text-decoration:none;min-height:46px;min-width:46px;padding:8px 15px;border:1px solid #43585c;border-radius:10px;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid #9bd5d3;outline-offset:3px}
+button:active,a:active{transform:translateY(1px)}
+button:disabled{opacity:.48;cursor:default}
+button:disabled:active{transform:none}
+@media(hover:hover){button:not(:disabled):hover,a:hover{background:#24383f;border-color:#75908e}}
+#titleMode{font-size:.86rem;color:var(--fog);padding:8px 12px}
+#titleMode b{color:var(--honey);margin-right:10px;font-size:.94rem}
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(26px,5vw,66px);margin:clamp(28px,6vh,70px) auto 28px}
+figure{text-align:center;min-width:0}
+#art{width:100%;max-width:484px;aspect-ratio:1;margin:auto}
+figcaption{font:.94rem/1.6 var(--serif);color:var(--fog);margin-top:10px;letter-spacing:.08em}
+section{min-width:0}
+.row,.overline{color:var(--honey);font-size:.87rem;letter-spacing:.1em;font-weight:650}
+#progress{font:600 .9rem/1.55 ui-monospace,monospace;letter-spacing:.06em;color:var(--fog)}
+.steps{gap:5px;margin:12px 0 22px}
+.steps span{height:4px;background:#2a4148;flex:1;border-radius:2px}
+h2{font:700 clamp(1.3rem,2.45vw,1.85rem)/1.5 var(--serif);text-wrap:pretty;letter-spacing:.015em}
+#question{min-height:3em;margin-bottom:17px}
+#choices{display:grid;gap:10px}
+.choice{text-align:left;justify-content:start;gap:14px;width:100%;padding:12px 15px;min-height:58px;color:#e9eee4;background:#172c33;border-color:#31484f;font-size:1rem;font-weight:450}
+.choice span{display:grid;place-items:center;width:28px;height:28px;flex:none;font:700 .95rem ui-monospace,monospace;color:var(--tone);border:1px solid var(--tone);border-radius:7px}
+@media(hover:hover){.choice:not(:disabled):hover{border-color:var(--tone)}}
+footer{margin-top:15px}
+.subtle{border:0;color:var(--fog);font-size:.88rem;padding:9px 10px}
+#back{margin-left:-8px}#restart{margin-right:-8px}
+#label{font-size:clamp(1.7rem,3.8vw,2.55rem);margin:10px 0 14px;color:var(--ink);line-height:1.45}
+.desc{font-size:.97rem;color:var(--fog);margin-bottom:25px}
+.export{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.export>*{padding-inline:8px;min-height:50px;font-size:.97rem}
+.primary{background:var(--honey);color:#1e2725;border-color:var(--honey)}
+@media(hover:hover){.primary:not(:disabled):hover{color:#152628;background:#ffe2a7}}
+#notice{font-size:.86rem;line-height:1.6;color:var(--fog);text-align:center;overflow-wrap:anywhere}
+#notice:empty{display:none}
+#manual{margin-top:10px;user-select:all;-webkit-user-select:all;padding:10px;border:1px solid var(--line);border-radius:8px;word-break:break-all;font-size:.84rem;color:#a1dfd7}
+dialog{margin:auto;padding:16px;width:min(94vw,465px);max-height:95vh;max-height:95dvh;background:#172b32;border:1px solid #526865;border-radius:16px;color:var(--ink);overflow:auto}
+dialog::backdrop{background:#040d12cf}
+#posterImage{display:block;max-height:66vh;max-height:66dvh;max-width:100%;height:auto;width:auto;margin:0 auto;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+dialog p{text-align:center;color:var(--fog);font-size:.85rem;margin:10px 0}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ main{padding:10px clamp(15px,4.8vw,28px) 20px;max-width:550px}
+ header{gap:5px;padding-bottom:8px}
+ .brand{gap:8px}#mark{width:26px;height:26px}h1{font-size:clamp(1.06rem,5vw,1.32rem);letter-spacing:.012em}
+ #titleMode{font-size:.76rem;padding:7px 9px;min-height:44px}#titleMode b{font-size:.83rem;margin-right:6px}
+ .stage{grid-template-columns:minmax(0,1fr);margin:8px auto 5px;gap:14px}
+ #art{width:min(100%,clamp(190px,30svh,305px))}
+ figcaption{font-size:.8rem;margin-top:2px;letter-spacing:.04em}
+ .row,.overline,#progress{font-size:.82rem}
+ .steps{margin:7px 0 11px;gap:4px}.steps span{height:3px}
+ #question{margin-bottom:12px;font-size:clamp(1.14rem,5.1vw,1.35rem)}
+ #choices{gap:7px}.choice{padding:8px 11px;font-size:.92rem;min-height:49px;gap:11px}.choice span{width:25px;height:25px;font-size:.86rem}
+ footer{margin-top:6px}.subtle{min-height:44px;font-size:.83rem}
+ .finished #art{width:min(100%,41svh)}.finished .stage{margin-top:18px;gap:24px}.finished section{text-align:center}
+ .finished footer{justify-content:center}.finished #restart{margin:0}
+ #label{margin:5px 0 10px}.desc{font-size:.9rem;margin-bottom:20px}.export>*{font-size:.91rem}
+}
+@media(max-width:760px) and (max-height:740px){
+ .stage{gap:9px;margin-top:4px}#art{width:min(100%,26svh)}
+ .choice{min-height:46px}#question{margin-bottom:8px}.steps{margin:5px 0 7px}
+}
+@media(max-width:350px){#mark{display:none}.choice{font-size:.875rem}main{padding-inline:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><canvas id="mark" width="17" height="17" aria-hidden="true"></canvas><h1>年度像素年轮</h1></div>
+<button id="titleMode" title="切换年份版与常青版"><b id="edition">2026</b>切换标题</button>
+</header>
+<div class="stage">
+<figure>
+<canvas id="art" width="153" height="153" role="img" aria-label="像素年轮"></canvas>
+<figcaption id="caption">选出 12 个片段，长出你的年轮。</figcaption>
+</figure>
+<section aria-label="年度片段">
+<div id="quiz">
+<div class="row"><span id="theme"></span><span id="progress"></span></div>
+<div class="steps" id="steps" aria-hidden="true"></div>
+<h2 id="question" aria-live="polite"></h2>
+<div id="choices"></div>
+</div>
+<div id="result" hidden>
+<p class="overline" id="resultTitle"></p>
+<h2 id="label" aria-live="polite"></h2>
+<p class="desc">从正上方顺时针读起，每一段颜色，都是你刚才选下的一个瞬间。</p>
+<div class="export">
+<button class="primary" id="save">保存 PNG</button>
+<button id="share">复制分享链接</button>
+</div>
+<p id="manual" tabindex="0" hidden></p>
+</div>
+<footer>
+<button class="subtle" id="back">上一题</button>
+<button class="subtle" id="restart">重新开始</button>
+</footer>
+</section>
+</div>
+<p id="notice" role="status"></p>
+</main>
+<dialog id="poster" aria-label="保存年度像素年轮">
+<img id="posterImage" alt="完整的年轮海报">
+<p>手机可长按图片保存；也可直接下载。</p>
+<div class="export"><a class="primary" id="download" download="年轮.png">下载 PNG</a><button id="closePoster">关闭</button></div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const KEY='antgwy:year-in-pixels:v1', VERSION=1;
+const questions=[
+ ['成长','翻到年初的相册，哪张照片最像那时的你？','窗台上一盆刚露头的芽','车窗外一掠而过的海','夜里还亮着的一盏台灯','一张等着画第一笔的白纸'],
+ ['探索','在陌生的街角多出一小时，你去了哪里？','拐进爬满藤蔓的小巷','坐上没搭过的公交车','跟着香味找一家小店','在旧书摊翻当地的地图'],
+ ['生活','今年有个普通的晚上，值得你再过一次。','洗好床单，开窗等风来','沿着河堤走到路灯亮起','朋友又往锅里添了一把面','一个人看完电影，坐到片尾'],
+ ['学习','碰到没见过的难题，第一张草稿上写着什么？','从最简单的例子开始','如果反过来做呢？','想请教某个人的三个问题','先画出这些线索之间的关系'],
+ ['行动','搁置很久的念头，终于在哪一刻动了起来？','给它留出每天的十分钟','买好一张出发的票','和人约定了碰头的日子','把第一版发了出去'],
+ ['成长','如果能给半年前的自己寄个包裹，你会装进什么？','一只可以调慢的钟','一把不知开哪扇门的钥匙','一封当时没敢寄出的信','一块能擦去标准答案的橡皮'],
+ ['生活','从这一年的声音里，你想留下一小段什么？','雨停了，屋檐还在滴水','列车进站前的广播','饭桌上忽然爆发的笑声','敲完最后一个字的回车声'],
+ ['探索','哪种小小的意外，让熟悉的日子换了颜色？','认出了路边开花的那棵树','坐过一站，发现新的回家路','和陌生人聊了一路','点错一首歌，却循环了整晚'],
+ ['学习','学过的东西里，哪一刻让你觉得真会了？','隔了一阵，还能顺手做出来','把旧方法用在一个新地方','朋友听完我的解释点了头','终于找到了那次出错的原因'],
+ ['行动','日历上有一天被你画了圈，那天发生了什么？','又完成了一次不起眼的坚持','第一次走进期待已久的地方','说出了排练很久的那句话','把反复修改的作品交了出去'],
+ ['成长','收拾这一年的桌面，你决定给什么腾出位置？','一块不用安排的空白','从没试过的工具','能坐下两个人的椅子','只做一件事的工作台'],
+ ['生活','给这一年收个尾，你想把最后一束光放在哪里？','照着明年还会长的树','照着远处刚转弯的路','照着等你回家的那扇窗','照着刚翻开的下一页']
+];
+const palettes=[
+ ['#1f4547','#287164','#46a884','#80d39f','#cff0b0'],
+ ['#213f56','#2d6383','#439baf','#75d4da','#d4f7e8'],
+ ['#572f3b','#974645','#d06c52','#fa9d6d','#ffdf9e'],
+ ['#3a3558','#675593','#9476c6','#c2a0e4','#f8d3f0']
+];
+const labels=[
+ ['慢慢长成一座森林','种下明天的影子','在风里扎了根','给春天留一扇窗'],
+ ['转弯处遇见大海','沿着潮水去远方','雨过之后有座岛','风把地图翻开了'],
+ ['把黄昏煮得滚烫','攒下一整街的灯火','在烟火里认出故乡','晚霞落在餐桌上'],
+ ['把星星缝进书页','月亮在草稿上发芽','给夜空添了一笔','把问号折成星光']
+];
+const uint=(v,max=4294967295)=>Number.isInteger(v)&&v>=0&&v<=max;
+function valid(p,complete=false){
+ return !!p&&typeof p==='object'&&!Array.isArray(p)&&
+  (p.year===2026||p.year===0)&&uint(p.seed)&&Array.isArray(p.answers)&&
+  (complete?p.answers.length===12:p.answers.length<=12)&&
+  Array.from(p.answers).every(n=>uint(n,3));
+}
+function fresh(year=2026){
+ const s=new Uint32Array(1);
+ try{crypto.getRandomValues(s)}catch{s[0]=Date.now()>>>0}
+ return {year,seed:s[0],answers:[]};
+}
+function mix(x){
+ x=Math.imul(x^(x>>>16),0x7feb352d);
+ x=Math.imul(x^(x>>>15),0x846ca68b);
+ return (x^(x>>>16))>>>0;
+}
+function fnv(s){
+ let x=0x811c9dc5;
+ for(let i=0;i<s.length;i++)x=Math.imul(x^s.charCodeAt(i),16777619);
+ return x>>>0;
+}
+function checksum(data){return (fnv(data)%1679616).toString(36).padStart(4,'0')}
+function encode(p){
+ if(!valid(p,true))throw new RangeError('需要十二个有效选项');
+ const bits=p.answers.reduce((n,a)=>n*4+a,0);
+ const body=[VERSION,p.year,p.seed,bits].map(v=>v.toString(36)).join('.');
+ return '#s='+body+'.'+checksum(body);
+}
+function decode(hash){
+ if(typeof hash!=='string'||hash.length>34||!/^#s=1\.[0-9a-z]{1,3}\.[0-9a-z]{1,7}\.[0-9a-z]{1,5}\.[0-9a-z]{4}$/.test(hash))return null;
+ const v=hash.slice(3).split('.'),bits=parseInt(v[3],36);
+ if(!uint(bits,0xffffff))return null;
+ const p={year:parseInt(v[1],36),seed:parseInt(v[2],36),answers:Array.from({length:12},(_,i)=>(bits>>>(22-i*2))&3)};
+ return valid(p,true)&&encode(p)===hash?p:null;
+}
+function labelFor(p){
+ if(!valid(p,true))return '';
+ const counts=[0,0,0,0];
+ p.answers.forEach(a=>counts[a]++);
+ const winners=[0,1,2,3].filter(i=>counts[i]===Math.max(...counts));
+ const n=mix(p.seed^fnv(p.answers.join('')));
+ return labels[winners[n%winners.length]][(n>>>16)%4];
+}
+function titleFor(p){return p.year?p.year+' 年度像素年轮':'我的一年'}
+const base='#0e1d23', cream='#ffe1a1';
+const TAU=2*Math.PI, slice=TAU/12;
+// Work at one logical pixel per cell. The poster enlarges these exact cells by 6.
+function renderArt(canvas,p){
+ const side=153,center=76;
+ canvas.width=canvas.height=side;
+ const c=canvas.getContext('2d');
+ function dot(x,y,col,w=1,h=1){
+  c.fillStyle=col;c.fillRect(Math.round(x)+center,Math.round(y)+center,w,h);
+ }
+ const noise=(i,salt=0)=>mix((p.seed+Math.imul(i,65537)+Math.imul(salt,9739))>>>0);
+ const phase=(noise(11)%628)/100;
+ const count=p.answers.length,full=count===12;
+ dot(-76,-76,base,side,side);
+ function gleam(x,y,col){
+  dot(x-1,y,col,3,1);dot(x,y-1,col,1,3);
+ }
+ for(let i=0;i<66;i++){
+  const x=noise(i,5)%151-75,y=noise(i,9)%151-75;
+  if(x*x+y*y<71*71||x*x+y*y>94*94)continue;
+  if(i%13===0)gleam(x,y,'#7f998a');else dot(x,y,i%4?'#385154':'#86988b');
+ }
+ // A continuous wavy grain binds the twelve independently coloured months.
+ for(let y=-64;y<=64;y++)for(let x=-64;x<=64;x++){
+  const radius=Math.hypot(x,y);
+  if(radius<22||radius>64)continue;
+  const angle=(Math.atan2(x,-y)+TAU)%TAU;
+  const seat=(angle/slice+.5)%12,index=Math.floor(seat),u=seat-index;
+  const choice=p.answers[index],active=index===count;
+  const curve=1.7*Math.sin(3*angle+phase)+1.25*Math.sin(7*angle-phase)+.65*Math.sin(13*angle+phase);
+  const r=radius-curve*(radius-22)/40;
+  if(r>60)continue;
+  const z=noise((x+65)*131+y+65,3);
+  const edge=Math.min(u,1-u)*radius*slice<.62;
+  const k=(r-22)/38;
+  if(choice===undefined){
+   const stripe=(Math.floor(r+1)%6===0);
+   let color=edge?'#14242b':stripe?'#2c4c50':'#193239';
+   if(r>58||r<23)color='#3a5553';
+   if(active)color=r>58||r<23||edge?cream:stripe?'#8c7656':'#423e36';
+   else if(z%37===0&&!edge)color='#385453';
+   dot(x,y,color);continue;
+  }
+  const tone=palettes[choice];
+  const tilt=[1,-1,2,-2][choice];
+  const band=r+Math.sin(u*Math.PI)*Math.sin(k*7+index+phase)*tilt;
+  const period=[6,7,5,8][choice];
+  const lane=Math.floor(band+tilt*u+index%3)%period;
+  let ink=lane===0?0:lane===1?3:lane===2?2:1;
+  if(z%11===0)ink=Math.min(4,ink+1);
+  if(z%17===0&&lane===1)ink=4;
+  if(r>58)ink=3;
+  if(r<24)ink=2;
+  if(edge)ink=0;
+  dot(x,y,tone[ink]);
+ }
+ // Distinct outer ornaments: bud, crest, ember and constellation.
+ const marks=[
+  ['00110','01110','11100','10100','00100'],
+  ['00010','00111','01101','11000','00000'],
+  ['00100','01100','11110','10111','01110'],
+  ['00100','00100','11111','00100','00100']
+ ];
+ for(let i=0;i<12;i++){
+  const a=i*slice+slice/2;
+  dot(Math.sin(a)*67,-Math.cos(a)*67,'#405d60');
+  const x=Math.round(Math.sin(i*slice)*68),y=-Math.round(Math.cos(i*slice)*68);
+  const v=p.answers[i];
+  if(v===undefined){
+   if(i===count){gleam(x,y,cream);dot(x,y,'#fff6c8')}
+   else{dot(x-1,y-1,'#4b6866',3,3);dot(x,y,base)}
+   continue;
+  }
+  marks[v].forEach((row,j)=>[...row].forEach((bit,l)=>{
+   if(bit==='1')dot(x+l-2,y+j-2,palettes[v][j<2?4:3]);
+  }));
+ }
+ // A miniature landscape lives in the heartwood.
+ const sunX=noise(87)%11-5,sunY=-5;
+ for(let y=-23;y<=23;y++)for(let x=-23;x<=23;x++){
+  const r=Math.hypot(x,y);if(r>23)continue;
+  const hill1=5-8*Math.abs(Math.sin(x*.142+phase));
+  const hill2=10-8*Math.abs(Math.sin(x*.105-phase));
+  let col=y<-13?'#313a55':y<-9?'#685075':y<-5?'#b56972':y<0?'#e98a63':'#f6b076';
+  if((x-sunX)**2+(y-sunY)**2<=6.5**2)col='#ffeab0';
+  if(y>=hill1)col='#425867';
+  if(y>=hill2)col='#23424a';
+  if(y>=8){
+   col=y%3?'#236064':'#327b79';
+   if(Math.abs(x-sunX)<(y-5)*.44&&noise(730+x+77*y)%3)col=y%3?'#efae6c':'#ffdb8f';
+   if(Math.abs(x)>16-(y-8)*.62)col='#152d37';
+  }
+  if(r>=21.65)col=cream;
+  dot(x,y,col);
+ }
+ for(const [x,y] of [[-14,5],[13,6],[-17,8],[16,9]]){
+  dot(x,y-8,'#102832',1,13);
+  for(let d=0;d<3;d++)dot(x-1-d,y-5+3*d,'#102832',3+2*d,2);
+ }
+ for(const [x,y] of [[-10,-13],[9,-15],[4,-18]])dot(x,y,'#ffdf98');
+ return canvas;
+}
+function makePoster(p){
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+ const c=canvas.getContext('2d');
+ c.fillStyle=base;c.fillRect(0,0,1080,1350);
+ for(const x of [38,1036])for(const y of [38,1306]){
+  const dx=x<540?1:-1,dy=y<675?1:-1;
+  c.fillStyle='#6b8b7c';c.fillRect(x,y,dx*70,6);c.fillRect(x,y,6,dy*70);
+  c.fillStyle=cream;c.fillRect(x+dx*18,y+dy*18,10,10);
+ }
+ function line(text,y,size,col){
+  c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';
+  c.font='700 '+size+'px "Songti SC","STSong","Noto Serif CJK SC","Microsoft YaHei",serif';
+  c.fillText(text,540,y,912);
+ }
+ line(titleFor(p),123,60,'#f6f1db');
+ const art=renderArt(document.createElement('canvas'),p);c.imageSmoothingEnabled=false;
+ c.drawImage(art,81,186,918,918);
+ line(labelFor(p),1170,62,cream);
+ for(let i=0;i<12;i++){
+  c.fillStyle=palettes[p.answers[i]][3];c.fillRect(363+31*i,1245,13,13);
+ }
+ return canvas;
+}
+var state;
+let stored=true;
+function readLocal(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(raw===null)return fresh();
+  if(raw.length>1024)return null;
+  const p=JSON.parse(raw);
+  if(!valid(p)||p.schemaVersion!==VERSION)return null;
+  return {year:p.year,seed:p.seed,answers:p.answers};
+ }catch(e){if(!(e instanceof SyntaxError))stored=false;return null}
+}
+function persist(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify({schemaVersion:VERSION,...state,result:labelFor(state)||null}));
+  stored=true;
+ }catch{stored=false}
+}
+function note(msg=''){
+ $('notice').textContent=[msg,stored?'':'浏览器未开放本地存储，本次仍可完成并保存图片。'].filter(Boolean).join(' ');
+}
+function clearHash(){
+ if(location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch{location.hash=''}
+}
+function paint(message=''){
+ const n=state.answers.length,end=n===12;
+ document.body.classList.toggle('finished',end);
+ $('edition').textContent=state.year?String(state.year):'我的一年';
+ $('titleMode').setAttribute('aria-label','当前标题：'+titleFor(state)+'，切换为'+(state.year?'我的一年':'2026 年度像素年轮'));
+ $('quiz').hidden=end;$('result').hidden=!end;$('back').hidden=end;$('back').disabled=!n;
+ $('manual').hidden=true;
+ $('progress').textContent=String(Math.min(n+1,12)).padStart(2,'0')+' / 12';
+ $('caption').textContent=end?titleFor(state):n?'已点亮 '+n+' / 12 段年轮':'选出 12 个片段，长出你的年轮。';
+ $('art').setAttribute('aria-label',titleFor(state)+'，已完成 '+n+' 段');
+ renderArt($('art'),state);
+ if(end){
+  $('resultTitle').textContent='年度印记';
+  $('label').textContent=labelFor(state);
+ }else{
+  const [theme,question,...options]=questions[n];
+  $('theme').textContent=theme;
+  $('question').textContent=question;
+  const steps=$('steps');steps.replaceChildren();
+  for(let i=0;i<12;i++){
+   const s=document.createElement('span');
+   if(i<n)s.style.background=palettes[state.answers[i]][3];
+   else if(i===n)s.style.background=cream;
+   steps.append(s);
+  }
+  const choices=$('choices');choices.replaceChildren();
+  options.forEach((text,i)=>{
+   const btn=document.createElement('button'),key=document.createElement('span');
+   btn.className='choice';btn.style.setProperty('--tone',palettes[i][3]);
+   key.textContent='ABCD'[i];key.setAttribute('aria-hidden','true');btn.append(key,text);
+   btn.onclick=()=>{
+    if(state.answers.length!==n)return;
+    state.answers.push(i);paint();
+    if(state.answers.length===12)window.scrollTo(0,0);
+   };
+   choices.append(btn);
+  });
+ }
+ persist();note(message);
+}
+function restore(){
+ if($('poster').open)$('poster').close();
+ const shared=!!location.hash;
+ const p=shared?decode(location.hash):readLocal();
+ state=p||fresh();
+ if(!p)clearHash();
+ paint(!p?(shared?'分享链接不完整，已从第一题开始。':'未能恢复进度，已从第一题开始。'):
+ shared?'已还原分享的年轮。':'');
+}
+$('titleMode').onclick=()=>{
+ clearHash();state.year=state.year?0:2026;paint('标题已切换为「'+titleFor(state)+'」。');
+};
+$('back').onclick=()=>{if(state.answers.length){clearHash();state.answers.pop();paint()}};
+$('restart').onclick=()=>{clearHash();state=fresh(state.year);paint();window.scrollTo(0,0)};
+$('save').onclick=()=>{
+ try{
+  const url=makePoster(state).toDataURL('image/png');
+  if(!url.startsWith('data:image/png'))throw Error();
+  $('posterImage').src=url;$('posterImage').alt=titleFor(state)+' · '+labelFor(state);
+  $('download').href=url;$('download').download=titleFor(state)+'.png';
+  if(typeof $('poster').showModal==='function')$('poster').showModal();
+  else $('poster').setAttribute('open','');
+ }catch{note('图片生成失败，请关闭其他页面释放内存后重试。')}
+};
+$('closePoster').onclick=()=>{if(typeof $('poster').close==='function')$('poster').close();else $('poster').removeAttribute('open')};
+$('share').onclick=async()=>{
+ const offline=location.protocol==='file:';
+ const link=(offline?'https://antgwy.top/projects/year-in-pixels/':location.href.split('#')[0])+encode(state);
+ const hint=offline?' 离线版使用预定网址，站点上线后才能访问。':'';
+ $('manual').hidden=true;
+ try{
+  await navigator.clipboard.writeText(link);
+  note('已复制链接，打开后可看到相同的年轮。'+hint);
+ }catch{
+  $('manual').textContent=link;$('manual').hidden=false;
+  $('manual').focus();
+  try{const range=document.createRange();range.selectNodeContents($('manual'));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range)}catch{}
+  note('请手动复制已显示的链接。'+hint);
+ }
+};
+window.addEventListener('hashchange',restore);
+const mark=$('mark').getContext('2d');
+for(let y=-8;y<=8;y++)for(let x=-8;x<=8;x++){
+ const r=Math.hypot(x,y);
+ if(r>8||r>5.3&&r<6.3||r>2.2&&r<3.5)continue;
+ mark.fillStyle=r<3?cream:palettes[(x<0?0:1)+(y<0?0:2)][3];
+ mark.fillRect(x+8,y+8,1,1);
+}
+restore();
+</script>
+</body>
+</html>
