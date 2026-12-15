@@ -70,24 +70,95 @@ button:disabled{cursor:default}.ability:disabled{opacity:.78}
  .top h1{margin:0}.control-card{padding-block:6px}.layout{gap:6px}
 }
 @media(max-width:345px){.hud{font-size:.75rem}.kicker{font-size:.68rem}}
+
+body[data-region="3"]{background:radial-gradient(ellipse at top,#724737,#271c26)}
+body[data-region="4"]{background:radial-gradient(ellipse at top,#3f6875,#14243e)}
+body[data-region="5"]{background:radial-gradient(ellipse at top,#5d4681,#181635)}
+#gems{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:5px;margin:12px auto;width:min(100%,290px)}
+#gems button{padding:0;min-height:48px;font-weight:800;font-size:1.26rem}
+#gems .gold{color:#372a18;background:#f8ce70;border-color:#ffe8b1}
+#gems .hint{outline:2px solid #fff}
+#hintline{min-height:1.55em;color:var(--gold)}
+.logbook{padding:.75em;border:1px solid #496456;background:#11201b;border-radius:12px;margin:9px 0}
+#miscBody .logbook button{margin-top:5px}
+
+.rhead,.profile,.prize{display:flex;align-items:center;gap:8px}.rhead{justify-content:space-between}
+#team,#boxGrid,#choices,#slotGrid,#pickGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#team{min-height:0}#teamCount{font-size:.9rem}
+@media(max-width:760px){#team{height:10.75rem;grid-auto-rows:max-content;overflow:auto;overscroll-behavior:contain;padding:3px}}
+#boxGrid,#choices{overflow:auto;overscroll-behavior:contain;max-height:min(52dvh,360px);padding:3px}
+#choices{max-height:34dvh}#choices>button:not(.mini){grid-column:1/-1;position:sticky;bottom:0}
+#choices:has(>button:not(.mini)){scroll-padding-bottom:52px}
+.mini{grid-template-columns:36px minmax(0,1fr);gap:3px;line-height:1.32;padding:6px 3px;min-width:0;align-content:center;border-color:#446355}
+.mini b,.mini small{display:block;font-size:.73rem}.mini b{font-size:.82rem}.mini progress{margin:3px 0;width:95%;height:5px}
+.mini[aria-pressed=true]{background:#35462f}.mini[aria-pressed=true] b:before{content:'★';color:var(--gold)}.mini.low progress{accent-color:#ff8a70}
+#misc:has(.profile,.dex,#boxGrid){scrollbar-gutter:stable}#miscBody{overflow-wrap:anywhere}
+.profile{margin:6px 0;padding:7px;background:#10221dbb;border-radius:12px}
+.profile canvas,.dex canvas{width:64px;image-rendering:pixelated;display:block}.profile small{color:var(--muted)}
+#pool,#pickGrid{margin:8px 0;display:grid;gap:6px}#pool button{padding:7px 10px}
+#slotGrid button{font-size:.85rem;padding:4px}#slotGrid [aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#493f25}
+.dex{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}.dex div{text-align:center;background:#13231d}.dex canvas{margin:auto}
+.dex .myst{display:grid;place-items:center;height:64px;color:#597361;font:bold 1.6rem monospace}
+.dex small{font-size:.75rem}.dex .star-earned{color:var(--gold)}
+.team>.row button{flex:1;padding:2px 6px;font-size:.84rem;white-space:nowrap}
+#battlelog.results{display:grid;gap:5px;max-height:min(40dvh,310px);padding-inline-end:2px;overscroll-behavior:contain;color:#c5dace}
+.prize{border:1px solid #ffffff12;background:#21392f;border-radius:9px;padding:7px 9px;line-height:1.45;overflow-wrap:anywhere;font-size:.84rem}
+.prize i{font:800 1.15rem monospace;line-height:1;min-width:20px;text-align:center}
+.p1{color:#c6eb94}.p2{background:#213d49;color:#95efff;border-color:#40707a;font-weight:600}
+.p3{padding:10px;font-weight:800;font-size:1rem;background:linear-gradient(112deg,#685127,#3b3725);border-color:#b9964c;color:#ffe4a3}.p3 i{font-size:1.5rem}
+@media(prefers-reduced-motion:no-preference){.unfold .prize{animation:prizeIn .24s ease-out backwards;animation-delay:var(--lag)}@keyframes prizeIn{from{opacity:0;transform:translateY(7px)}}}
+#fight:has(.results) .arena{display:none}.results+.intent{display:none}
+@media(max-width:450px){.rhead b{font-size:.87rem}.profile{font-size:.84rem}.dex{gap:4px}.dex div{padding:5px}.actions:has(#skillX:not([hidden])) button{line-height:1.2}.mini{padding-inline:3px}}
+@media(max-height:680px){#fight .actions .ability{min-height:44px!important}#fight .intent{font-size:.77rem}#fight .battlelog:not(.results){max-height:3.3em}}
+
+#actionBar{grid-template-columns:repeat(4,minmax(0,1fr));align-content:start}
+#actionBar button{grid-column:span 2}
+#actionBar #defend{grid-area:1/3/2/5}
+#actionBar #capture{grid-column:1/3}
+#actionBar #swap,#actionBar #run{grid-column:span 1}
+#actionBar #skill7:has(+#skillX[hidden]),#actionBar #skill:has(+#skill4[hidden]){grid-column:1/-1}
+#actionBar #skill7[hidden],#actionBar #skill[hidden]{display:none}
+#actionBar .ability{line-height:1.15}
+#actionBar small{margin-top:2px}
+@media(max-height:630px){#fight{padding:7px}#fight .battlelog:not(.results){max-height:2.6em}#fight .intent{margin:3px 0}#fightTitle{font-size:.92rem;margin:0 0 3px}#actionBar{gap:4px}#actionBar .ability{padding-block:3px}#actionBar .ability small{line-height:1.17}}
+
+.stage:after{content:attr(data-coord);position:absolute;pointer-events:none;right:4px;bottom:4px;padding:1px 5px;border-radius:4px;background:#102019d8;color:#dbedd6;font:700 .62rem ui-monospace,monospace}
+.stage:not([data-coord]):after{display:none}
+
+
+#dexFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:4px;margin:9px 0}
+#dexFilters button{min-width:44px;min-height:44px;padding:2px 3px;line-height:1.2;font-size:.86rem}
+#dexFilters button[aria-pressed=true]{color:var(--gold);border-color:#f8dc93;background:#463c2a}
+#dexFilters small{display:block;color:var(--muted);font-size:.73rem}
+#dexCounts{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:baseline;color:var(--muted);font-size:.77rem}
+#dexCounts [data-dex-count=total]{color:var(--ink);font-weight:750}
+#dexGrid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));max-height:min(56dvh,520px);overflow:auto;overscroll-behavior:contain;margin:8px 0 0;padding-right:2px}
+#dexGrid article{min-width:0;text-align:center;padding:6px 3px;border:1px solid #425f52;border-radius:8px;background:#142620}
+#dexGrid canvas{width:64px;height:64px}
+#dexGrid [data-dex-state=owned]{border-color:#8b9b61;background:#253327}
+#dexGrid [data-dex-state=seen]{border-color:#427783}
+#dexGrid [data-dex-state=unknown]{border-style:dashed}
+#dexGrid [data-dex-state=unknown] strong{color:var(--muted)}
+#dexGrid .dex-tag{margin-top:4px;font-size:.73rem;line-height:1.2}
+#dexGrid [data-dex-state=owned] .dex-tag{color:var(--gold)}
+#dexGrid [data-dex-state=seen] .dex-tag{color:#9edce4}
 </style></head><body>
 <main><header class="top"><div><p class="kicker">GLIMMER ISLES / 野外笔记</p><h1>微光群岛</h1><p class="sub">探索岛屿，和野生岛灵结契。</p></div><button id="music" aria-pressed="false">♪ 开启音乐</button></header>
 <div class="layout"><section class="screen" aria-label="探索地图"><div class="hud"><strong id="zone"></strong><span id="hud"></span></div><div class="stage"><canvas id="map" tabindex="-1" width="456" height="312" aria-label="像素地图。树木、水域与地标不可通行，星点标记星辉草丛。"></canvas></div><div class="wayfinder"><strong id="routeText"></strong><span id="ferryNote"></span><button id="routeAction" hidden></button></div><div class="foot" role="status"><span id="notice"></span></div></section>
 <aside class="sidebar"><section class="card guide"><p class="eyebrow">当前目标</p><p class="objective" id="quest"></p><p class="sub" id="tip"></p><button id="onward" class="primary" hidden>前往下一章</button><div class="row legend"><span class="chip"><i class="swatch" id="grassKey"></i>草丛</span><span class="chip star-earned">✦ 星辉草丛 · 更易遭遇稀有岛灵</span><span class="chip"><i class="swatch" style="background:#ed9c58"></i>营火</span><span class="chip"><i class="swatch" style="background:#b398e6"></i>守岛台</span><span class="chip"><i class="swatch" style="background:#e9c866"></i>渡口</span></div></section>
 <section class="card control-card"><div class="controls"><div><p class="eyebrow" id="explore"></p><button class="primary" id="inspect" hidden>调查</button><p class="sub">方向键 / WASD<br>长按方向键连走</p></div><div class="pad" role="group" aria-label="移动方向"><button data-move="0,-1" aria-label="向上">▲</button><button data-move="-1,0" aria-label="向左">◀</button><button data-move="0,1" aria-label="向下">▼</button><button data-move="1,0" aria-label="向右">▶</button></div></div></section>
-<section class="card team"><p class="eyebrow">伙伴队伍</p><p class="sub">点击设为首发。速度高者先手，同速我方先，先制技优先。普通攻击充能，属性技共用一次充能；换人后充满，主动换人会让对手行动一次。</p><div class="list" id="team"></div><div class="row"><button id="dexOpen">岛灵图鉴</button><button id="saveBtn">存档</button><button id="reset">重开</button></div></section></aside></div>
-<footer>草克水 · 水克火 · 火克草｜进度保存在当前浏览器</footer></main>
+<section class="card team"><div class="rhead"><b id="teamCount">伙伴队伍</b><button id="boxOpen">仓库</button></div>
+<div class="list" id="team"></div><div class="row"><button id="journey">航海志</button><button id="dexOpen">岛灵图鉴</button><button id="saveBtn">存档</button><button id="reset">重开</button></div></section></aside></div>
+<footer>草克水 · 水克火 · 火克草｜同属性招式额外增强｜进度自动保存</footer></main>
 <dialog id="intro" aria-labelledby="introTitle"><p class="eyebrow">岛屿入口</p><h2 id="introTitle">选择你的第一位伙伴</h2><p class="sub">草丛里住着野生岛灵。先削弱，再结契；橙色营火能恢复全队体力。</p><div class="list" id="starters"></div></dialog>
-<dialog id="fight" aria-labelledby="fightTitle"><p class="eyebrow">遭遇战</p><h2 id="fightTitle"></h2><div class="arena"><div class="fighter"><canvas id="allyArt" width="40" height="40" aria-hidden="true"></canvas><b id="allyName"></b><progress id="allyHP" aria-label="伙伴体力"></progress><small id="allyValue"></small><small id="allyStats" class="battle-stats"></small></div><div class="fighter"><canvas id="foeArt" width="40" height="40" aria-hidden="true"></canvas><b id="foeName"></b><progress id="foeHP" aria-label="对手体力"></progress><small id="foeValue"></small><small id="foeStats" class="battle-stats"></small></div></div><p class="battlelog" id="battlelog" role="status" aria-live="polite"></p><p class="intent" id="intent"></p><div class="actions" id="actionBar"><button id="atk" class="primary ability"><strong>普通攻击</strong><small>攻击 ×1 · 充能</small></button><button class="ability" id="skill"></button><button class="ability" id="skill4"></button><button class="ability" id="skill7"></button><button id="capture"></button><button id="defend">防御（承伤-60%）</button><button id="swap">换伙伴</button><button id="run">撤离</button></div><div class="list" id="choices" hidden></div><div class="row end-actions"><button id="next" class="primary" hidden>返回地图</button><button id="skipCelebrate" hidden>跳过庆祝</button></div></dialog>
+<dialog id="fight" aria-labelledby="fightTitle"><p class="eyebrow">遭遇战</p><h2 id="fightTitle"></h2><div class="arena"><div class="fighter"><canvas id="allyArt" width="40" height="40" aria-hidden="true"></canvas><b id="allyName"></b><progress id="allyHP" aria-label="伙伴体力"></progress><small id="allyValue"></small><small id="allyStats" class="battle-stats"></small></div><div class="fighter"><canvas id="foeArt" width="40" height="40" aria-hidden="true"></canvas><b id="foeName"></b><progress id="foeHP" aria-label="对手体力"></progress><small id="foeValue"></small><small id="foeStats" class="battle-stats"></small></div></div><p class="battlelog" id="battlelog" role="status" aria-live="polite"></p><p class="intent" id="intent"></p><div class="actions" id="actionBar"><button id="atk" class="primary ability"><strong>普通攻击</strong><small>威力26 · 无属性物理<br>补充充能</small></button><button class="ability" id="skill"></button><button class="ability" id="skill4"></button><button class="ability" id="skill7"></button><button class="ability" id="skillX"></button><button id="capture"></button><button id="defend">防御（承伤-60%）</button><button id="swap">换伙伴</button><button id="run">撤离</button></div><div class="list" id="choices" hidden></div><div class="row end-actions"><button id="next" class="primary" hidden>返回地图</button><button id="skipCelebrate" hidden>跳过庆祝</button></div></dialog>
 <dialog id="evolution" aria-labelledby="evoTitle"><p class="eyebrow">伙伴进化</p><h2 id="evoTitle"></h2><canvas id="evoArt" width="40" height="40" aria-hidden="true"></canvas><p class="sub" id="evoLine" role="status"></p><div class="row"><button id="evoSkip">跳过演出</button><button id="evoContinue" class="primary" hidden>继续冒险</button></div></dialog>
 <dialog id="misc" aria-labelledby="miscTitle"><p class="eyebrow">群岛记录</p><h2 id="miscTitle"></h2><div id="miscBody"></div></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const shore=[
- '###################','##..ggg..##..g...##','#..gggg...~..gg.BQ#','#.##...#.~~~..g...#','#..#.....~~...##..#','#.ggg..#..~..gggg.#','#.ggg..##...#..gg.#','##...#..~~~...#...#','#......~~~~~...##.#','#.H..gg..~~..gggg.#','#..s.ggg....#..gg.#','##....##...###...##','###################'];
-const spawn={x:3,y:10}, camp={x:2,y:9};
-const zone=(x,y)=>x>=11?'星落坡':y<7?'雾松林':'溪畔草甸';
+const spawn={x:7,y:13},camp={x:6,y:12};
+const zone=(x,y)=>x>=15?'星落坡':y<10?'雾松林':'溪畔草甸';
 function step(p,dx,dy,region=p.region??0){const tiles=maps[region];if(!Number.isInteger(dx)||!Number.isInteger(dy)||Math.abs(dx)+Math.abs(dy)!==1)return null;const x=p.x+dx,y=p.y+dy,tile=tiles[y]?.[x];return tile&&tile!=='~'&&tile!=='#'?{x,y,tile}:null}
 const MON=[
 {id:0,name:'芽角鹿',type:'草',hp:36,atk:8,color:'#80d46c',skill:'藤芽突刺',area:'溪畔草甸'},
@@ -109,13 +180,23 @@ const MON=[
 {id:15,name:'雪绒鹤',type:'水',hp:34,atk:12,color:'#a1eaf6',skill:'银羽雪潮',area:'月见高地'},
 {id:16,name:'雾冠牦',type:'草',hp:47,atk:9,color:'#b7c98c',skill:'苔山冲撞',area:'月见高地'},
 {id:17,name:'琉璃兔',type:'水',hp:39,atk:11,color:'#8aaaff',skill:'冰镜弹跳',area:'月见高地'},
-{id:18,name:'望月麒麟',type:'星',hp:80,atk:12,color:'#f2b1ff',skill:'流月回响',boss:true,area:'月见高地'}
+{id:18,name:'望月麒麟',type:'星',hp:80,atk:12,color:'#f2b1ff',skill:'流月回响',boss:true,area:'月见高地'},{"id":19,"name":"炬羽蝠","type":"火","hp":36,"atk":11,"color":"#fa8153","skill":"灰翼掠火","area":"赤砂峡"},{"id":20,"name":"砂鼓蜥","type":"草","hp":45,"atk":13,"color":"#c2cc6a","skill":"沙棘鞭","area":"赤砂峡"},{"id":21,"name":"熔心螺","type":"火","hp":51,"atk":11,"color":"#ef714d","skill":"灼砂回转","area":"赤砂峡"},{"id":22,"name":"岩丘驼","type":"水","hp":52,"atk":11,"color":"#7ad8dd","skill":"驼峰水炮","area":"赤砂峡"},{"id":23,"name":"火铃兰","type":"火","hp":40,"atk":9,"color":"#fd9b68","skill":"铃瓣焰","area":"赤砂峡"},{"id":24,"name":"金砂蝎","type":"草","hp":42,"atk":14,"color":"#f0c250","skill":"棘尾刺","area":"赤砂峡"},{"id":25,"name":"灰烬狼","type":"星","hp":130,"atk":14,"color":"#f97b53","skill":"熔核嚎叫","area":"赤砂峡","boss":true},{"id":26,"name":"雪笠菇","type":"草","hp":48,"atk":10,"color":"#93d3b3","skill":"冻原孢子","area":"霜镜湖"},{"id":27,"name":"霜花鼠","type":"火","hp":38,"atk":13,"color":"#fba5a6","skill":"炉火咬","area":"霜镜湖"},{"id":28,"name":"冰镜鲤","type":"水","hp":41,"atk":11,"color":"#82ccff","skill":"结冰波","area":"霜镜湖"},{"id":29,"name":"晶角羊","type":"草","hp":55,"atk":14,"color":"#95dcc0","skill":"碎晶顶","area":"霜镜湖"},{"id":30,"name":"纸鸢隼","type":"火","hp":39,"atk":13,"color":"#f69171","skill":"热风啄击","area":"霜镜湖"},{"id":31,"name":"极夜熊","type":"星","hp":180,"atk":15,"color":"#9ecafe","skill":"冰极流","area":"霜镜湖","boss":true},{"id":32,"name":"星轨蜓","type":"草","hp":41,"atk":13,"color":"#a7dc64","skill":"叶翼闪切","area":"天穹庭"},{"id":33,"name":"流云鲲","type":"水","hp":57,"atk":11,"color":"#7ccdfa","skill":"雾雨长鸣","area":"天穹庭"},{"id":34,"name":"昼夜蝶","type":"火","hp":43,"atk":10,"color":"#f4a8f3","skill":"晨暮双焰","area":"天穹庭"},{"id":35,"name":"闪晶蜂","type":"草","hp":45,"atk":15,"color":"#e7d35d","skill":"蜜晶刺","area":"天穹庭"},{"id":36,"name":"旋星轮","type":"水","hp":49,"atk":14,"color":"#a895f3","skill":"银河环","area":"天穹庭"},{"id":37,"name":"烛光狸","type":"火","hp":42,"atk":13,"color":"#fdb967","skill":"烛影箭","area":"天穹庭"},{"id":38,"name":"天穹龙","type":"星","hp":230,"atk":17,"color":"#e0b7ff","skill":"星陨","area":"天穹庭","boss":true}
 ];
 const BEATS={火:'草',草:'水',水:'火'};
+const BASIC={name:'普通攻击',power:26,type:'无',kind:'physical'};
+const HEAVY={name:'蓄力重击',power:45,type:'无',kind:'physical'};
+const STARFALL={name:'星陨重击',power:68,type:'星',kind:'special'};
 function effect(a,b){return BEATS[a.type]===b.type?1.5:BEATS[b.type]===a.type?.7:1}
-function damage(a,b,special=false,rng=Math.random,power=special?1.35:1){
- const offense=special?a.spa:a.atk, defense=special?b.spd:b.def;
- return Math.max(1,Math.round(offense*power*(special?effect(a,b):1)*25/(15+defense)*(.9+.2*rng())));
+function stab(a,k){return k.type!=='无'&&k.type===a.type?1.2:1}
+function damage(a,b,k=BASIC,rng=Math.random,mod=1){
+ const physical=k.kind==='physical',offense=physical?a.atk:a.spa,defense=physical?b.def:b.spd;
+ const raw=k.power*offense/(26+defense);
+ return Math.max(1,Math.round(raw*effect(k,b)*stab(a,k)*mod*(.90+.10*rng())));
+}
+function steadyLimit(a,b,boss){return !boss&&a.lv<=b.lv?Math.max(1,Math.floor(b.hp*.95)):Infinity}
+function hitTag(a,b,k){
+ const e=effect(k,b);
+ return (e>1?' 克制！':e<1?' 被抵抗。':'')+(stab(a,k)>1?' 同属性加成。':'');
 }
 function catchChance(b,cur){return b.boss||cur<=0?0:Math.min(.95,.3+.85*(1-cur/b.hp))}
 
@@ -132,11 +213,11 @@ const heights=[
 '#...gg.~~~....#...#',
 '#......~~~..g.#...#',
 '#.H.........g.....#',
-'#...P..........#..#',
+'#...P..........#.Q#',
 '###################'];
-const maps=[shore,coast,heights], names=['微光岛','潮音港','月见高地'], camps=[camp,{x:13,y:2},{x:2,y:10}], arrivals=[spawn,{x:16,y:2},{x:4,y:11}], exits=[{x:17,y:2},{x:16,y:9}];
-const badges=['微光徽章','潮音徽章','月见徽章'], wildIds=MON.filter(m=>!m.boss).map(m=>m.id), bosses=[6,13,18];
-const STAR_GRASS=[[[3,5],[4,5],[3,6],[4,6]],[[9,9],[10,9],[11,9]],[[14,5],[15,5]]],RARE=[[5],[12],[15]],GRASS_RATE=.12,STAR_RATE=.18,RARE_RATE=.25;
+const maps=[["###########################","#.........................#","#..ggg.##ggg..##gg...#....#","#.g##.######.#########..g.#","#.g##...ggg..##..g...#....#","#.H##..gggg...~..gg.BQ....#","#.g...##...#.~~~..g.......#","#..##..#.....~~...##......#","#..##.ggg..#..~..gggg.....#","#.g##.ggg..##...#..gg...#.#","#.g###...#..~~~...#.....g.#","#.###......~~~~~...##.....#","#.....H..gg..~~..gggg.....#","#..##..s.ggg....#..gg.....#","#..###....##...###...#..g.#","#..###.#######.#######..g.#","#..gg#...g#g...ggg.#gg..g.#","#.g.....................g.#","###########################"],["~~~~~~~~~~~~~~~~~~~~~~~~~~~","~~~~~~~~~~~~~~~~~~.~~~~~~~~","~~.g...................g.~~","~~...#ggg...~.g...g##....~~","~~..##....##~.~##...P..~.~~","~~..#.B.ggg#~.~#.H..s....~~","~~......ggg........#...g.~~","~~.g##.#..#....##.ggg....~~","~~.g#..##.......#.ggg..g.~~","~~....ggg..........#...~.~~","~~..#.ggg.~~~...~~...#...~~","~~.~~~..~~~~~.g.~~~......~~","~~.g~~gg~~~~.ggg.~~gQ~.g.~~","~~.g~~g.~~~~..#..~~.g~.g.~~","~~.g~~~.~~~~~...~~~~.~.H.~~","~~..~~~.~~~~~~~.~~~~.~...~~","~~...~g.g~..gg~...~g.....~~","~~.......................~~","~~~~~~~~~~~~~~~~~~~~~~~~~~~"],["###########################","##........................#","##..#.g..g#....gg#...g.g..#","##..#.#####.######.###.#g.#","##.....g.....##...B....##.#","##.g#.gg...g.##.g......#g.#","##.g#....~.g....g.........#","##..#...~~~...####.....#..#","##..#....~.......#gg...#..#","##.g#.##....###..ggg...##.#","##......gg...#....#.......#","##.##...gg.~~~....#....#g.#","##..#......~~~..g.#....#..#","##..#.H.........g......#g.#","##H.#...P..........#.Q.##.#","##.g#....#gg...ggg#.gg.gg.#","##......................g.#","####################.######","###########################"],["###########################","###########################","#.g.....................g.#","#....g.g##..gg.##.ggg..#..#","#..##...gg..##.ggg...Q.##.#","#.....H.gg..##..gg..B..#..#","#.###....~..gg..~~.....#g.#","#.g##.##.~~.gg..~~.#......#","#.g##....~~.....g..#...#g.#","#..##.gg.....##.g......##.#","#..##.gg.##..##...ggg..#..#","#.###....##...~~~.ggg..#..#","#.......ggg..~~~....#..#g.#","#.g.#.P.ggg.......#....#g.#","#.g##.......#...........g.#","#..##.#######.########.#..#","#.g.#.gg#...g.g..#ggg.....#","#....H....................#","###########################"],["~~~~~~~~~~~~~~~~~~~~~~~~~~~","~~.......................~~","~~..ggg~.ggg.~~ggg....g..~~","~~.g~~.~~~~~.~~~~~~~.~~g.~~","~~....ggg....##...H.P.~~.~~","~~.g~.ggg.##.##..gg...~gH~~","~~.g~.....##.....gg......~~","~~..~.##....~~~....##.~..~~","~~..~.##.gg.~~~.gg.##.~..~~","~~.g~....gg.....gg.......~~","~~.g~.g..#..###..#.g..~g.~~","~~....g..#..###..#.g..~g.~~","~~..~....g.......g....~..~~","~~..~.B..gg.##..ggg...~..~~","~~..~.Q.....##........~g.~~","~~.g~~~.~~~~~~.~~~~~~.~g.~~","~~.~.g..~ggg~..gg~.g..gg.~~","~~.g...................g.~~","~~~~~~~~~~~~~~~~~~~~~~~~~~~"],["~~~~~~~~~~~~~~~~~~~~~~~~~~~","~~~~~~~~~~~~~.~~~~~~~~~~~~~","~~.g....................g.~","~~..~~g.g..##.g...~.g.....~","~~..~~~.~...gBg...~.~~~~~.~","~~..~~~..g..g.g..g..~~~~..~","~~.~~~..gg.......gg.......~","~~.g..g....##.##....g.~~g.~","~~.g~.gg...##.##...gg.~~g.~","~~..~....gg.....gg....~~~.~","~~..~~...gg..H..gg...~~~..~","~~.~~~~....g...g..........~","~~.......#..~~~..#..~~~~g.~","~~.g~~~..gg.....gg..~~~~g.~","~~.g~~~.~...P....~~.~~~~~.~","~~....g.g...~.g.~.g.g~....~","~~........................~","~~~~~~~~~~~~~~~~~~~H~~~~~~~","~~~~~~~~~~~~~~~~~~~~~~~~~~~"]],names=['微光岛','潮音港','月见高地','赤砂峡','霜镜湖','天穹庭'],camps=[camp,{x:17,y:5},{x:6,y:13},{x:6,y:5},{x:18,y:4},{x:13,y:10}],arrivals=[spawn,{x:20,y:5},{x:8,y:14},{x:6,y:13},{x:20,y:4},{x:12,y:14}],exits=[{x:21,y:5},{x:20,y:12},{x:21,y:14},{x:21,y:4},{x:6,y:14}];
+const badges=['微光徽章','潮音徽章','月见徽章','赤砂徽章','霜镜徽章','天穹徽章'], wildIds=MON.filter(m=>!m.boss).map(m=>m.id), bosses=[6,13,18,25,31,38];
+const STAR_GRASS=[[[7,8],[8,8],[7,9],[8,9],[5,2],[2,6],[24,14],[20,16]],[[13,12],[14,12],[15,12],[6,3],[3,7],[19,16]],[[18,8],[19,8],[6,2],[3,6],[24,13],[20,15]],[[18,10],[19,10],[20,10],[5,3],[2,7],[24,14],[20,16]],[[6,5],[7,5],[8,5],[6,2],[3,6],[23,14],[19,16]],[[17,6],[18,6],[6,3],[3,7],[24,13],[20,15]]],RARE=[[5],[12],[15],[24],[30],[37]],GRASS_RATE=.12,STAR_RATE=.18,RARE_RATE=.25;
 const isStar=(x,y)=>STAR_GRASS[state.region].some(([a,b])=>x===a&&y===b);
 const area=(x,y,region=state.region)=>region===0?zone(x,y):names[region];
 const getLv=p=>p.lv||1;
@@ -161,6 +242,7 @@ const profiles=[
  [6,10,14,9,11], // 16 雾冠牦
  [11,11,9,11,11], // 17 琉璃兔
  [12,12,11,12,11] // 18 望月麒麟
+,[16,11,8,13,9],[11,13,12,10,10],[7,11,16,12,13],[8,11,14,12,14],[12,9,10,16,11],[14,14,9,12,10],[14,14,14,14,13],[8,10,14,13,15],[17,13,9,12,10],[13,11,10,16,12],[8,14,16,10,12],[18,13,9,14,10],[9,15,15,15,14],[18,13,9,14,11],[8,11,16,14,15],[13,10,11,17,11],[14,15,12,12,11],[12,14,14,13,13],[16,13,10,16,12],[17,17,15,17,15]
 ];
 const kits=[
  ['drain','回春藤','万木归芽'],
@@ -181,7 +263,7 @@ const kits=[
  ['swift','霜羽掠','飞雪流光'],
  ['tank','雾岩阵','千峰不动'],
  ['break','镜裂踢','琉璃碎影'],
- ['burst','盈月光','星河倾落']
+ ['burst','盈月光','星河倾落'],["swift","煤星轻响","赤弧折返"],["break","击节扬沙","岩脊震音"],["tank","烘壳","积热熔堡"],["drain","绿洲甘露","蜃海汲流"],["burst","铃火爆","悬日花海"],["break","黄金沙缚","穿甲飞针"],["tank","灰风护甲","火山心跳"],["drain","露雾菌丝","冰下春生"],["swift","残温冲刺","雪下余烬"],["burst","镜水溅","映雪天瀑"],["tank","棱角壁","钻石牧场"],["swift","云间急落","断线穿日"],["drain","白夜长眠","极光虹吸"],["swift","彗尾低掠","翠光一瞬"],["tank","积云障","苍穹之幕"],["burst","薄暮流萤","极昼灿光"],["drain","采蜜","甜梦回廊"],["break","逆流齿","浑天裂隙"],["burst","灯芯闪","燃尽长夜"],["burst","群星旋舞","终夜龙息"]
 ];
 
 const forms={
@@ -191,37 +273,98 @@ const forms={
 };
 const formTier=(id,lv)=>forms[id]?(lv>=10?2:lv>=5?1:0):0;
 const roleText={swift:'高速',tank:'坦克',burst:'爆发',drain:'续航',break:'破防'};
-const plans={swift:[[1.05,'fast',0],[1.32,'fast',0]],tank:[[1.08,'wall',.35],[1.28,'wall',.5]],burst:[[1.52,'',0],[1.82,'',0]],drain:[[1.10,'heal',.35],[1.42,'heal',.5]],break:[[1.24,'break',.3],[1.40,'break',.4]]};
+const plans={swift:[[25,'fast',0],[30,'fast',0]],tank:[[24,'wall',.35],[27,'wall',.5]],burst:[[32,'',0],[37,'',0]],drain:[[24,'heal',.35],[29,'heal',.5]],break:[[26,'break',.3],[30,'break',.4]]};
 const effects={fast:'先制',wall:'下次减伤',heal:'吸血',break:'下击敌双防−'};
 function scaled(m,l){
  const [spe,atk,def,spa,spd]=profiles[m.id],n=l-1,tier=formTier(m.id,l),form=forms[m.id]?.[tier-1];
+ const baseHP=m.boss?m.hp:Math.round(m.hp*1.12);
  return {...m,lv:l,tier,role:kits[m.id][0],name:form?.[0]||m.name,color:form?.[1]||m.color,skill:form?.[2]||m.skill,
- hp:m.hp+n*3+tier*5,atk:atk+Math.floor(n*.8)+tier*2,
- def:def+Math.floor(n*.55)+tier,spa:spa+Math.floor(n*.8)+tier*2,spd:spd+Math.floor(n*.55)+tier,spe:spe+Math.floor(n*.7)+tier};
+ hp:baseHP+n*3+tier*7,
+ atk:2*atk+3+Math.floor(n*1.4)+tier*4, spa:2*spa+3+Math.floor(n*1.4)+tier*4,
+ def:2*def+2+Math.floor(n*1.1)+tier*2, spd:2*spd+2+Math.floor(n*1.1)+tier*2,
+ spe:2*spe+Math.floor(n*1.3)+tier*2};
 }
 const stat=p=>scaled(MON[p.id],getLv(p));
+const echoText=['','先制','盾20%','吸血20%','减攻20%','下次普攻+25%','破防20%','反弹20%','支援治疗'];
+const echoIds=[3,1,2,7,5,4,0,6,2,8,3,1,2,0,3,1,2,7,0,3,5,7,2,8,6,0,3,5,7,5,1,0,1,2,4,3,4,3,0];
+const hymns=[
+ '林下眠露 绿荫长歌 绵绵春雷','炭火蛇行 流炎倒钩 九重灼光','贝泉涌潮 激流定锚 潮起满月',
+ '苔羽覆影 逆风逐叶 夜鸮落雨','引焰迷灯 晚霞凝火 逐光归途','浮鲸呼吸 潜渊余音 海眼回声','',
+ '追风镰 断枝回锋 逐浪开山','绯岩反甲 双钳摔 烈焰围城','水铃轻语 鳐歌余韵 深蓝幻海',
+ '葡藤寄生 抽枝散露 浪卷藤甲','余烬长喙 灼浪低飞 穿云焚翼','白沫奔袭 踏沙逐潮 飓浪追星','',
+ '幻焰谜踪 狐火烙印 绯月临空','鹤舞凝霜 雪羽破空 银川垂瀑','高原回震 峻岭归心 长角崩岩','镜面弹转 晶泉玉露 月影迷踪','',
+ '暗焰声呐 追火翼 燎空黑雨','鼓砂伏地 断岩鸣 流沙唤醒','沸泉反壳 烫痕旋 涡心红莲','驼峰蓄水 石阵长途 飞岩镇谷','铃火初开 花焰回春 千灯落蕊','沙钳突袭 蜇刺回勾 沙海残阳','',
+ '飘雪菌伞 冻土萌芽 菇影森林','雪径折返 晶爪一闪 碎霜奔雷','镜鳞反照 冰河跃 寒潭倒月','霜晶冲顶 棱镜蓄势 十方雪崩','纸翼回旋 扶摇风刃 极光长空','',
+ '蜓点流星 逆风星轨 破晓振翅','鲸云返潮 长风化雨 碧空吞星','蝶梦昼眠 星粉暗香 永夜回廊','蜂针疾闪 蜜晶涌动 群星针雨','轮缘偏折 星环裂隙 天体回旋','狸灯续火 余焰留痕 万家长明',''
+];
+const arts={
+ a:[28,'fast',0],b:[26,'wall',.55],c:[24,'heal',.65],d:[27,'break',.55],
+ e:[26,'burn',.14],f:[24,'mirror',.85],g:[24,'chill',.35],h:[26,'focus',.75],
+ i:[28,'hunt',.75],j:[22,'mend',.24],k:[26,'rush',.6],l:[27,'pierce',.65]
+};
+Object.assign(effects,{burn:'灼烧2击',mirror:'反弹实伤',chill:'削弱下次攻击',focus:'下次普攻增幅',hunt:'敌半血追加',mend:'回复自身上限',rush:'自身半血增伤',pierce:'忽略特防'});
+// Bit i identifies skill i as physical; pierce and burning normally specialize in SP attacks.
+const physicalMasks=[10,31,40,22,0,8,2,63,47,18,4,43,59,0,16,6,47,9,0,21,31,8,48,20,63,0,0,45,2,29,53,0,31,24,2,49,21,12,0];
+const bossPower=[30,30,31,33,33,34];
 function skills(m){
- return [{level:1,name:m.skill,power:1.35+m.tier*.05,fx:'',ratio:0},...[0,1].map(i=>{
- const [power,fx,ratio]=plans[m.role][i];
- return {level:[4,7][i],name:kits[m.id][i+1]+(m.tier===2?'＋':''),power:power+m.tier*.05,fx,ratio};
- })];
+ const bossIndex=bosses.indexOf(m.id),mask=physicalMasks[m.id];
+ const entry=(i,p)=>({type:m.type,kind:(mask>>i)&1&&p.fx!=='pierce'&&p.fx!=='burn'?'physical':'special',...p});
+ const list=[entry(0,{level:1,name:m.skill,power:m.boss?bossPower[bossIndex]:28+m.tier*2,fx:'',ratio:0})];
+ if(m.boss)return list;
+ const song=hymns[m.id].split(' '),seq='jge efi chl gba ehk bcf - dah fbi gcj ceh eak adh - kel agl fjd fjg - gai bhf feb jhk ecg adk - gjb aki fgl hdl alg - aeh cjg gei acd fdh jek -'.split(' ')[m.id];
+ for(let i=0;i<5;i++){
+  const [power,fx,ratio]=i<2?plans[m.role][i]:arts[seq[i-2]];
+  const name=i<2?kits[m.id][i+1]+(m.tier===2?'＋':''):song[i-2];
+  list.push(entry(i+1,{level:4+i*3,name,echo:i===4?echoIds[m.id]:0,power:power+m.tier*2+(i>=2?(i-2)*2:0),fx,ratio}));
+ }
+ return list;
 }
 function skillInfo(k){
- return '特攻 ×'+k.power.toFixed(2)+(k.fx?' · '+effects[k.fx]+(k.ratio?' '+Math.round(k.ratio*100)+'%':''):' · 属性克制');
+ return '威力'+k.power+' · '+(k.type==='无'?'无属性':k.type+'系')+(k.kind==='physical'?'物理':'特殊')+(k.fx?' · '+effects[k.fx]+(k.ratio?' '+Math.round(k.ratio*100)+'%':''):'')+(k.echo?' / '+echoText[k.echo]:'');
 }
-const statLine=m=>'速 '+m.spe+' · 攻 '+m.atk+' · 防 '+m.def+' · 特攻 '+m.spa+' · 特防 '+m.spd;
+function knownSkills(p){return skills(stat(p)).filter(k=>k.level<=p.lv)}
+function slotsFor(p){
+ const n=knownSkills(p).length;
+ return [...new Set([...(Array.isArray(p.slots)?p.slots:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<n),...Array.from({length:n},(_,i)=>i)])].slice(0,4)
+}
+function slotted(p){const a=knownSkills(p);return slotsFor(p).map(i=>a[i])}
+function equip(p,slot,i){
+ if(battle||!allOwned().includes(p))return false;
+ const a=slotsFor(p),j=a.indexOf(i);
+ if(!Number.isInteger(slot)||slot<0||slot>=a.length||!Number.isInteger(i)||i<0||i>=knownSkills(p).length)return false;
+ if(j>=0)a[j]=a[slot];a[slot]=i;p.slots=a;save();return true
+}
+function allOwned(){return state.party.concat(state.box||[])}
+function transfer(p,mode,i=5){
+ if(battle)return '战斗中不能使用仓库';
+ const a=state.party,b=state.box,t=a.indexOf(p),j=b.indexOf(p);
+ if(mode==='store'){
+  if(t<0||a.length===1)return '队伍至少保留一位伙伴';
+  b.push(...a.splice(t,1))
+ }else{
+  if(j<0||!['lead','take'].includes(mode))return '未找到伙伴';
+  if(mode==='lead'&&!p.hp)return '伙伴体力不足，先到营火恢复';
+  if(a.length>=6){
+   if(!Number.isInteger(i)||!a[i])return '请选择队伍伙伴';
+   b[j]=a.splice(i,1,p)[0];
+   if(mode==='lead')a.unshift(...a.splice(i,1))
+  }else{b.splice(j,1);if(mode==='lead')a.unshift(p);else a.push(p)}
+ }
+ save();return ''
+}
+const statLine=m=>'攻 '+m.atk+' · 特攻 '+m.spa+' · 防 '+m.def+' · 特防 '+m.spd+' · 速 '+m.spe;
 let evolutionQueue=[];
 function giveXP(level,boss,active,bonus=0){
  let note='';
  state.party.forEach((p,i)=>{
-  if(p.lv>=12||bonus&&i!==active)return;
+  if(p.lv>=24||bonus&&i!==active)return;
   const a=stat(p);p.xp+=bonus||(boss?2:1)*(8+2*level)*(i===active?1:.5);
-  while(p.lv<12&&p.xp>=xpNeed(p.lv)){p.xp-=xpNeed(p.lv);p.lv++}
-  if(p.lv===12)p.xp=0;
+  while(p.lv<24&&p.xp>=xpNeed(p.lv)){p.xp-=xpNeed(p.lv);p.lv++}
+  if(p.lv===24)p.xp=0;
   if(p.lv>a.lv){
    const b=stat(p);if(p.hp>0)p.hp+=b.hp-a.hp;
    note+=' '+a.name+'升到 Lv.'+p.lv+'。';
-   const unlocked=[4,7].filter(l=>a.lv<l&&p.lv>=l);if(unlocked.length)note+=' 解锁 '+skills(b).filter(m=>unlocked.includes(m.level)).map(m=>m.name).join('、')+'！';
+   p.slots=slotsFor(p);const unlocked=[4,7,10,13,16].filter(l=>a.lv<l&&p.lv>=l);if(unlocked.length)note+=' 解锁 '+skills(b).filter(m=>unlocked.includes(m.level)).map(m=>m.name).join('、')+(p.lv>=13?' · 伙伴详情可换招':'')+'！';
    if(b.tier>a.tier){
     for(let i=a.tier+1;i<=b.tier;i++)evolutionQueue.push([scaled(MON[p.id],i===1?4:9),scaled(MON[p.id],i===1?5:10)]);
     note+=' '+a.name+'进化为'+b.name+'！';
@@ -229,15 +372,22 @@ function giveXP(level,boss,active,bonus=0){
   }
  });return note;
 }
-function evolutionArt(c,p,m){
- if(!m.tier)return;
- const gold=m.tier===2?'#fff4a9':'#e5fbef',t=m.tier;
- if(m.id===0){p(5,4,3,10,m.color);p(32,4,3,10,m.color);p(2,5,8,2,gold);p(30,5,8,2,gold);if(t===2){p(1,2,6,2,gold);p(34,2,5,2,gold);p(18,3,4,8,gold)}}
- if(m.id===1){p(1,15,8,11,m.color);p(2,11,5,7,gold);p(7,16,7,4,m.color);if(t===2){p(29,19,9,5,m.color);p(34,14,4,8,gold);p(18,5,4,5,gold)}}
- if(m.id===2){p(3,24,8,4,m.color);p(28,24,9,4,m.color);p(0,22,6,2,gold);p(35,22,5,2,gold);if(t===2){p(3,7,6,6,m.color);p(31,7,6,6,m.color);p(18,4,4,6,gold)}}
-}
+
 let evoTimer=0,celebrateTimer=0,celebrateSound=0;
+
+function showJournal(b){
+ const el=$('battlelog');
+ if(!b.done){el.classList.remove('results','unfold');el.textContent=b.log;return}
+ el.classList.add('results');
+ const list=(b.log.match(/[^。！!\n]+[。！!]?/g)||[]).map(t=>{
+  const n=/徽章|通关|登顶/.test(t)?3:/解锁|进化|结契|送入仓库|新招式/.test(t)?2:/升到|升级|经验/.test(t)?1:0;
+  return {n,t:t.trim().replace(/🏅|✦/g,'')}
+ });
+ el.innerHTML=list.sort((a,b)=>b.n-a.n).map(({n,t},i)=>'<span class="prize p'+n+'" style="--lag:'+Math.min(1200,i*95)+'ms"><i>'+['◇','↑','✦','♛'][n]+'</i>'+esc(t)+'</span>').join('');el.scrollTop=0
+}
+
 function skipCelebration(){
+ $('battlelog').classList.remove('unfold');
  clearTimeout(celebrateTimer);clearTimeout(celebrateSound);
  $('fight').classList.remove('celebrate');$('skipCelebrate').hidden=true;
 }
@@ -257,13 +407,13 @@ let currentEvo=null;
 function revealEvolution(after=currentEvo){
  if(!after||!$('evolution').open)return;clearTimeout(evoTimer);currentEvo=after;
  $('evolution').classList.remove('evo-flash');art($('evoArt'),after);
- $('evoTitle').textContent='进化成功 · '+after.name;$('evoLine').textContent='HP 上限 +5 · 双攻 +2 · 双防和速度 +1（另计正常升级）';
+ $('evoTitle').textContent='进化成功 · '+after.name;$('evoLine').textContent='HP 上限 +7 · 双攻 +4 · 双防和速度 +2 · 属性技威力 +2';
  $('evoContinue').hidden=false;$('evoSkip').hidden=true;$('evoContinue').focus();
 }
 
 
 function travel(target,forward){
- const at=forward?arrivals[target]:exits[target];Object.assign(state,at,{region:target});
+ const at=forward?arrivals[target]:exits[target];Object.assign(state,at,{region:target});tracking=-1;
  grassSteps=0;grace=1;msg=forward?'抵达'+names[target]+'。沿途有营火，最终目标标为紫色。':'已返回'+names[target]+'。';
  save();render();
 }
@@ -277,11 +427,12 @@ function travelPrompt(dir){
 
 // region, x, y, clue, lead XP, optional species ID. Array index is the save ID.
 const SECRET_POINTS=[
- [0,8,4,'风车手记',8],[0,2,4,'树下的绒羽',0,3],[0,16,7,'带露的鳞片',0,5],
- [1,8,3,'灯塔日志',12],[1,3,8,'焦黄的飞羽',0,11],[1,12,10,'浪间蹄印',0,12],
- [2,10,3,'观星笔记',16],[2,6,9,'银白的羽毛',0,15],[2,16,4,'月牙爪印',0,14]
+ [0,12,7,'风车手记',8],[0,6,7,'树下的绒羽',0,3],[0,20,10,'带露的鳞片',0,5],
+ [1,12,6,'灯塔日志',12],[1,7,11,'焦黄的飞羽',0,11],[1,16,13,'浪间蹄印',0,12],
+ [2,14,6,'观星笔记',16],[2,10,12,'银白的羽毛',0,15],[2,20,7,'月牙爪印',0,14],[3,9,9,'驼队水囊',28],[3,17,13,'空心尾针',0,24],[3,19,6,'烧焦的花瓣',0,23],[4,7,6,'冰上情书',32],[4,19,9,'断线的风筝',0,30],[4,15,12,'倒游的鳞片',0,28],[5,15,13,'龙鳞拓本',36],[5,8,7,'闪光的蜂蜡',0,35],[5,16,5,'半截烛芯',0,37],[0,7,1,"雾松巢羽",0,3],[0,25,10,"栖木风铃",0,5],[0,16,17,"溪底种荚",0,0],[1,4,2,"锚链木刻",0,8],[1,24,7,"暖色舷灯",0,11],[1,20,17,"洄流海图",0,12],[2,12,1,"峰背羽影",0,15],[2,25,10,"月晕石历",0,17],[2,6,16,"带响苔纹",0,16],[3,10,2,"旧砂车辙",0,20],[3,25,11,"锤纹铜叶",0,24],[3,15,17,"凉井杯沿",0,22],[4,7,1,"听雪足印",0,27],[4,24,10,"雪中空笺",0,30],[4,18,17,"倒折鸢尾",0,28],[5,2,9,"燕口冷焰",0,37],[5,13,1,"北野星绳",0,33],[5,25,12,"梧木琴徽",0,36]
 ];
 function nearby(){
+ const t=trackedGoal();if(t&&Math.abs(t[1]-state.x)+Math.abs(t[2]-state.y)<=1)return SECRET_POINTS.indexOf(t);
  return SECRET_POINTS.findIndex(([r,x,y],i)=>r===state.region&&Math.abs(x-state.x)+Math.abs(y-state.y)<=1&&!state.secretsFound.includes(i));
 }
 $('inspect').onclick=()=>{
@@ -291,91 +442,384 @@ $('inspect').onclick=()=>{
  const [,,,name,xp,id]=SECRET_POINTS[i],p=state.party[0];
  state.secretsFound.push(i);
  msg='发现'+name+'！';
- if(xp)msg+=stat(p).name+(p.lv===12?'已满级。':' +'+xp+' XP。'+giveXP(0,false,0,xp));
+ if(xp)msg+=stat(p).name+(p.lv===24?'已满级。':' +'+xp+' XP。'+giveXP(0,false,0,xp));
  else{
   if(!state.seen.includes(id))state.seen.push(id);
   msg+='图鉴线索 · '+MON[id].name+'出没于'+MON[id].area+'。';
  }
  save();render();showEvolution();
 };
-const key='glimmer-isles-v1', blank=()=>({x:spawn.x,y:spawn.y,party:[],wins:0,caught:0,won:false,encounters:0,region:0,badges:[false,false,false],seen:[],secretsFound:[]}), mk=(id,lv=1)=>({id,hp:scaled(MON[id],lv).hp,lv,xp:0});
+const key='glimmer-isles-v1', blank=()=>({damageV:2,mapV:2,sideTrail:maps.map(()=>false),x:spawn.x,y:spawn.y,party:[],box:[],relics:maps.map(()=>false),pairsBest:0,trials:maps.map(()=>0),rematch:maps.map(()=>0),side:maps.map(()=>false),wins:0,caught:0,won:false,encounters:0,region:0,badges:maps.map(()=>false),seen:[],secretsFound:[]}), mk=(id,lv=1)=>({id,hp:scaled(MON[id],lv).hp,lv,xp:0,slots:slotsFor({id,lv})});
 let msg='向右走两步，到最近的草丛。', banSave=false, state=loadGame(), battle=null, grassSteps=0, grace=0;
 function loadGame(){
  try{
   const raw=localStorage.getItem(key);if(!raw)return blank();
-  return normalizeSave(JSON.parse(raw));
+  const old=JSON.parse(raw),fresh=normalizeSave(old);
+  if(old.damageV!==2||old.mapV!==2||old.x!==fresh.x||old.y!==fresh.y)try{localStorage.setItem(key,JSON.stringify(fresh))}catch{}
+  return fresh;
  }catch{msg="未能读取存档，已开启新的冒险。";return blank()}
 }
+
+function migrateMap(region,old){
+ const g=maps[region],ok=(x,y)=>'.gHBsPQ'.includes(g[y]?.[x]??'!'),v=old.mapV===2;
+ if(!Number.isInteger(old.x)||!Number.isInteger(old.y))return {...arrivals[region],mapV:2};
+ const x=Math.max(1,Math.min(g[0].length-2,old.x+(v?0:4))),y=Math.max(1,Math.min(g.length-2,old.y+(v?0:3)));
+ if(ok(x,y))return {x,y,mapV:2};
+ let best=arrivals[region],distance=Infinity;
+ g.forEach((row,j)=>[...row].forEach((_,i)=>{const d=Math.abs(i-x)+Math.abs(j-y);if(d<distance&&ok(i,j)){distance=d;best={x:i,y:j}}}));
+ return {...best,mapV:2}
+}
+
 function normalizeSave(s){
- const region=Number.isInteger(s?.region)&&maps[s.region]?s.region:0;const tiles=maps[region];
-  if(!s||!Array.isArray(s.party)||s.party.length>wildIds.length||!Number.isInteger(s.x)||!Number.isInteger(s.y)||!'.gHBsPQ'.includes(tiles[s.y]?.[s.x]??'!')||s.party.some(p=>!p||!Number.isInteger(p.id)||!wildIds.includes(p.id)||!Number.isFinite(p.hp))||new Set(s.party.map(p=>p.id)).size!==s.party.length)throw Error();
-  return {...blank(),...s,region,secretsFound:SECRET_POINTS.map((_,i)=>i).filter(i=>Array.isArray(s.secretsFound)&&s.secretsFound.includes(i)),badges:[0,1,2].map(i=>s.badges?.[i]===true||(i===0&&s.won===true)),x:s.x,y:s.y,party:s.party.map(p=>{const lv=Math.max(1,Math.min(12,p.lv|0));return {...p,id:p.id,lv,xp:lv===12?0:Math.max(0,Math.min(xpNeed(lv)-1,p.xp|0)),hp:Math.max(0,Math.min(scaled(MON[p.id],lv).hp,Math.round(p.hp)))}}),wins:Math.max(0,s.wins|0),caught:Math.max(0,(s.caught??s.party.length-1)|0),encounters:Math.max(0,(s.encounters??s.caught??s.party.length-1)|0),won:s.won===true,seen:[...new Set([...(Array.isArray(s.seen)?s.seen.filter(i=>Number.isInteger(i)&&MON[i]):[]),...s.party.map(p=>p.id)])]};
+ if(!s||!Array.isArray(s.party)||s.box!=null&&!Array.isArray(s.box))throw Error();
+ const region=Number.isInteger(s.region)&&maps[s.region]?s.region:0,full=s.party.concat(s.box||[]);
+ if(full.length>wildIds.length||!s.party.length&&full.length||!Number.isInteger(s.x)||!Number.isInteger(s.y)||full.some(p=>!p||!Number.isInteger(p.id)||!wildIds.includes(p.id)||!Number.isFinite(p.hp))||new Set(full.map(p=>p.id)).size!==full.length)throw Error();
+ const fixed=full.map(p=>{
+  const lv=Math.max(1,Math.min(24,p.lv|0)),m=MON[p.id],max=scaled(m,lv).hp;
+  // All preceding P0/P1/six-island builds shared this HP growth curve.
+  const prevMax=m.hp+3*(lv-1)+5*formTier(p.id,lv);
+  const hp=s.damageV===2?Math.round(p.hp):Math.round(p.hp*max/prevMax);
+  return {...p,lv,xp:lv===24?0:Math.max(0,Math.min(xpNeed(lv)-1,p.xp|0)),hp:p.hp<=0?0:Math.max(1,Math.min(max,hp)),slots:slotsFor({...p,lv})}
+ });
+ const n=Math.min(6,s.party.length),tags=maps.map((_,i)=>s.badges?.[i]===true||(i===0&&s.won===true));
+ const norm=k=>tags.map((b,i)=>k==='trials'&&b?3:Math.max(0,Math.min(3,s[k]?.[i]|0)));
+ return {...blank(),...s,damageV:2,...migrateMap(region,s),sideTrail:maps.map((_,i)=>s.sideTrail?.[i]===true),relics:tags.map((_,i)=>s.relics?.[i]===true),pairsBest:Math.max(0,s.pairsBest|0),region,secretsFound:SECRET_POINTS.map((_,i)=>i).filter(i=>Array.isArray(s.secretsFound)&&s.secretsFound.includes(i)),badges:tags,trials:norm('trials'),side:tags.map((_,i)=>s.side?.[i]===true),rematch:norm('rematch'),party:fixed.slice(0,n),box:fixed.slice(n),wins:Math.max(0,s.wins|0),caught:Math.max(0,(s.caught??full.length-1)|0),encounters:Math.max(0,(s.encounters??s.caught??full.length-1)|0),won:tags[0],seen:[...new Set([...(Array.isArray(s.seen)?s.seen.filter(i=>Number.isInteger(i)&&MON[i]):[]),...full.map(p=>p.id)])]};
 }
 function save(){try{localStorage.setItem(key,JSON.stringify(state));banSave=false;return true}catch{banSave=true;return false}}
-function rest(){state.party.forEach(p=>p.hp=stat(p).hp)}
+function rest(){allOwned().forEach(p=>p.hp=stat(p).hp)}
 function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 
-const sprites={
-7:['...............','....a.....a....','.....a...a.....','......ccc......','..aa.ccccc.aa..','...ac.oconca...','....ccccccc....','..ac.ccccc.ca..','.a..cccccac..a.','...c.ccc.c.c...','..a...c...a....','....c...c......'],
-8:['...............','.aa.........aa.','aaa.........aaa','aa.a.......a.aa','..aa..a.a..aa..','....c.c.c.c....','..ccccccccccc..','.ccccocccocccc.','..ccccccccccc..','..a.ccccccc.a..','.a.a.......a.a.','...............'],
-9:['...............','.......a.......','......aaa......','.....ccccc.....','....ccccccc....','..ccoccccoccc..','.ccccccccccccc.','..ccaaaaaaacc..','.....ccccc.....','.......c.......','.........c.....','..........cc...'],
-10:['...............','......aa.......','....aaa.a......','.....acccc.....','...ccccccccc...','..cccaccacccc..','...ccocccocc...','..ccccccccccc..','...ccacccacc...','....ccccccc....','.....ccccc.....','...............'],
-11:['...............','........a......','.......aac.....','..c...ccocca...','...cc.ccccc..a.','....cccccccaaa.','.a..ccccccccc..','.aacccccccc....','..cccccccc.....','.....c..c......','....aa..aa.....','...............'],
-12:['...............','.........a.a...','........acc....','.......acccc...','.......ccocca..','.......ccccaa..','.aaa..cccccc...','...acccccccc...','....ccccc.cc...','....c.c..c.c...','....c.c..c.c...','....a.a..a.a...'],
-13:['...............','......aaa......','....aacccaa....','...acccaccca...','..acacccaccca..','.accccccccccc..','.ccccccccccccc.','..cccccccccocca','..acccccccccaaa','...cc.cc.cc....','...aa.aa.aa....','...............'],
-14:['...............','......c....c...','.....ac...ac...','.....ccccccc...','....ccoccccoca.','....ccccccccaa.','.aaccccccccc...','aaaccccccccc...','.aaa..cccccc...','.....cc..cc....','.....aa..aa....','...............'],
-15:['...............','..........cc...','.........coca..','..........cca..','..........c....','...a.....c.....','...cc...cc.....','.acccccccc.....','..acccccac.....','.....c..c......','.....c...c.....','....aa...aa....'],
-16:['...............','....a.....a....','...aca...aca...','...accaaacca...','..ccccccccccc..','.ccacccccacccc.','..cccococcccc..','..ccccccccccc..','..ccccccccccc..','...cc.....cc...','...cc.....cc...','...aa.....aa...'],
-17:['...............','....cc...cc....','....ac...ac....','....ac...ac....','....cccccac....','...ccocccocc...','...ccccccccc...','...ccaaaaacc...','..ccccccccccc..','..ccacccccacc..','....cc...cc....','....aa...aa....'],
-18:['.......a.......','......a.a......','.....a.a.a.....','.......a.......','....c..a..c....','....ccccccc....','...ccocccocc...','..aaccccccccaa.','..ccccccccccc..','....ccccc......','....c...c......','...aa...aa.....']};
-
+const glyphs=`72ca71 e7a268 Mdbg9ed B9d53 B6g12 Bdg12 M67344466 M6664427375 M95c2c4a6 B7943 F6b31 M76548696 X58 X88 N5a Wbc Wdc B9h10
+ff684d 87394a Baccci3h9idfgde Mc9f6i4hdefbb Gdbg8fbgded M8d43 M5f12 Maf12 M56336477 M96c3b7 M6943 F6b32 B4711 X48 X88 N6a G6d21
+37b7cf 424b79 M8dceh8i8gefaed M8c45 F8e23 M3611 Mc611 M7843 B6831 F7a21 M4d12 Mbc12 G8d11 X58 X98 N79 W3a Wba Agd11 Ae511
+92b53e 985446 M9b66 *B5c23 *M56327376 *F7a32 *X79 G9bab9d8b *G7g10 *B7e10 B9f10
+ffb139 de5840 *M984414174b8b *B88352659 *M7a3d3g7gac *F4722 *B5d11 *G5e M9c14 *N965342 M9832 *X89 F9c10 F9e10 *F7a11 *X89 R9c10 M9932 *X89 R9b F9d10 *N765444
+5b9df4 98e4fa Mbdf9f5h7g9i9hc M8b73 F8d52 M6c9e8g5f X5b W4a M8a31 B86735375 B85b3c4 W4211 Wb211
+9769cc f9d07f *M7931391d6c5g9e M9a76 *B6g21 B9a54 *M6832 F9d31 *X69 N9b10 G77c7d3b5918553 F9e11 *G7g10
+96dc54 3d855a N674323 N97c4e4 B9dcdfg9e M9cabf3fbde Bb9e5cb M9d42 M8b4f3h8e Ba97d87 M5a182d2a6b Mabd9edf7fbac M7742 X57 X97 G7a10 Wde Wbb B7a21 X57 X87
+fd5d43 fdc36b *B5b3a496a *M39152325436748 *G3711 *M7c3c1e3d5e *M8e4e3g6f M9c62 *M7911 *X79 *G7d10 F9c20 G99 M7a11 Mca11 X79 Xc9 G6c Gdc N9c10
+48cbd8 5a68af M8cbeefhfi9hcgeecac *M9915372b4d9b M9954 F9c32 *X79 *W6a *B486566 G9e11
+4bbc84 9065bc *M96334587 M9482c2b4 B9c53 *M6922 *M6d22 M9f21 *B6811 M9933 *X7a W9c10 *W6c M8621 W85 *X7b G9c10
+f7944c 545477 B9c165589 W8b5515498a W7bd5e1faa9 Wab42 Wd832 Ge9i9fa Xe8 Be3f6c6 B8a24569b M7e11 Mae11 Rf9i8ha Ngb Mf5e3f2g6 Xd8
+548eea aaeef5 M7c2d1b3a5a64 M9c53 M6e5h7h8d Mcebhdhdc Ma9a6d2d7dcbe B94668a84b6 Bc46377a9 Md732 Ff921 Xd7 Nh9 B8c F6h10 Fch10 F6c F8b Wae Mb5b2c4 Gb811
+8474cd edc368 *M5d3g6f8d B9c82 M9a65 G997a8cbbb9 M9a11 B7d21 Mfc32 Xgb Fea10 Nhd G8312 M9375c5b2a4 Gb811 Aa5 M4b11 Mfc32 Xgb Fhd20 G9a11
+fc8173 ffdf78 M8f3h1c38337a F2b37163245 M9d42 F9d31 M7f11 Mbf11 *M9643598b *B556877 M9a43 F9c31 *X79 N9b10 G97 M6b
+a5e1ec 6b79ac B8f03 Baf03 R7i10 Rbi10 B8b271b59 W8b42 W8b4533463a M7d21 Wcc13 Wc7c4e6db Wd421 Re310 Gf4i5d6 Xd4 B7c20 Xe5 B5a345a8b B8b10 Rd310 M6c21
+9fc473 79514a M9b76 *B6g22 *F78462624295a B9d54 M9a45 B9e32 G9e20 *X7b *N8e F9722 F79 G8f11
+a7a5ff 6fdce4 M57134276 M86a2b1c785 B462256 Bb412 Mbc45 M8934 F9a21 F9e22 M5g21 Mdg21 X69 X99 N8a Bce33 Wbe11 W9g11 X69 X9a N8b
+edafff 77569b B7b1c28155a66 M9c53 M6d4g4h7h8c Mcdchehdc Bb58679aa8dcb Mc78dcde9 Me732 Fg921 Xe7 Ni9 Gc5d1c2a1b4 Fbc21 G8b11 G6h10 Gdh10 G37 G65 M96b3837a G8f10 G7411 Fb711 Ni9 Xe7
+902e53 ff9336 *M9a55221329585c8b *B894116365878 *B665389 M9943 *X79 *F8b B9c8e9hbc G9d11 M9932 X79 Xc9 F8b Fbb G9d
+e18439 6f5443 M8cheiefbddbb B9a8343162b6c M9c53 B6e5g8g9d Bddegcg M6843 F4a21 X57 N2a Bba13 Gc911 G4710 R5b22 F4a11 M6832 F4a11 N2a X68 G9c Gdb
+fc6a45 535272 M9e82 Bb966 Rba44 Ga933 Ba921 Rba11 M5b23 M39252457 M587578 X39 X69 W4b G7e Gge G9c11 N4b X39 X69
+ca8851 8f6556 M9b63 B796345489b Bb9c4e5fa M7c7h5h59 Mdcdhfheb M32485d7866 M4622 F2621 X45 N16 G8accde8d R9b21 Bfdh9gd G7d20 X46 B321443 M4a12
+62bc91 f66247 M9f9a86a7ac *M9g3e1b5b8d M676691e6c693 B34858a766b5a3b2a Bb6g5icgafbdbca G5a11 Gea11 M9c32 *X8c G9g10 M9d32 X7d Xbd F9e10
+eeb238 b76538 Babhci6f3d4g7gjff Mfg21 Bh712 Bh421 Mf322 Rb4d2e4 *B8d4f5g7e M9c53 *M6b4a2836463968 *G3621 *X7b G9d11 Rbe11 X7b Xcb N9d10 Ghe11
+776577 ff6a41 B7c14292e6f M9c62 M6d4h8h9d Mccdifhdc B9c639592b5d3bb Md643 Ma6a2d5 Me6f2f6 Feb31 Xe7 Nhb Bcaa89bb9 G9d11 G88 G57 W6h10 Wdh10 Md732 Gc721 Xe7 B7a6e8c9a R3b R6b
+83a8bf c278bf F9d43 *M7g22 B9d23 F9c43 M9b2773d3i9be M9963 W98185573a2d4f5i8b9 Ad611 A5721 B9e11 *X7c F9d32 X7c Xcc R9e M8a10 W9h
+97d5e4 7763ac Mbc44 Bd321 Mcfeghgifhae9cb Bha11 M5523 Mb523 B5512 Bb412 M8843 F8a31 X68 X98 R7a W7e22 A9211 Gbe11
+479dcc b097ef Bcah4hbi9hgeb M9954 F9b42 B96a3c697 B9ecd9b A8a11 Aca11 Wba X59 F3b11 G8d Gc7 A8a A9b X59 W6c
+6e87ba cec6ff M9d54 M6f12 Mcf12 F9b65 *B6862432758 *A634635 *M5a22 M9c43 *X7b F9e21 N9d10 G9911 W9b X7c Xcc Mae10
+f3d9aa 478ab7 *B9723124c7a *M8724395c *W674648 B9a5h9fehbb M9a24 M9832 *X88 G9aac9d *R7d10 *W5d M9832 X88 Xb8 G9aab9c R5a Rea
+484765 79b9d1 M9c76 *M5622 *B5511 *M4d24 *M7g22 B9d43 M9a55 F9b32 *X79 N9a10 A9c6b8ebedb G9e11 *A6g10 A9611
+7b82e8 45cfb7 *A9722142789 *B99181b7b *W553668 M9b14 M9g12 G9d10 G9g10 M9732 *X77 *W68 *G8a M9822 X78 Xb8 G9e B5b Beb
+6cc9fb 6b75d1 Bb9i1g7i8dcdg9c M9974 F9c62 W6722 M6c9iab Wcf21 Gb8 G9a X59 N4c20 A7d A9f Bg511 W5a
+f6ae45 9072d1 M996212254979 B99d1h2i5f9a9 M99362b4g7d Ba9h9hegfbh F4622 Ne622 Wf611 G5c11 Aec11 N9b14 M9822 *N977464 *X89 G9e S9932 X89 Xb9 G9c10 Wc6
+ffbd38 53395b *A9942222568 *W6321 B9dg9fe9f M9b53 Bbb13 B8b13 M7a33 X59 X89 F7c20 G5421 G8511 W66 Wca M7822 X69 X99 F7b10
+9888ee 58efd1 *M88311677 *M8c3i1d6d G9966 N9955 *B977292 *B9c7h9h *B792958 M9933 A9922 N9912 W88 W9a
+c16234 ffb74d Mbefiicgdfbhee9 M8c44 F9e22 M843257 M94e2d9 M8843 N8831 *X78 F9a21 N99 B4e22 B4b38595c G4d11 Ge9 Bbg11 F8a11 N9a X78 Xb8 Ref W4c
+4179bd f1ca67 M8e2h4e1c596984bf M9c55 Fab23 B9a7637519a *M9a5418452166 *A883558 Mbc9gcdg7 Md732 B947481c4e1e7 Ff921 Xe7 Nh9 B8h11 Bdh11 G9b11 Agf Web
+68c56f d2ad68 Mdcf8gaee B9d54 B6g12 Bdg12 M6753122646 M876462827397 M96c1d3a6 B7943 F6b31 M76548696 X58 X88 N5a Fbc Fdc B9h10 G7d11 M4d6f8c6e8b G8810 X58 X88 R34 Rb3 G8f
+52cd97 eed196 M8c45 B9d64 B5g12 Beg12 M4a182344314685 M87636185c1b4e2dc88 M9dfegbi6ehcc B7843 F6a31 M865184a477 X57 X87 N59 Mbeeed98b G8c11 W83 Rb4 W6h10 Weh10 Fac Fdc Gc6 Gb4 Gf811 M5c2a3e7f8d G5e11 N5a Fab X57 X87
+ed5438 af3753 Bb9e5h3h7iaed Ma9f6g2h8deab Gcbg7ecdc M8d53 M5f12 Mbf12 M763257 M96c2b7 M6943 F6b32 B4711 X48 X88 N6a G6d21 G5d2a4f9e G8411 Bce11 G5g10 Gbg10 Bbd11 Gff11 G6b
+f7643d 7e324f Bb9a1e6h2g8i5hai9hhee Mc9b4e8f5haebhd Gcbf8echebd M8d53 M4g12 Mcg12 M762257 M96d1b7 M6943 F6b32 B4711 X48 X88 N6a G6d21 G5d1a4f9e G8361743456 B9c12 Gff11 Gbf11 Gdg G7810 G4810 X48 X88
+429fd1 555ab7 M8dceh6i8gefaed M8c45 F8e23 M3611 Mc611 M7843 B6831 F7a21 M4d12 Mbc12 G8d11 X58 X98 N79 W3a Wba Agd11 Ae511 B6b1a4d8dbd A64543376a296 A9811 W5d B2c4d7d2b F7e11 X58 X98
+397ed2 6952b7 M8dceh3i7ghdd Babfci9geca M8c55 F8e33 M3611 Mc611 M7843 B6831 F7a21 M4d12 Mbc12 G8d11 X58 X98 N79 W3a Wba Agf11 Ad311 B6b1a4d8dbd A64342175a1b6 B6b9cdd6g G7e11 A2h8hficeac7h W8d X58 X98 W4f11 A2d11 G8411 B7f11`.split("\n");
 function art(el,m){
- const c=el.getContext('2d');c.clearRect(0,0,40,40);
- const p=(x,y,w,h,col)=>rect(c,x,y,w,h,col), edge='#18271f', dark='#273a31', light='#f6efe0', clr=m.color;
- p(6,33,28,3,'#10201990');
- const sprite=sprites[m.id];if(sprite){sprite.forEach((row,y)=>[...row].forEach((k,x)=>{if(k!=='.')p(5+x*2,7+y*2,2,2,k==='c'?clr:k==='o'?'#1b2837':'#fff0b5')}));return;}
- if([1,2,5].includes(m.id)){p(2,18,10,8,edge);p(3,19,8,5,clr)}
- if([0,2,3,4,6].includes(m.id)){p(8,5,6,12,edge);p(9,6,4,9,clr);p(26,4,6,13,edge);p(27,5,4,9,clr)}
- if(m.id===1){p(11,6,6,12,edge);p(12,7,4,9,clr);p(24,6,6,12,edge);p(25,7,4,9,clr)}
- if(m.id===4){p(3,12,10,18,'#bc714b');p(27,12,10,18,'#bc714b');p(5,13,8,13,clr);p(27,13,8,13,clr)}
- if(m.id===6){p(6,14,28,17,'#865fb1');p(10,9,20,25,'#9d74c7');p(18,4,4,9,'#ffe398');p(15,7,10,3,'#fff0ad')}
- p(10,13,20,18,edge);p(8,17,24,10,edge);p(11,14,18,16,clr);p(9,18,22,8,clr);
- p(12,26,6,7,dark);p(23,26,6,7,dark);p(13,24,15,5,clr);p(15,23,11,4,light);
- p(13,18,3,4,edge);p(25,18,3,4,edge);p(13,18,1,1,light);p(25,18,1,1,light);p(19,23,3,2,edge);
- if(m.id===0){p(6,5,10,2,'#e5bb80');p(25,3,9,2,'#e5bb80')}
- evolutionArt(c,p,m);
- if(m.id===5){p(19,8,2,6,'#d5efff');p(15,8,3,2,'#d5efff');p(22,7,3,2,'#d5efff')}
-}
-function islandPath(goal){
- const r=state.region;
- // Prefer a dry route; never pass through another gate if avoidable.
- for(const allowed of ['','g','gPQB']){
-  const q=[{x:state.x,y:state.y,path:[]}],seen=new Set([state.y*19+state.x]);
-  for(const p of q){
-   for(const [dx,dy] of [[1,0],[0,-1],[-1,0],[0,1]]){
-    const v=step(p,dx,dy,r);if(!v)continue;
-    const k=v.y*19+v.x;if(seen.has(k))continue;
-    seen.add(k);
-    if(v.tile===goal)return [...p.path,v];
-    if('gBPQ'.includes(v.tile)&&!allowed.includes(v.tile))continue;
-    q.push({...v,path:[...p.path,v]});
+ const ctx=el.getContext('2d'),[c,d,...ops]=glyphs[m.tier?39+m.id*2+m.tier-1:m.id].split(' '),tones={M:'#'+c,B:'#'+d,N:'#1d2434',W:'#fffef2',F:'#ffedce',G:'#ffca50',R:'#ff6e63',A:'#92eff6',S:'#434665'},grid=[];
+ const put=(x,y,k)=>{if(x>=1&&y>=1&&x<19&&y<19)grid[x+y*20]=k},eye=(x,y)=>{put(x,y,'N');put(x,y+1,'N');put(x,y-1,'W')};
+ for(let op of ops){
+  const sym=op[0]==='*';if(sym)op=op.slice(1);
+  let k=op[0],v=Array.from(op.slice(1),a=>parseInt(a,20)),[x,y,r,s]=v;
+  const dot=(a,b,t=k)=>{put(a,b,t);if(sym)put(19-a,b,t)};
+  if(k==='X'){eye(x,y);if(sym)eye(19-x,y)}
+  else if(v.length===2)dot(x,y);
+  else if(v.length===4){
+   for(let a=-r;a<=r;a++)for(let b=-s;b<=s;b++)if((a/(r+.32))**2+(b/(s+.32))**2<=1)dot(x+a,y+b)
+  }else{
+   for(let a=1;a<19;a++)for(let b=1;b<19;b++){
+    let yes=0;
+    for(let i=0,j=v.length-2;i<v.length;j=i,i+=2){
+     const x=v[i],y=v[i+1],u=v[j],w=v[j+1];
+     if((y>b)!=(w>b)&&a<(u-x)*(b-y)/(w-y)+x)yes^=1;
+     const q=Math.max(0,Math.min(1,((a-x)*(u-x)+(b-y)*(w-y))/((u-x)**2+(w-y)**2||1)));
+     if((a-x-q*(u-x))**2+(b-y-q*(w-y))**2<=.27){yes=1;break}
+    }
+    if(yes)dot(a,b)
    }
   }
  }
- return [];
+ ctx.clearRect(0,0,40,40);rect(ctx,8,36,24,2,'#0b172b55');
+ grid.forEach((v,i)=>{for(const t of [i-1,i+1,i+20,i-20])rect(ctx,t%20*2,Math.floor(t/20)*2,2,2,tones.N)});
+ grid.forEach((v,i)=>{
+  const x=i%20*2,y=Math.floor(i/20)*2;
+  rect(ctx,x,y,2,2,tones[v]);
+  if(!'NW'.includes(v)){
+   if(!grid[i+20]||!grid[i+1])rect(ctx,x,y,2,2,'#29134055');
+   else if(!grid[i-20]||!grid[i-1])rect(ctx,x,y,2,2,'#fffada66')
+  }
+ })
 }
+
+const TRACKS=[[[2,15],[13,9],[24,4]],[[18,1],[12,9],[6,17]],[[3,3],[15,10],[20,17]],[[3,13],[13,8],[25,7]],[[21,2],[13,9],[4,16]],[[5,16],[18,9],[22,3]]];
+
+const STORY=[
+ ['风车停了。学徒小弥请你点亮叶片上的引航灯。','带走钥匙的苔绒鸮停在山口。','找出成对的邮票，寄出第一封信。'],
+ ['听水手打出开闸的鼓点。','焰壳蟹夹住了船锚，和它较量。','船进浅湾，给每座浮桥送一次缆绳。'],
+ ['寻找镜里对称的星座。','弦月狐拦着观星台的小路。','月亮裂成九块，把它们连回去。'],
+ ['峡谷工坊的炉火就要熄灭。','帮驼队安抚受惊的砂鼓蜥。','照着峡谷回声敲响通行的鼓。'],
+ ['薄冰只能踩一次，护送邮差过湖。','冰镜鲤把信吞进了肚里。','在两两相映的冰花间找回信封。'],
+ ['天穹庭的古琴记得最初的航线。','流云鲲守着最后一封信。','六封信原来是灯谱！重新点亮星空。']
+];
+const TRIALS=[[0,3,1],[2,8,3],[1,14,3],[0,20,2],[3,28,1],[2,33,0]];
+function waypoint(){
+ const r=state.region;
+ return state.badges[r]||!r&&!state.caught?null:TRACKS[r][state.trials[r]];
+}
+function onSpot(){
+ const t=waypoint();
+ return !!t&&t[0]===state.x&&t[1]===state.y;
+}
+function trialName(){
+ const r=state.region,i=state.trials[r],k=TRIALS[r][i];
+ return i===1?MON[k].name+'的考验':['引航灯阵','翻牌寻对','回声乐谱','一笔连线'][k]
+}
+function trialWin(b){
+ const r=state.region;
+ if(!b.trial||b.trial!==r+1||state.trials[r]!==1||!onSpot())return '';
+ state.trials[r]=2;return ' 航标 2/3 · 解开最后的机关！';
+}
+function bonusWin(b){
+ const r=state.region,n=state.rematch[r];
+ if(n===3)return '金阶卫冕成功！';
+ state.rematch[r]++;return '星巡赛 · '+names[r]+['铜','银','金'][n]+'阶达成！累计 '+state.rematch.reduce((a,b)=>a+b,0)+'/18 阶。'
+}
+function trialPrompt(){
+ if(!onSpot()||modalOpen())return;
+ const r=state.region,i=state.trials[r],k=TRIALS[r][i];
+ if(i===1){
+  popup(trialName(),'<p>'+STORY[r][i]+'</p><p class="sub">胜利或结契都能点亮航标。撤退后可再次挑战。</p><div class="row"><button id="trialGo" class="primary">接受考验</button>'+closeBtn+'</div>');
+  $('trialGo').onclick=()=>{if(!$('misc').open||!onSpot())return;$('misc').close();start(k,r<2?1:2);battle.trial=r+1};return;
+ }
+ rune(k,r,i,false)
+}
+function rune(k,r,i,play){
+ const n=k===0?[2,0,0,3,0,4][r]:k===1?(r===0?3:4):k===3&&r!==4?3:4;
+ const sz=k===1?(r===0?6:r===2?12:16):k===2?4:n*n;
+ const rules=['点一盏灯会翻转自己和相邻的上下左右，全部点亮。','翻开两个相同图案，配齐所有对子。','记下旋律，合起乐谱后按顺序演奏。','从 1 沿上下左右走到旗帜，踏遍每个格子一次。点末格可后退。'];
+ const score=()=>state.pairsBest|0;
+ popup(play?'星巡赛 · 翻牌竞速':trialName(),'<p>'+(play?'最少步数纪录：'+(score()||'暂无'):STORY[r][i])+'</p><p class="sub">'+rules[k]+'</p><div id="gems" style="--n:'+n+'">'+Array.from({length:sz},(_,j)=>'<button aria-label="格 '+(j+1)+'"></button>').join('')+'</div><p id="hintline"></p><div class="row"><button id="clue">'+['提示一步','重新洗牌','再看乐谱','提示一步'][k]+'</button>'+closeBtn+'</div>');
+ const btn=[...$('gems').children],hint=$('hintline'),clue=$('clue');
+ function done(){
+  if(!$('misc').open)return;
+  if(play){
+   const best=!score()||turns<score();if(best)state.pairsBest=turns;
+   $('misc').close();save();popup(best?'星巡赛 · 新纪录':'星巡赛 · 完赛','<p>用了 '+turns+' 次翻牌，最佳 '+score()+' 次。</p>'+closeBtn);return
+  }
+  if(r!==state.region||state.trials[r]!==i||!onSpot())return;
+  state.trials[r]++;$('misc').close();
+  const xp=9+5*r;
+  msg='航标 '+(i+1)+'/3 点亮！'+(i===2?'守岛台已开放。':'')+'首发 +'+xp+' XP。'+giveXP(0,false,0,xp);
+  sfx(880);save();render();if(evolutionQueue.length)showEvolution();else leaveScene()
+ }
+ function paint(a,lit=false){btn[a].className=lit?'gold':''}
+ let turns=0;
+ if(k===0){
+  const lights=btn.map(()=>1),sol=new Set();
+  function flip(j){
+   if(sol.has(j))sol.delete(j);else sol.add(j);
+   btn.forEach((b,h)=>{
+    if(Math.abs(h%n-j%n)+Math.abs(Math.floor(h/n)-Math.floor(j/n))<=1)lights[h]^=1;
+    b.textContent=lights[h]?'✦':'·';paint(h,lights[h])
+   })
+  }
+  for(const a of (n===2?[0,3]:n===3?[0,1,6,8]:[0,6,7,10,12,15]))flip(a);
+  btn.forEach((b,j)=>b.onclick=()=>{flip(j);if(lights.every(Boolean))done()});
+  clue.onclick=()=>{const j=[...sol][0];btn[j].classList.add('hint');hint.textContent='按下第 '+(j+1)+' 格（从左到右）。'}
+ }else if(k===1){
+  const pack=btn.map((b,j)=>[...'★♣☀☂♜♥☾✿'][j%(sz/2)]);
+  for(let p=sz-1;p>0;p--){let j=Math.floor(Math.random()*(p+1));[pack[p],pack[j]]=[pack[j],pack[p]]}
+  let first=-1,miss=[],won=0;
+  btn.forEach((b,j)=>{
+   b.textContent='?';
+   b.onclick=()=>{
+    if(j===first||b.disabled)return;
+    for(const a of miss){btn[a].textContent='?';paint(a)}miss=[];
+    b.textContent=pack[j];paint(j,true);turns++;
+    if(first<0)first=j;
+    else{
+     if(pack[j]===pack[first]){btn[first].disabled=b.disabled=true;won+=2;sfx(760)}else miss=[first,j];
+     first=-1
+    }
+    hint.textContent='配对 '+won/2+'/'+sz/2+' · 翻开 '+turns+' 次';
+    if(won===sz)done()
+   }
+  });
+  clue.onclick=()=>{$('misc').close();rune(k,r,i,play)}
+ }else if(k===2){
+  const seq=['','01203','','203120','','01321103'][r],keys='宫商角羽';
+  let at=0;
+  function show(){
+   at=0;hint.innerHTML='<button id="remember" class="primary">合上乐谱</button>';
+   btn.forEach(b=>b.disabled=true);
+   $('gems').before(Object.assign(document.createElement('p'),{id:'melody',className:'star-earned',textContent:[...seq].map(j=>keys[j]).join(' · ')}));
+   $('remember').onclick=()=>{$('melody').remove();hint.textContent='依次点击音符';btn.forEach(b=>b.disabled=false);clue.disabled=false};
+   clue.disabled=true
+  }
+  btn.forEach((b,j)=>{b.textContent=keys[j];b.onclick=()=>{
+   sfx([392,440,494,659][j]);
+   if(+seq[at]!==j){at=0;hint.textContent='走调啦！请从头开始。';return}
+   hint.textContent='♪ '+[...seq.slice(0,++at)].map(j=>keys[j]).join(' ');
+   if(at===seq.length)done()
+  }});clue.onclick=show;show()
+ }else{
+  const path=r===1?[0,1,2,5,4,3,6,7,8]:r===2?[6,3,0,1,2,5,8,7,4]:[0,4,8,12,13,14,15,11,7,3,2,1,5,9,10,6];
+  let route=path.slice(0,1);
+  function paintRoute(){btn.forEach((b,j)=>{const a=route.indexOf(j);paint(j,a>=0);b.textContent=a>=0?a+1:j===path.at(-1)?'⚑':'·'})}
+  btn.forEach((b,j)=>b.onclick=()=>{
+   const p=route.at(-1);
+   if(p===j&&route.length>1)route.pop();
+   else if(!route.includes(j)&&Math.abs(j%n-p%n)+Math.abs((j/n|0)-(p/n|0))===1){
+    if(j===path.at(-1)&&route.length<sz-1){hint.textContent='旗帜必须最后抵达。';return}
+    route.push(j)
+   }
+   paintRoute();hint.textContent='连线 '+route.length+'/'+sz;
+   if(route.length===sz)done()
+  });
+  clue.onclick=()=>{
+   let j=0;while(route[j]===path[j]&&j<route.length)j++;
+   route.length=j;paintRoute();btn[path[j]].classList.add('hint');hint.textContent='已回到示例路径，点亮描边格。'
+  };paintRoute()
+ }
+}
+
+const TREASURE=[
+ ['逆行的风车','风车齿轮','小弥捡到一只逆走的罗盘，想知道师傅把备用齿轮藏在哪儿。',['风标 · 起点指北。','维修单 · 每一响便顺时针转九十度。','巡夜人 · 我听了七响，随后指针退回了两格。'],['最后指向哪里？','北 东 西',1],['转轴带动对面叶片打开，哪片？','东 南 西',2],'东西向的木板里传来咔嗒一声。师傅留下的铜齿轮，恰好缺了小弥刻下的那颗星。'],
+ ['白船迟到','贝壳船票','岑叔等了一整夜，捎信的白船始终没来。码头的钟停过一次。',['水手 · 首班 07:15，以后每 45 分钟一班。','旗语 · 第三班是白船，第四班是黑船。','塔钟 · 表盘比实际时间慢了 20 分钟。'],['白船准点靠岸时，钟面显示？','08:25 08:45 09:05',0],['而黑船真正几点到？','09:10 09:30 09:50',1],'白船早就来过。信在藏有半枚贝壳的票夹里，另一半在岑叔颈上。'],
+ ['三位观星客','真言星盘','月影遮住星盘。三人里恰有一人说了真话，星盘只可能在北、南、西三座石台之一。',['阿萤 · 星盘在北台。','弥生 · 星盘不在北台。','小满 · 星盘不在南台。'],['该去哪座石台？','北台 西台 南台',2],['谁是唯一说真话的人？','弥生 小满 阿萤',0],'两个人说的恰好相反，第三个人只能说谎。月光从南台的夹层里淌出来。'],
+ ['失重的铸币','赤铜叶','驼队留下三枚铸币。两枚同重，刻有密道的那枚更轻。',['天平 · 狼币和蝠币一样重。','铺主 · 两枚真币加一枚轻币共 26 克。','秤砣 · 一枚真币 10 克。'],['哪一枚藏着密道？','蝠币 蜥币 狼币',1],['密码等于轻币的克数。','六 八 四',0],'六声鼓响，赤铜叶浮上熔岩。铜片背面刻着驼队穿行沙海的旧路。'],
+ ['湖上的反字','霜镜邮戳','邮差只能从镜中读到仓库的锁号。要把一封迟到的信送回原处。',['冰面 · 镜中从左到右：湖　船　星　雪。','守门人 · 真实顺序与镜中左右相反。','寄件人 · 库号是原文第二字，钥匙刻着它右边紧邻的字。'],['哪间仓库？','湖仓 星仓 船仓',1],['钥匙上刻着什么？','雪 湖 船',2],'星仓门缝后，是一只画着小熊的信封。它在这里等过了三个冬天。'],
+ ['灯塔最后两拍','龙鳞灯芯','失落的星灯谱还有两格空白。庭院的灯柱只显示个位。',['龙鳞 · 2、3、5、8、？、？。','古琴 · 每拍等于前两拍之和。','灯匠 · 逢十归零，只留个位。'],['倒数第二盏亮几格？','三 一 五',0],['最后一盏呢？','九 三 一',2],'一颗极小的火星落入龙鳞。阿萤抬手挡风，海平线上亮起了归航的灯。']
+];
+function expedition(){
+ const r=state.region,t=TREASURE[r];
+ if(state.relics[r]||!state.badges[r])return;
+ let step=0;
+ function page(){
+  const q=t[3+step+1];
+  popup(t[0],'<p class="sub">'+t[2]+'</p><div class="logbook">'+t[3].join('<br>')+'</div><b>'+(step+1)+'/2 · '+q[0]+'</b><div class="row">'+q[1].split(' ').map((s,i)=>'<button data-answer="'+i+'">'+s+'</button>').join('')+'</div><p id="riddle" class="star-earned"></p>'+closeBtn);
+  $('miscBody').querySelectorAll('[data-answer]').forEach(a=>a.onclick=()=>{
+   if(!a.isConnected||state.relics[r]||r!==state.region||!$('misc').open)return;
+   if(+a.dataset.answer!==q[2]){$('riddle').textContent='和线索对不上，再推一次。';a.disabled=true;return}
+   $('misc').close();if(!step){step++;page();return}
+   state.relics[r]=true;
+   const xp=20+8*r,n=state.relics.filter(Boolean).length;
+   msg='✦ 藏品 '+n+'/6 · '+t[1]+'。首发 +'+xp+' XP。'+giveXP(0,false,0,xp);
+   save();render();popup('获得 · '+t[1],'<p>'+t[6]+'</p><p class="star-earned">'+esc(msg)+(n===6?' 六岛藏品集齐 · 称号「远灯守望者」':'')+'</p>'+closeBtn);
+   const exit=()=>{if(evolutionQueue.length)showEvolution();else leaveScene()};
+   $('misc').addEventListener('close',exit,{once:true})
+  });
+ }
+ page()
+}
+function relicSection(r){
+ const n=state.relics.filter(Boolean).length,t=TREASURE[r];
+ return '<div class="logbook"><b>寻宝 '+n+'/6 · '+(n===6?'远灯守望者':t[0])+'</b><p class="sub">'+(state.relics[r]?t[6]:state.badges[r]?t[2]:'获得本岛徽章后，解锁两道寻宝谜题。')+'</p>'+(state.relics[r]?'<b class="star-earned">✦ '+t[1]+'</b>':state.badges[r]?'<button id="treasure">查看线索</button>':'')+'</div>'
+}
+const TRAILS=[["风铃回廊","羽笺、响铃、归巢","雾林第一声铃，原是一只苔绒鸮把晨露拨落。"],["沉锚外湾","漂木、舷灯、旧海图","旧海图没有画暗礁，而画了水手为迷路的岛灵留下的灯。"],["鸟鸣山脊","西风、峰影、星历","山脊上每声鸟鸣，都是山下的孩子记号用的刻度。"],["熔川驿道","旧辙、铜叶、凉井","铜叶并不指向宝藏；旧驼队留下它，是为后来人记住凉井。"],["镜湖巡岸","薄霜、空信、鸢尾","空信不是寄错了地方。霜迹拼起来，写的是「平安到家」。"],["天幕旧航线","衔灯、星绳、琴徽","断绳打出的结，恰是古琴遗失的尾音。星灯照到最远的湾。"]];
+let tracking=-1;
+function trackedGoal(){
+ if(tracking!==state.region)return null;
+ return SECRET_POINTS.find((a,i)=>i>=18&&a[0]===state.region&&!state.secretsFound.includes(i));
+}
+function trailCount(r){
+ return state.secretsFound.filter(id=>id>=18&&SECRET_POINTS[id][0]===r).length
+}
+function claimTrail(r){
+ if(r!==state.region||state.sideTrail[r]||trailCount(r)!==3)return;
+ state.sideTrail[r]=true;tracking=-1;
+ const xp=12+3*r;
+ msg='✦ '+TRAILS[r][0]+'调查完成 · 首发 +'+xp+' XP。'+giveXP(0,false,0,xp);
+ $('misc').close();save();render();
+ popup('外环札记 · '+TRAILS[r][0],'<p>'+TRAILS[r][2]+'</p><p class="star-earned">'+esc(msg)+'</p>'+closeBtn);
+ const end=()=>{if($('misc').open)return;$('misc').removeEventListener('close',end);if(evolutionQueue.length)showEvolution();else leaveScene()};
+ $('misc').addEventListener('close',end)
+}
+function trailSection(r){
+ const n=trailCount(r),got=state.sideTrail[r],label=tracking===r?'恢复主线指引':'追踪外环线索';
+ const handle=got?'':n===3?'<button id="trailClaim">记录外环札记</button>':'<button id="trailTrace">'+label+'</button>';
+ return '<div class="logbook"><b>外环支线 · '+TRAILS[r][0]+' '+n+'/3</b><p class="sub">'+(got?TRAILS[r][2]:'寻找 '+TRAILS[r][1]+'。沿途有星辉草丛与照明营火。')+'</p>'+handle+'</div>';
+}
+
+function journal(){
+ const r=state.region,total=state.badges.filter(Boolean).length,fin=total===6;
+ const count=state.secretsFound.filter(id=>id<18&&SECRET_POINTS[id][0]===r).length;
+ const side=['补全风车的维修图','搜集水手的漂流瓶','为观星客绘制星图','为驼队标出水源','寻找雪地邮差的脚印','重建失落的星灯谱'][r];
+ const reward=25+10*r;
+ popup('航海志 · '+names[r],'<p class="sub">已结契 '+allOwned().length+'/'+wildIds.length+' · 秘藏 '+state.secretsFound.length+'/'+SECRET_POINTS.length+' · 委托 '+state.side.filter(Boolean).length+'/6</p><div class="logbook"><b>支线 · '+side+'</b><p class="sub">调查本岛 3 个隐藏点，领取首发 '+reward+' XP 与全队治疗。靠近时点「调查」。</p>'+(state.side[r]?'已完成':count===3?'<button id="sidepay">领取报酬</button>':'线索 '+count+'/3 · '+['风车、树荫、东岸','灯塔、浅滩、浪堤','山口、池畔、东峰','熔川、南崖、花田','西湾、东岸、南桥','南岸、西台、北门'][r])+'</div>'+relicSection(r)+trailSection(r)+'<b>星灯航线 · 快速回访</b><div class="row">'+names.map((a,j)=>'<button data-sail="'+j+'" '+(j===r||j&&!state.badges[j-1]?'disabled':'')+'>'+(state.badges[j]?'✦ ':'')+a+'</button>').join('')+'</div>'+(fin?'<div class="logbook"><b>星巡赛 · '+state.rematch.reduce((a,b)=>a+b,0)+'/18 阶</b><p class="sub">本岛已过 '+state.rematch[r]+'/3 阶。回访各岛挑战强化守岛灵，或刷新翻牌纪录。</p><div class="row"><button id="replay">重赛守岛灵</button><button id="pairs">翻牌竞速 · '+(state.pairsBest||'未挑战')+'</button></div></div>':'<p class="sub">集齐六枚徽章，开放星巡赛。</p>')+closeBtn);
+ $('miscBody').querySelectorAll('[data-sail]').forEach(b=>b.onclick=()=>{const j=+b.dataset.sail;if(b.disabled||j&&!state.badges[j-1])return;$('misc').close();travel(j,true);leaveScene()});
+ if($('sidepay'))$('sidepay').onclick=()=>{
+  if(state.side[r]||count!==3)return;
+  state.side[r]=true;msg=side+' · 首发 +'+reward+' XP。'+giveXP(0,false,0,reward);rest();save();$('misc').close();render();if(evolutionQueue.length)showEvolution();else leaveScene()
+ };
+ if($('trailTrace'))$('trailTrace').onclick=()=>{$('misc').close();tracking=tracking===r?-1:r;render();leaveScene()};
+ if($('trailClaim'))$('trailClaim').onclick=()=>claimTrail(r);
+ if($('treasure'))$('treasure').onclick=()=>{$('misc').close();expedition()};
+ if(fin){
+  $('replay').onclick=()=>{$('misc').close();bossPrompt()};
+  $('pairs').onclick=()=>{$('misc').close();rune(1,5,0,true)}
+ }
+}
+$('journey').onclick=journal;
+
+function islandPath(goal){
+ if(!goal)return [];
+ const r=state.region,w=maps[r][0].length,at=(x,y)=>y*w+x;
+ const match=v=>typeof goal==='string'?v.tile===goal:goal[0]===v.x&&goal[1]===v.y;
+ function search(allow){
+  const first={x:state.x,y:state.y,p:null},q=[first],seen=new Set([at(first.x,first.y)]);
+  for(const p of q)for(const [dx,dy] of [[1,0],[0,-1],[-1,0],[0,1]]){
+   const v=step(p,dx,dy,r);if(!v)continue;
+   const k=at(v.x,v.y);if(seen.has(k))continue;
+   seen.add(k);
+   if(match(v)){
+    const path=[v];
+    for(let n=p;n.p;n=n.p)path.push({x:n.x,y:n.y,tile:n.tile});
+    return path.reverse()
+   }
+   if(!'gBPQ'.includes(v.tile)||allow.includes(v.tile))q.push({...v,p})
+  }
+  return []
+ }
+ const quick=search('g');
+ if(!quick.length)return search('gBPQ');
+ if(goal==='g')return quick;
+ const safe=search('');
+ return safe.length&&safe.length<=quick.length+Math.min(5,Math.round(quick.length*.25))?safe:quick
+}
+
 function drawGuide(c){
  const r=state.region,hasGate=!!names[r+1],cleared=state.badges[r],all=state.badges.every(Boolean);
- const tile=maps[r][state.y][state.x],goal=all?(r?'P':null):cleared?(hasGate?'Q':'P'):r===0&&!state.caught?'g':'B';
- const label={B:'守岛台',g:'草丛',Q:'渡口 · '+names[r+1],P:'返航 · '+names[r-1]}[goal];
- const here=goal!=='g'&&maps[r][state.y][state.x]===goal;
+ const tile=maps[r][state.y][state.x],trail=trackedGoal(),point=trail?[trail[1],trail[2]]:waypoint(),goal=point||(all?(r?'P':null):cleared?(hasGate?'Q':'P'):r===0&&!state.caught?'g':'B');
+ const label=trail?'外环 · '+trail[3]:point?trialName():{B:'守岛台',g:'草丛',Q:'渡口 · '+names[r+1],P:'返航 · '+names[r-1]}[goal];
+ const here=point?point[0]===state.x&&point[1]===state.y:goal!=='g'&&maps[r][state.y][state.x]===goal;
+ if(point){const [x,y]=point;for(const [w,h,a,b,k] of [[14,18,5,3,'#493747'],[10,14,7,5,'#ffb960'],[4,6,10,7,'#723337'],[4,2,10,15,'#723337']])rect(c,x*24+a,y*24+b,w,h,k)}
  const path=here||!goal?[]:islandPath(goal),next=path[0],dest=path[path.length-1];
  const route=$('routeText'),again=$('routeAction');
  again.hidden=!here;
  if(here){
   route.textContent='已抵达 · '+label;
-  again.textContent=goal==='B'?'挑战':'登船';
-  again.onclick=()=>{if(!modalOpen())goal==='B'?bossPrompt():travelPrompt(goal==='Q'?1:-1)};
+  again.textContent=point?'调查':goal==='B'?'挑战':'登船';
+  again.onclick=()=>{if(!modalOpen())trail?$('inspect').click():point?trialPrompt():goal==='B'?bossPrompt():travelPrompt(goal==='Q'?1:-1)};
  }else if(next){
   const dx=next.x-state.x,dy=next.y-state.y;
   const arrow=dx>0?'→':dx<0?'←':dy>0?'↓':'↑';
@@ -399,7 +843,7 @@ function drawGuide(c){
   again.hidden=false;again.textContent=back?'返航':'登船';
   again.onclick=()=>{if(!modalOpen())travelPrompt(back?-1:1)};
  }
- if(all&&r)route.textContent='通关 · '+route.textContent;
+ if(all&&r&&!trail)route.textContent='通关 · '+route.textContent;
  $('ferryNote').textContent=back||!hasGate&&r?'返航'+names[r-1]+' · 免凭证':'去'+names[r+1]+' · '+(cleared?badges[r]+' ✓':'需'+badges[r]);
 }
 // 3px pixels, eight per tile. Only paint trees or water.
@@ -409,11 +853,27 @@ const LANDMARKS=[
  [[7,1,'.......r/......rrr/.....rrrrr/....ddddddd/.....bwwwb/..gg.gwywg.gg/....ddddddd/.....wwwwa/.....rrrrb/.....rrrrb/....wwwwwaa/....wwwwwda/....rrrrrrb/....rrddrrb/...wwwddwaaa/..ddddddddddd'],
  [13,8,'......gggg/.....gw..wg/.....gw..wg/......gggg/.......wa/...ggggwwgggg/...ddddwadddd/.......wa/.......wa/.ww....wa....ww/.www...wa...wwa/.wa....wa....wa/..ww...wa...wa/...wwwwwwwwaa/.....aaawaa/.......aa']],
  [[9,1,'............gw/...........gwwa/.........wwwaa/.......gwwwa/.....vvvgwa/....vwwwvaa/...vwwvvvvaa/..vwwvvvdvaaa/..wvvvvddvaaa/.vggggggggggga/.ddddddddddddd/..vvvwvvvwvaa/..vvvgvvvgvaa/..vvvdddddvaa/.aaaaaaaaaaaaa/ddddddddddddddd'],
- [7,8,'.......w/......wwv/.....wwwva/....wwvvvaa/...wwvvwwvaa/..wwvvwwvvvaa/..wvvwwvvvvva/..vvvwwvvvvva/..avvwwwvvwva/..aavvwwwwwva/...aavvvvvva/....aavvvva/..w..aavva.v/...va.aav.vva/..avaaaavaaava/.dddddddddddddd']]
+ [7,8,'.......w/......wwv/.....wwwva/....wwvvvaa/...wwvvwwvaa/..wwvvwwvvvaa/..wvvwwvvvvva/..vvvwwvvvvva/..avvwwwvvwva/..aavvwwwwwva/...aavvvvvva/....aavvvva/..w..aavva.v/...va.aav.vva/..avaaaavaaava/.dddddddddddddd']],[[9,6,'......rrr/.....rgrrr/.....rgygr/....rrgyggr/....rgrgyygr/...rrggyygygr/..dbbgbgbbbbd/..dbbggbbbbbd/.dbbrrgrbrbbbd/.dbbggbgbbrrbd/dbbgbbbbbbbbrbd/dbbbbbbbbbbbbrd/ddddddddddddddd']],[[8,4,'...w....w/...ww..ww/..wvvwwvvw/..wvvaavvw/..wvvaavvw/..vwwvvwwv/....wvvw/....wvvw/..wwvvavww/.wwwvvavvww/.wvaavaavvw/..vaaaavva/....avva/.....aa']],[[7,4,'.......y/......yyy/.......y/...ggggggggg/..gg....w..gg/.gg....www..gg/.g..aawwvw..gg/.gw..wvvaaw..g/.gg...waw...gg/..gg...w...gg/...ggggggggg/.......g/.......g/.....ddddd/....ddddddd']]
 ];
+
+function camera(){
+ const small=matchMedia('(max-width:480px)').matches,w=small?13:19,h=small?9:13,g=maps[state.region];
+ return {w,h,x:Math.max(0,Math.min(g[0].length-w,state.x-(w>>1))),y:Math.max(0,Math.min(g.length-h,state.y-(h>>1)))}
+}
+
 function draw(){
- const c=$('map').getContext('2d'), n=24, tiles=maps[state.region],grass=['#799e5d','#537c90','#80659e'][state.region],ground=[['#91af70','#9ab77a'],['#778e9c','#839cab'],['#a49ab5','#b0a2c3']][state.region];
- tiles.forEach((row,y)=>[...row].forEach((t,x)=>{
+ const c=$('map').getContext('2d'), n=24, tiles=maps[state.region],grass=['#799e5d','#537c90','#80659e','#9e6542','#669da6','#7661a7'][state.region],ground=[['#91af70','#9ab77a'],['#778e9c','#839cab'],['#a49ab5','#b0a2c3'],['#edb974','#e4ac68'],['#bde6ed','#caedf0'],['#9585c6','#a69bdd']][state.region];
+
+ const view=camera(),canvas=$('map');
+ if(canvas.width!==view.w*n||canvas.height!==view.h*n){
+  canvas.width=view.w*n;canvas.height=view.h*n;
+  canvas.style.aspectRatio=view.w+'/'+view.h
+ }
+ const cameraKey=[state.region,view.x,view.y,view.w,view.h].join(',');
+ Object.assign(canvas.dataset,{viewX:view.x,viewY:view.y,viewW:view.w,viewH:view.h});
+ c.setTransform(1,0,0,1,-view.x*n,-view.y*n);
+ for(let y=view.y;y<view.y+view.h;y++)for(let x=view.x;x<view.x+view.w;x++){
+  const t=tiles[y][x];
   const a=x*n,b=y*n,k=(x*53+y*71+x*y*9)%97,p=(i,j,w,h,col)=>rect(c,a+i,b+j,w,h,col);
   p(0,0,24,24,ground[k%3===0?0:1]);
   if(t==='#'){p(0,0,24,24,'#365746');p(0,19,24,5,'#2b473a');p(11,13,3,8,'#594943');p(5,8,14,9,'#21463b');p(8,3,8,12,'#315c46');p(6,8,12,4,'#3b7050');p(10,5,6,2,'#4e8059');p(2+k%4,20,3,1,'#5a7860')}
@@ -425,7 +885,19 @@ function draw(){
     for(const [w,h,col] of [[4,18,'#244453'],[8,10,'#244453'],[16,4,'#244453'],[2,16,'#ffdb65'],[14,2,'#ffdb65'],[4,10,'#ffdb65'],[8,4,'#ffdb65'],[6,6,'#ffdb65'],[4,4,'#fffde1']])p(10-(w>>1),11-(h>>1),w,h,col);
    }}
   else{p(k%20,(k*3)%22,3,1,'#bace8e');if(k%5===0){p(12,7,2,2,'#f1d99c');p(10,8,1,1,'#e9a5a1')}}
-  if(state.region&&'#~'.includes(t))p(0,0,24,24,state.region===1?'#336bac66':'#7545a680');
+  
+ if(state.region>2&&'#~'.includes(t)){
+  const r=state.region-3,w=t==='~',h=['#ff9b43','#defbff','#e1b8ff'][r];
+  p(0,0,24,24,(w?['#c34b35','#4887af','#302452']:['#874434','#597e9a','#514571'])[r]);
+  if(w){
+   if(r===0){p(0,k%8+3,15,4,'#e76936');p(13,k%8+5,11,3,h);p(0,k%8+3,4,2,h);p(7,18,4,2,'#ffec94')}
+   else if(r===1){p(2,k%6+3,11,2,h);p(6,14,16,2,'#8dc7ed');p(5,16,4,2,'#68aed7')}
+   else{p(3+k%14,5,2,2,h);if(k%2){p(13,11,2,8,h);p(10,14,8,2,h)}}
+  }else{
+   const a=4+k%8;p(4,a,16,21-a,['#ad6140','#92cbd7','#8e7cbd'][r]);p(7,a-3,10,5,h);
+   if(r===0)p(6,a+6,10,3,'#894032');else if(r===1)p(6,a,12,4,'#fbffff');else p(10,a+4,4,6,h)
+  }
+ }else if(state.region&&'#~'.includes(t))p(0,0,24,24,state.region===1?'#336bac66':'#7545a680');
   if(t==='H'){p(3,17,18,4,'#74685a');p(6,13,13,5,'#774d45');p(8,9,8,7,'#f58e58');p(11,5,4,10,'#ffbf72');p(11,11,3,4,'#ffe39c')}
   if(t==='P'||t==='Q'){
     const ready=t==='P'||state.badges[state.region];p(2,5,20,15,ready?'#e9c866':'#626d73');
@@ -434,28 +906,98 @@ function draw(){
     if(ready){p(0,2,2,2,'#fff4cc');p(22,2,2,2,'#fff4cc')}
   }
   if(t==='B'){p(2,14,20,8,'#6a627f');p(4,4,16,13,'#8d7fa9');p(8,6,8,9,state.badges[state.region]?'#e1eeb2':'#c4a5ee');p(11,8,2,5,'#f8e7ff');p(9,10,6,1,'#f8e7ff')}
- }));
+ }
  for(const [x,y,shape] of LANDMARKS[state.region])shape.split('/').forEach((row,j)=>[...row].forEach((k,i)=>{
-  if(k!=='.')rect(c,x*n+i*3,y*n+j*3,3,3,({w:'#fff5cf',g:'#ffbd58',r:'#d45940',d:'#24344e',b:'#884639',a:'#6262a0',v:'#bc9fff',h:'#b0cf56',l:'#65a459',s:'#206052',y:'#ffe47e'})[k]);
+  if(k!=='.')rect(c,(x+4)*n+i*3,(y+3)*n+j*3,3,3,({w:'#fff5cf',g:'#ffbd58',r:'#d45940',d:'#24344e',b:'#884639',a:'#6262a0',v:'#bc9fff',h:'#b0cf56',l:'#65a459',s:'#206052',y:'#ffe47e'})[k]);
  }));
- if($('map').dataset.isle!=state.region){
-  $('grassKey').style.background=grass;
-  $('map').dataset.isle=state.region;
+ 
+ const landColors={w:'#e9faff',g:'#f0b857',y:'#ffdd87',b:'#7c5056',d:'#132a44',r:'#de6f48',a:'#638ab1',v:'#ad92ec'};
+ const decal=[[[10,3,"..y../.gyg./ygwgy/..b../.bbb."],[3,8,"..g../.ggg./ggggg/..b../.bbb."]],[[16,1,"..g../.wyw./.ddd./..r../.brb."],[1,16,"w...w/w.d.w/.www./..w../.www."]],[[15,3,"....w/...vw/..vww/.vwww/avvaa"],[23,5,"w...w/.w.w./..v../.avv./.d.d."]],[[3,10,"..y../.yry./yrrry/.brb./.dbd."],[18,15,"wwwww/b...b/b.g.b/bgggb/ddddd"]],[[14,2,"..w../.aaa./wwaww/.ava./..w.."],[1,14,"..y../.ywy./ywwyy/..a../..a.."]],[[9,1,"..y../..g../gywyg/..g../..y.."],[23,14,"..w../.wyw./gygyg/.wyw./..w.."]]][state.region];
+ for(const [x,y,shape] of decal){
+  shape.split('/').forEach((row,j)=>[...row].forEach((a,i)=>{
+   if(a!=='.'&&'#~'.includes(tiles[y][x]))rect(c,x*n+2+i*4,y*n+2+j*4,4,4,landColors[a])
+  }))
+ }
+ canvas.dataset.isle=state.region;
+ $('grassKey').style.background=grass;
+ if(canvas.dataset.camera!==cameraKey){
+  canvas.dataset.camera=cameraKey;
   document.querySelectorAll('.spark').forEach(e=>e.remove());
   STAR_GRASS[state.region].forEach(([x,y],i)=>{
-   const e=document.createElement('i');e.className='spark';
-   e.style.cssText='left:'+(x+.57)*100/19+'%;top:'+(y+.04)*100/13+'%;animation-delay:-'+i*.41+'s';
-   $('map').after(e);
+    x-=view.x;y-=view.y;
+    if(x<0||y<0||x>=view.w||y>=view.h)return;
+    const e=document.createElement('i');e.className='spark';
+    e.style.cssText='left:'+(x+.57)*100/view.w+'%;top:'+(y+.04)*100/view.h+'%;animation-delay:-'+i*.41+'s';
+    canvas.after(e);
   });
  }
+
  drawGuide(c);
  const x=state.x*n,y=state.y*n;
- rect(c,x+5,y+19,14,3,'#365544');rect(c,x+8,y+15,3,5,'#263932');rect(c,x+14,y+15,3,5,'#263932');rect(c,x+7,y+10,11,7,'#e2a455');rect(c,x+8,y+5,9,8,'#fde0ac');rect(c,x+6,y+3,13,5,'#334b41');rect(c,x+8,y+2,9,3,'#73947d');rect(c,x+12,y+9,1,2,'#25352c');rect(c,x+16,y+9,1,2,'#25352c');rect(c,x+7,y+12,10,2,'#a13745');
+ $('map').dataset.position=state.x+','+state.y;$('map').parentElement.dataset.coord=(state.x+1)+' · '+(state.y+1);
+
+ const r=(a,b,w,h,col)=>rect(c,x+(facing==='left'?24-a-w:a),y+b,w,h,col),k='#182839',red='#f25c44',coat='#edb94e',skin='#ffdda5',cap='#278c83',side=facing==='left'||facing==='right',up=facing==='up';
+ $('map').dataset.facing=facing;
+ r(5,20,14,2,'#203d4080');r(7,11,10,8,k);r(7,18,4,3,k);r(13,18,4,3,k);r(6,12,12,5,k);r(7,13,10,4,coat);
+ r(6,5,12,8,k);r(7,7,10,5,up?'#77492d':skin);r(8,2,8,2,k);r(6,4,12,3,k);r(8,3,8,4,cap);r(7,5,10,2,cap);r(9,3,4,1,'#93efd1');r(5+(side?3:0),6,14,2,k);r(6+(side?3:0),6,12,1,cap);r(7,12,10,2,red);
+ if(!up){r(14+(side?1:0),9,1,2,k);if(!side)r(9,9,1,2,k);r(10,14,2,2,red)}
+ if(up||side){const a=side?4:8;r(a,12,8,6,k);r(a+1,13,6,4,'#a45c36');r(a+1,13,6,1,coat);r(a+3,14,2,1,skin)}
+ if(side){r(3,12,6,2,red);r(2,13,3,2,red);r(7,8,3,4,'#784a34')}
 }
+let facing='down';
+window.addEventListener('resize',()=>draw());
+
 const esc=s=>String(s).replace(/[&<>"']/g,l=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[l]));
+
 function rosterButton(p,i,fn,picked=false){
+ const m=stat(p),b=document.createElement('button');
+ b.className='roster mini'+(p.hp<=m.hp*.25?' low':'');b.setAttribute('aria-pressed',String(picked));
+ b.innerHTML='<canvas width="40" height="40"></canvas><span><b>'+esc(m.name)+'</b><small>Lv.'+m.lv+' · '+m.type+'</small><progress value="'+p.hp+'" max="'+m.hp+'"></progress><small>HP '+p.hp+'/'+m.hp+'</small></span>';
+ art(b.firstElementChild,m);b.onclick=fn;return b
+}
+function pane(title,html,go){
+ const d=$('misc');stopWalk();$('miscTitle').textContent=title;
+ $('miscBody').innerHTML=html+'<div class="row"><button id="backPanel">'+(go?'返回仓库':'返回地图')+'</button></div>';
+ $('backPanel').onclick=go||(()=>{d.close();leaveScene()});
+ if(!d.open)d.showModal();d.scrollTop=0
+}
+function boxPage(){
+ if(battle)return;
+ pane('岛灵仓库 · '+state.box.length,'<p class="sub">营火也会恢复仓库体力。出战 '+state.party.length+'/6 · '+(state.box.length?'选择岛灵取出或交换':'队伍满员后，新伙伴自动入库。')+'</p><div id="boxGrid"></div>');
+ $('boxGrid').replaceChildren(...state.box.map((p,i)=>rosterButton(p,i,()=>partner(p))))
+}
+$('boxOpen').onclick=boxPage;
+function partner(p){
+ if(battle)return;
+ const m=stat(p),boxed=state.box.includes(p),lead=p===state.party[0],pool=knownSkills(p);
+ pane(m.name,'<div class="profile"><canvas width="40" height="40" id="portrait"></canvas><span>Lv.'+m.lv+' · '+m.type+'系 · '+roleText[m.role]+'<br>HP '+p.hp+'/'+m.hp+' · '+(m.lv>=24?'满级':'经验 '+p.xp+'/'+xpNeed(m.lv))+'<br><small>'+statLine(m)+'</small></span></div><div class="row">'+(boxed?'<button id="take">取出</button><button class="primary" id="lead">取出并设首发</button>':'<button id="makeLead" class="primary" '+(lead||!p.hp?'disabled':'')+'>'+(lead?'★ 当前首发':'设为首发')+'</button><button id="store" '+(state.party.length<=1?'disabled':'')+'>存入仓库</button>')+'</div><p class="sub" role="status" id="shiftInfo"></p><div id="pickGrid"></div><p class="eyebrow">出战技能 · 先选槽位，再选招式</p><div id="slotGrid"></div><div id="pool"></div>',boxed?boxPage:null);
+ art($('portrait'),m);
+ function shift(mode,i){
+  if(battle)return;
+  if(boxed&&state.party.length>=6&&i==null){
+   $('shiftInfo').textContent='队伍已满 · 选择要交换入库的伙伴';
+   $('pickGrid').replaceChildren(...state.party.map((x,j)=>{const b=rosterButton(x,j,()=>shift(mode,j),!j);b.dataset.exchange=j;return b}));return
+  }
+  const err=transfer(p,mode,i);if(err){$('shiftInfo').textContent=err;return}
+  $('misc').close();msg=m.name+(mode==='store'?'已送入仓库。':mode==='take'?'已加入队伍。':'成为首发伙伴。');render();leaveScene()
+ }
+ if(boxed){$('take').onclick=()=>shift('take');$('lead').onclick=()=>shift('lead')}
+ else{
+  $('store').onclick=()=>shift('store');
+  $('makeLead').onclick=()=>{if(battle||!p.hp||lead)return;state.party.splice(state.party.indexOf(p),1);state.party.unshift(p);save();msg=m.name+'成为首发伙伴。';$('misc').close();render();leaveScene()}
+ }
+ function slots(chosen){
+  $('slotGrid').innerHTML=slotted(p).map((k,j)=>'<button data-slot="'+j+'" aria-pressed="'+(j===chosen)+'">'+(j+1)+' · '+esc(k.name)+'</button>').join('');
+  $('pool').innerHTML=pool.map((k,j)=>'<button class="ability" data-skill="'+j+'"><strong>'+esc(k.name)+(p.slots.includes(j)?' · 槽'+(1+p.slots.indexOf(j)):'')+'</strong><small>'+esc(skillInfo(k))+'</small></button>').join('');
+  for(const el of $('slotGrid').children)el.onclick=()=>slots(+el.dataset.slot);
+  for(const el of $('pool').children)el.onclick=()=>{if(battle)return;equip(p,chosen,+el.dataset.skill);slots(chosen);$('shiftInfo').textContent='✓ 槽位 '+(chosen+1)+' 已更新'}
+ }
+ slots(0)
+}
+
+function starterCard(p,i,fn,picked=false){
  const m=stat(p),b=document.createElement('button');b.type='button';b.className='roster';b.setAttribute('aria-pressed',String(picked));
- b.innerHTML='<canvas width="40" height="40" aria-hidden="true"></canvas><span><b>'+esc(m.name)+'</b><br><small>Lv.'+getLv(p)+' · '+m.type+'系 · '+roleText[m.role]+' · '+esc(m.skill)+'</small><span class="stats">'+statLine(m)+'<br>'+(m.lv===12?'满级':'经验 '+(p.xp||0)+'/'+xpNeed(m.lv))+'</span></span><small>HP<br>'+p.hp+'/'+m.hp+'</small>';
+ b.innerHTML='<canvas width="40" height="40" aria-hidden="true"></canvas><span><b>'+esc(m.name)+'</b><br><small>Lv.'+getLv(p)+' · '+m.type+'系 · '+roleText[m.role]+' · '+esc(m.skill)+'</small><span class="stats">'+statLine(m)+'<br>'+(m.lv===24?'满级':'经验 '+(p.xp||0)+'/'+xpNeed(m.lv))+'</span></span><small>HP<br>'+p.hp+'/'+m.hp+'</small>';
  art(b.firstElementChild,m);b.onclick=fn;return b;
 }
 function render(team=true){
@@ -465,47 +1007,54 @@ function render(team=true){
  }
  draw();document.body.dataset.region=state.region;
  $('inspect').hidden=nearby()<0;
- $('explore').textContent='探索 · '+state.secretsFound.filter(i=>SECRET_POINTS[i][0]===state.region).length+'/3';
+ $('explore').textContent='探索 · '+state.secretsFound.filter(i=>SECRET_POINTS[i][0]===state.region).length+'/6';
  $('zone').textContent='第'+(state.region+1)+'章 · '+names[state.region]+(state.region===0?' / '+area(state.x,state.y):'');
  const total=state.badges.filter(Boolean).length;
- $('hud').textContent='徽章 '+total+'/3 · 图鉴 '+(state.party.length+total)+'/'+MON.length;
+ $('hud').textContent='徽章 '+total+'/6 · 物种 '+(allOwned().length+total)+'/'+MON.length;
  $('notice').textContent=msg+(banSave?' 当前浏览器未能保存进度。':'');
  const cleared=state.badges[state.region],hasNext=state.region+1<maps.length;
- $('quest').textContent=total===3?'群岛通关 · 已取得三枚徽章':cleared&&hasNext?'渡口已开放 · '+names[state.region+1]:state.region===0&&state.caught===0?'在草丛结识一位伙伴':'挑战'+names[state.region]+' · '+MON[bosses[state.region]].name;
- $('tip').textContent=total===3?'渡口可自由往返，继续收齐图鉴。':cleared&&hasNext?(state.region===0?'地图右上方，守岛台右边的金色渡口。':'地图右下方的金色渡口。')+' 也可点下方直接前往。':'先在草丛练级、结契，再到营火恢复，最后挑战紫色守岛台。';
+
+ const r=state.region,pt=waypoint();
+ $('quest').textContent=total===6?'六岛通关 · 星巡赛已开放':cleared&&hasNext?'渡口已开放 · '+names[r+1]:r===0&&!state.caught?'在草丛结识一位伙伴':pt?'航标 '+(state.trials[r]+1)+'/3 · '+trialName():'挑战'+names[r]+' · '+MON[bosses[r]].name;
+ $('tip').textContent=total===6?'打开航海志，重赛守岛灵、挑战记忆赛。':cleared&&hasNext?'可直接登船，或在航海志中回访。':pt?STORY[r][state.trials[r]]:'探索新区域，寻找隐藏线索。';
  $('onward').hidden=!cleared||!hasNext;
  $('onward').textContent='前往'+(names[state.region+1]||'下一章');
  if(!team)return;
- $('team').replaceChildren(...state.party.map((p,i)=>{const b=rosterButton(p,i,()=>{if(!i||!p.hp)return;state.party.splice(i,1);state.party.unshift(p);save();msg=stat(p).name+'成为首发伙伴。';render();$('team').firstElementChild?.focus()},i===0);b.disabled=p.hp<=0;return b}));
+ $('teamCount').textContent='伙伴队伍 '+state.party.length+'/6';
+ $('boxOpen').textContent='仓库 · '+state.box.length;
+ $('team').replaceChildren(...state.party.map((p,i)=>rosterButton(p,i,()=>partner(p),!i,true)));
 }
 function modalOpen(){return $('intro').open||$('fight').open||$('misc').open||$('evolution').open}
 function move(dx,dy){
  if(modalOpen()||!state.party.length)return;
- const next=step(state,dx,dy);if(!next)return;
+ facing=dx<0?'left':dx>0?'right':dy<0?'up':'down';const next=step(state,dx,dy);if(!next){draw();return}
  state.x=next.x;state.y=next.y;
+ if(onSpot()){save();render(false);trialPrompt();return}
  if(next.tile==='Q'||next.tile==='P'){save();render();travelPrompt(next.tile==='Q'?1:-1);return}
  if(next.tile==='H'){rest();msg='营火把全队体力恢复到了上限。';save();render();return}
- if(next.tile==='B'){save();render(false);if(!state.badges[state.region])bossPrompt();else{msg='守岛台静静发光。你已经取得'+badges[state.region]+'。';render(false)}return}
+ if(next.tile==='B'){save();render(false);if(!state.badges[state.region]||state.badges.every(Boolean))bossPrompt();else{msg='守岛台静静发光。你已经取得'+badges[state.region]+'。';render(false)}return}
  if(grace>0){grace--;save();render(false);return}
  const star=isStar(next.x,next.y);
  if(next.tile==='g'&&(++grassSteps>=8||state.encounters===0||Math.random()<(star?STAR_RATE:GRASS_RATE))){
   const rare=star&&grassSteps<8&&state.encounters>0&&Math.random()<RARE_RATE;
   grace=3;grassSteps=0;state.encounters++;save();render(false);
-  const pool=MON.filter(m=>!m.boss&&m.area===area(state.x,state.y));const fresh=pool.filter(m=>!state.party.some(p=>p.id===m.id));
+  const pool=MON.filter(m=>!m.boss&&m.area===area(state.x,state.y));const fresh=pool.filter(m=>!allOwned().some(p=>p.id===m.id));
   let from=rare?RARE[state.region].map(id=>MON[id]):fresh.length&&Math.random()<.7?fresh:pool;
-  if(state.encounters===1&&state.region===0){const trial=[2,0,4][state.party[0].id];if(trial!=null&&!state.party.some(p=>p.id===trial))from=[MON[trial]]}
+  if(state.encounters===1&&state.region===0){const trial=[2,0,4][state.party[0].id];if(trial!=null&&!allOwned().some(p=>p.id===trial))from=[MON[trial]]}
   start(from[Math.floor(Math.random()*from.length)].id);return;
  }
  save();render(false);
 }
 
-function start(id){
+function start(id,extra=0){
  stopWalk();
  if(!state.party.some(p=>p.hp>0)){rest()}
- const base=MON[id],low=[1,4,7][state.region],tutorial=!base.boss&&state.encounters<=1&&state.caught===0;
- const f=scaled(base,base.boss?[3,6,9][state.region]:tutorial?1:low+Math.floor(Math.random()*3));
+ const base=MON[id],low=1+3*state.region,tutorial=!base.boss&&state.encounters<=1&&state.caught===0;
+ const f=scaled(base,base.boss?low+2+extra:tutorial?1:low+extra+Math.floor(Math.random()*3));
  if(!state.seen.includes(id))state.seen.push(id);
- battle={f,hp:f.hp,active:state.party.findIndex(p=>p.hp>0),turn:0,ready:true,done:false,tutorial,guard:false,barrier:0,fracture:0,shield:!!base.boss&&state.region===1,vuln:false,enraged:false,log:f.boss?f.name+'踏出守岛台。它只接受挑战。':'草丛晃了一下，'+f.name+'出现了。'+(state.party.some(x=>x.id===id)?' 已结契，可再结契转化为经验。':' 尚未收录。')+(tutorial?' 教学战：你先手，伙伴受到保护；削至65%或以下可必定结契。':''),swap:false};save();
+ if(base.boss&&state.region===5){f.hp+=46;f.atk+=4}
+ if(base.boss&&extra){f.hp+=Math.round(f.lv*4+10*(5-state.region));f.atk+=6;f.spa+=6}
+ battle={f,extra,hp:f.hp,active:state.party.findIndex(p=>p.hp>0),turn:0,ready:true,done:false,tutorial,guard:false,barrier:0,fracture:0,shield:!!base.boss&&state.region===1,vuln:false,enraged:false,log:f.boss?f.name+'踏出守岛台。它只接受挑战。':'草丛晃了一下，'+f.name+'出现了。'+(allOwned().some(x=>x.id===id)?' 已结契，可再结契转化为经验。':' 尚未收录。')+(tutorial?' 教学战：你先手，伙伴受到保护；削至65%或以下可必定结契。':''),swap:false};save();
  $('fightTitle').textContent=f.boss?'守岛挑战 · '+f.name:'野生 · '+f.name;
  battleView();$('fight').showModal();$('atk').focus();
 }
@@ -517,6 +1066,10 @@ function moveFocus(){
 function intentText(){const b=battle;if(!b||b.done)return'';const f=b.f,next=b.turn+1;
  if(b.tutorial)return'敌方意图：普通攻击（教学战）';
  if(f.boss&&state.region===0)return'敌方意图：'+['普通攻击','蓄力（下回合重击，宜防御）','重击！（宜防御）','休息（它将易伤）'][(next-1)%4];
+ if(f.boss&&state.region>=3){
+  const n=planEnemy(b);
+  return '敌方意图：'+({normal:'普通攻击',charge:'蓄力 · 下一击重击',heavy:'星陨！防御使其易伤',special:f.skill+' · 可防御',sleep:'冬眠回血 · 属性技打断'}[n])+(state.region===3?(b.cool?' · 熔甲冷却':' · 普攻反伤，属性技熄甲'):'');
+ }
  const skill=next%3===0;
  if(f.boss&&state.region===1&&b.shield)return'敌方意图：'+(skill?'属性技 '+f.skill:'普通攻击')+' · 潮汐护盾中（普攻减半，属性技破盾）';
  if(f.boss&&state.region===2)return'敌方意图：'+(skill?'属性技 '+f.skill:'普通攻击')+(b.enraged?' · 已狂怒（双攻+20%）':' · 半血后将狂怒');
@@ -532,15 +1085,21 @@ function battleView(){
  for(const [k,data,hp] of [['ally',m,p.hp],['foe',f,b.hp]]){
   art($(k+'Art'),data);$(k+'Name').textContent='Lv.'+data.lv+' · '+data.name+' · '+data.type+'系';$(k+'HP').max=data.hp;$(k+'HP').value=hp;$(k+'Value').textContent='HP '+hp+'/'+data.hp;$(k+'Stats').textContent=statLine(data);
  }
- $('battlelog').textContent=b.log;$('intent').textContent=intentText()+(b.done?'':b.tutorial?' · 教学先手':' · '+(m.spe===f.spe?'同速我先':m.spe>f.spe?'伙伴先手':'敌方先手')+'（先制技例外）')+(b.done?'':(b.barrier?' · 我盾 '+Math.round(b.barrier*100)+'%':'')+(b.fracture?' · 敌破防':'')+(b.vuln?' · 敌易伤 +25%':''));
+ showJournal(b);$('intent').textContent=intentText()+(b.done?'':b.tutorial?' · 教学先手':' · '+(m.spe===f.spe?'同速我先':m.spe>f.spe?'伙伴先手':'敌方先手')+'（先制技例外）')+(b.done?'':(b.barrier?' · 我盾 '+Math.round(b.barrier*100)+'%':'')+(b.fracture?' · 敌破防':'')+(b.vuln?' · 敌易伤 +25%':'')+(b.focus?' · 蓄势':'')+(b.mirror?' · 反击':'')+(b.burn?' · 灼烧×'+b.burn:'')+(b.chill?' · 虚弱':''));
  $('actionBar').hidden=b.done||b.swap;$('choices').hidden=!b.swap||b.done;$('next').hidden=!b.done;$('next').textContent=evolutionQueue.length?'查看进化':'返回地图';
- skills(m).forEach((k,i)=>{const el=$(['skill','skill4','skill7'][i]);const locked=m.lv<k.level;el.disabled=locked||!b.ready;el.innerHTML='<strong>'+esc(k.name)+'</strong><small>'+esc(skillInfo(k)+(locked?' · Lv.'+k.level+' 解锁':b.ready?'':' · 需普攻充能'))+'</small>';});
- const duplicate=state.party.some(x=>x.id===f.id),guaranteed=b.tutorial&&b.hp<=f.hp*.65;
+ $('atk').innerHTML='<strong>普通攻击</strong><small>'+(skillInfo(BASIC)+(b.ready?' · 已充能':' · 补充充能'))+'</small>';
+ const pack=slotted(p);
+ ['skill','skill4','skill7','skillX'].forEach((id,i)=>{
+  const el=$(id),k=pack[i];el.hidden=!k;el.disabled=!k||!b.ready;
+  el.innerHTML=k?'<strong>'+esc(k.name)+'</strong><small>'+esc(skillInfo(k))+'</small>':'';
+ });
+ const duplicate=allOwned().some(x=>x.id===f.id),guaranteed=b.tutorial&&b.hp<=f.hp*.65;
  $('capture').textContent=f.boss?'守岛灵不可结契':guaranteed?'结契 100%（教学保护）':(duplicate?'再结契 ':'结契 ')+Math.round(catchChance(f,b.hp)*100)+'%'+(duplicate?'（转经验）':'');
  $('capture').disabled=f.boss;
  $('swap').disabled=!state.party.some((x,i)=>i!==b.active&&x.hp>0);
  $('choices').replaceChildren();
  if(b.swap&&!b.done){
+  $('intent').textContent=p.hp?'主动换人 · 对方行动一次，充能回满':'替补出场 · 不消耗回合';
   for(const [i,x] of state.party.entries()){if(i!==b.active&&x.hp>0)$('choices').append(rosterButton(x,i,()=>switchTo(i)))}
   if(p.hp>0){const cancel=document.createElement('button');cancel.textContent='取消换人';cancel.onclick=()=>{b.swap=false;battleView();$('swap').focus()};$('choices').append(cancel)}
  }
@@ -550,11 +1109,16 @@ function battleView(){
 function finish(s){
  if(!battle||battle.done)return;
  battle.done=true;battle.swap=false;battle.log=s;msg=s;save();battleView();render();
- skipCelebration();const d=$('fight');void d.offsetWidth;d.classList.add('celebrate');$('skipCelebrate').hidden=false;
- sfx(660);celebrateSound=setTimeout(()=>sfx(990),140);celebrateTimer=setTimeout(skipCelebration,650);
+ skipCelebration();const d=$('fight');void d.offsetWidth;d.classList.add('celebrate');$('battlelog').classList.add('unfold');$('skipCelebrate').hidden=false;
+ sfx(660);celebrateSound=setTimeout(()=>sfx(990),140);celebrateTimer=setTimeout(skipCelebration,1550);
 }
 function planEnemy(b=battle){
  const next=b.turn+1;
+ if(b.f.boss&&state.region>=3)return [
+ ['normal','special','normal','special'],
+ ['normal','special','normal','sleep'],
+ ['special','charge','heavy','normal']
+ ][state.region-3][(next-1)%4];
  return b.tutorial?'normal':b.f.boss&&state.region===0?['normal','charge','heavy','rest'][(next-1)%4]:next%3===0?'special':'normal';
 }
 function queueRage(){
@@ -567,21 +1131,31 @@ function queueRage(){
 }
 function enemyAction(mode){
  const b=battle,p=state.party[b.active],f=b.f;
+ if(mode==='sleep'){b.sleep=true;b.guard=false;return f.name+'进入冬眠。'}
  if(mode==='charge'||mode==='rest'){
   b.guard=false;
   return f.name+(mode==='charge'?'正在蓄力，下一回合将重击！':'喘息休息。');
  }
- const special=mode==='special',heavy=mode==='heavy';
- let n=damage(f,stat(p),special,Math.random,special?1.35:heavy?1.5:1),out='';
+ const special=mode==='special',heavy=mode==='heavy',a=stat(p);
+ const k=special?skills(f)[0]:heavy?(state.region===5?STARFALL:HEAVY):BASIC;
+ let out='',mod=1;
+ if(heavy&&state.region===5&&b.guard){b.vuln=true;out+=' 星陨反震 · 对手易伤。'}
+ if(b.chill){mod*=1-b.chill;b.chill=0;out+=' 虚弱。'}
  const reduce=Math.max(b.guard?.6:0,b.barrier||0);
- if(reduce){n=Math.max(1,Math.round(n*(1-reduce)));out=b.guard?'防御减伤！ ': '护盾减伤！ ';}
+ if(reduce){mod*=1-reduce;out+=b.guard?'防御减伤！ ': '护盾减伤！ ';}
+ const dealt=damage(f,a,k,Math.random,mod),limit=steadyLimit(f,a,f.boss);
+ let n=Math.min(dealt,limit);if(n<dealt)out+=' 韧性挡下一部分伤害。';
  b.guard=false;b.barrier=0;
  if(b.tutorial)n=Math.max(0,Math.min(n,4,p.hp-Math.ceil(stat(p).hp*.6)));
- p.hp=Math.max(0,p.hp-n);fx('ally',n?'-'+n:'保护',mode!=='normal');
- return out+f.name+(special?'使出'+f.skill:heavy?'蓄力重击':'攻击')+'，造成 '+n+' 点伤害。';
+ if(b.mirror){const t=Math.min(b.hp-1,Math.round(n*b.mirror));b.hp-=t;b.mirror=0;out+=' 反击 −'+t+'。'}
+ if(b.burn){const t=Math.min(b.hp-1,b.heat);b.hp-=t;b.burn--;out+=' 烧灼 −'+t+'。'}
+ p.hp=Math.max(0,p.hp-n);fx('ally' ,n?'-'+n:'保护',mode!=='normal');
+ return out+f.name+(special?'使出'+f.skill:heavy?'蓄力重击':'攻击')+'，造成 '+n+' 点伤害。'+hitTag(f,a,k);
 }
 function roundEnd(log){
- const b=battle,p=state.party[b.active];b.log=log;
+ const b=battle,p=state.party[b.active];
+ if(b.sleep){if(b.interrupt)log+=' 冬眠被打断！';else{const h=Math.min(b.f.hp-b.hp,Math.ceil(b.f.hp*.16));b.hp+=h;log+=' 冬眠恢复 '+h+' HP。'}b.sleep=false}
+ b.interrupt=false;b.log=log+queueRage();
  if(!state.party.some(x=>x.hp>0)){
   rest();Object.assign(state,camps[state.region]);finish(log+' 全队退回营火，体力已恢复。');return true;
  }
@@ -593,38 +1167,62 @@ function counter(log){
  roundEnd(log+queueRage()+' '+enemyAction(mode));
 }
 function playerHit(k,mode){
- const b=battle,p=state.party[b.active],a=stat(p),f=b.f,special=!!k;
- const shieldWas=b.shield,target=b.fracture?{...f,def:f.def*(1-b.fracture),spd:f.spd*(1-b.fracture)}:f;
- let d=damage(a,target,special,Math.random,k?.power||1),extra=b.fracture?' 破防生效！':'';
+ const b=battle,p=state.party[b.active],a=stat(p),f=b.f,special=!!k,move=k||BASIC;
+ const shieldWas=b.shield,target={...f,def:f.def*(1-b.fracture),spd:f.spd*(1-b.fracture)*(k?.fx==='pierce'?1-k.ratio:1)};
+ let mod=1,extra=b.fracture?' 破防生效！':'';
  b.ready=!special;b.fracture=0;
- if(shieldWas){if(special){b.shield=false;b.vuln=true;extra+=' 击破潮汐护盾！下一击伤害+25%。'}else{d=Math.ceil(d/2);extra+=' 护盾减半了普攻。'}}
- else if(b.vuln||(f.boss&&state.region===0&&mode==='rest')){d=Math.round(d*1.25);b.vuln=false;extra+=' 命中弱点，伤害+25%！'}
- d=Math.min(d,b.hp-(b.tutorial?1:0));b.hp-=d;
+ if(k?.fx==='hunt'&&b.hp<=f.hp/2||k?.fx==='rush'&&p.hp<=a.hp/2){mod*=1+k.ratio;extra+=' 追击！'}
+ if(!special&&b.focus){mod*=1+b.focus;b.focus=0;extra+=' 蓄势爆发！'}
+ if(f.boss&&state.region===4&&mode==='sleep'&&special)b.interrupt=true;
+ if(f.boss&&state.region===3){
+  if(special)b.cool=1;else if(b.cool)b.cool=0;
+  else{const n=Math.min(p.hp-1,Math.ceil(a.hp*.13));p.hp-=n;extra+=' 熔甲反伤 '+n+'。'}
+ }
+ if(k?.fx==='burn'){b.burn=2;b.heat=Math.ceil(a.spa*k.ratio);extra+=' 灼烧！'}
+ if(k?.fx==='mend'){const h=Math.min(a.hp-p.hp,Math.ceil(a.hp*k.ratio));p.hp+=h;extra+=' 回复 '+h+' HP。'}
+ if(['focus','chill','mirror'].includes(k?.fx)){b[k.fx]=k.ratio;extra+=' '+effects[k.fx]+'！'}
+ if(shieldWas){if(special){b.shield=false;b.vuln=true;extra+=' 击破潮汐护盾！下一击伤害+25%。'}else{mod*=.5;extra+=' 护盾压制普攻。'}}
+ else if(b.vuln||(f.boss&&state.region===0&&mode==='rest')){mod*=1.25;b.vuln=false;extra+=' 命中弱点，伤害+25%！'}
+ const dealt=damage(a,target,move,Math.random,mod),limit=steadyLimit(a,f,f.boss);
+ if(dealt>limit)extra+=' 对手以韧性减轻一击。';
+ const d=Math.min(dealt,limit,b.hp-(b.tutorial?1:0));b.hp-=d;
  if(k?.fx==='heal'){const restored=Math.min(a.hp-p.hp,Math.floor(d*k.ratio));p.hp+=restored;if(restored)extra+=' 吸取 '+restored+' HP。';}
  if(k?.fx==='wall'){b.barrier=k.ratio;extra+=' 张开护盾。';}
  if(k?.fx==='break'&&b.hp){b.fracture=k.ratio;extra+=' 对手双防下降，下次受击时消耗。';}
- const e=special?effect(a,f):1;fx('foe','-'+d,e>1);
- return a.name+(special?'使出'+k.name:'普通攻击')+'，造成 '+d+' 点伤害。'+(e>1?' 属性克制！':e<1?' 效果较弱。':'')+extra+queueRage();
+ if(k?.echo){
+  const v=k.echo;
+  if(v===2)b.barrier=Math.max(b.barrier,.2);
+  if(v===3)p.hp=Math.min(a.hp,p.hp+Math.floor(d*.2));
+  if(v===4)b.chill=.2;
+  if(v===5)b.focus=.25;
+  if(v===6)b.fracture=.2;
+  if(v===7)b.mirror=.2;
+  if(v===8){const t=state.party.find(t=>t!==p&&t.hp&&t.hp<stat(t).hp);if(t)t.hp=Math.min(stat(t).hp,t.hp+Math.ceil(stat(t).hp*.16))}
+  extra+=' '+echoText[v]+'。';
+ }
+ fx('foe',d?'-'+d:'保护',effect(move,f)>1);
+ return a.name+(special?'使出'+k.name:'普通攻击')+'，造成 '+d+' 点伤害。'+hitTag(a,f,move)+extra+queueRage();
 }
 function act(which){
- const b=battle;if(!b||b.done||b.swap||!['atk','skill','skill4','skill7','cap','defend','run'].includes(which))return;
+ const b=battle;if(!b||b.done||b.swap||!['atk','skill','skill4','skill7','skillX','cap','defend','run'].includes(which))return;
  const p=state.party[b.active],a=stat(p),f=b.f;
- const index=['skill','skill4','skill7'].indexOf(which), k=index<0?null:skills(a)[index];
+ const index=['skill','skill4','skill7','skillX'].indexOf(which), k=index<0?null:slotted(p)[index];if(index>=0&&!k)return;
  if(k&&(!b.ready||a.lv<k.level)||which==='cap'&&f.boss)return;
  const now=performance.now();if(b.lastAction!=null&&now-b.lastAction<200)return;b.lastAction=now;
  if(which==='defend'){b.guard=true;counter('你摆出防御姿态。');return}
  if(which==='run'){if(f.boss){Object.assign(state,camps[state.region]);rest();finish('离开守岛台，回营地整队后可以再来。')}else finish('你和伙伴安全离开了草丛。');return}
  if(which==='cap'){
-  const duplicate=state.party.some(x=>x.id===f.id),guaranteed=b.tutorial&&b.hp<=f.hp*.65;
+  const duplicate=allOwned().some(x=>x.id===f.id),guaranteed=b.tutorial&&b.hp<=f.hp*.65;
   if(guaranteed||Math.random()<catchChance(f,b.hp)){
-   const note=giveXP(f.lv,false,b.active);state.caught++;
+   const note=giveXP(f.lv,false,b.active)+(b.trial?trialWin(b):'');state.caught++;
    if(duplicate){finish('再结契成功！'+f.name+'的微光转化为伙伴经验。'+note);return}
-   state.party.push({id:f.id,hp:Math.max(b.hp,Math.ceil(f.hp/2)),lv:f.lv,xp:0});
-   finish('✦ 结契成功！'+f.name+'加入了队伍。'+note);return;
+   const reserve=state.party.length>=6;
+   (reserve?state.box:state.party).push({...mk(f.id,f.lv),hp:Math.max(b.hp,Math.ceil(f.hp/2))});
+   finish('✦ 结契成功！'+f.name+(reserve?'已送入仓库。':'加入了队伍。')+note);return;
   }
   counter('没能结契。');return;
  }
- const mode=planEnemy(b),first=b.tutorial||k?.fx==='fast'||a.spe>=f.spe;
+ const mode=planEnemy(b),first=b.tutorial||k?.fx==='fast'||k?.echo===1||a.spe>=f.spe;
  b.turn++;
  let log='';
  if(!first){
@@ -633,10 +1231,11 @@ function act(which){
  }
  log+=(log?' ':'')+playerHit(k,mode);
  if(!b.hp){
-  state.wins++;const note=giveXP(f.lv,f.boss,b.active);
+  state.wins++;const note=giveXP(f.lv,f.boss,b.active)+(b.trial?trialWin(b):'');
+  if(f.boss&&b.extra){finish(bonusWin(b)+note);return}
   if(f.boss){
-   state.badges[state.region]=true;if(state.region===0)state.won=true;
-   finish('🏅 击败'+f.name+'！获得'+badges[state.region]+'。'+(names[state.region+1]?' 已解锁前往'+names[state.region+1]+'的渡口。':' 你已通关群岛。')+note);
+   state.trials[state.region]=3;state.badges[state.region]=true;if(state.region===0)state.won=true;
+   finish('🏅 击败'+f.name+'！获得'+badges[state.region]+'。'+(names[state.region+1]?' 已解锁前往'+names[state.region+1]+'的渡口。':' 你已通关群岛。')+note+' '+log);
   }else finish(log+' 获胜。'+note);
   return;
  }
@@ -648,11 +1247,11 @@ function act(which){
 
 function switchTo(i){
  if(!battle?.swap||battle.done||!Number.isInteger(i)||!state.party[i]?.hp||i===battle.active)return;
- const forced=state.party[battle.active].hp<=0;battle.active=i;battle.swap=false;battle.ready=true;battle.barrier=0;
+ const forced=state.party[battle.active].hp<=0;battle.active=i;battle.swap=false;battle.ready=true;battle.barrier=0;battle.focus=battle.mirror=0;
  const log=stat(state.party[i]).name+'上场了。';
  if(forced){battle.log=log;battleView()}else counter(log);
 }
-for(const [id,actId] of [['atk','atk'],['skill','skill'],['skill4','skill4'],['skill7','skill7'],['capture','cap'],['defend','defend'],['run','run']])$(id).onclick=()=>act(actId);
+for(const [id,actId] of [['atk','atk'],['skill','skill'],['skill4','skill4'],['skill7','skill7'],['skillX','skillX'],['capture','cap'],['defend','defend'],['run','run']])$(id).onclick=()=>act(actId);
 $('swap').onclick=()=>{if(battle&&!battle.done&&!$('swap').disabled){battle.swap=true;battleView()}};
 let mapLock=0,padPress=false;
 // A touch can open a dialog before its synthetic click lands.
@@ -686,28 +1285,67 @@ function popup(title,html){
  $('miscTitle').textContent=title;$('miscBody').innerHTML=html;$('misc').showModal();$('miscBody').querySelector('[data-close]').onclick=()=>$('misc').close();
 }
 const closeBtn='<button data-close>返回</button>';
+
 function bossPrompt(){
- popup('守岛台','<p class="sub">'+MON[bosses[state.region]].name+' · Lv.'+[3,6,9][state.region]+'。建议带上至少'+(state.region===2?'三':'两')+'位同级满体力伙伴。'+['看准重击防御，趁休息进攻。','属性技可破盾，下一击伤害提高。','半血后双攻提高，注意属性技预告。'][state.region]+'守岛灵不能结契。</p><div class="row"><button id="challenge" class="primary">开始挑战</button>'+closeBtn+'</div>');
- $('challenge').onclick=()=>{$('misc').close();start(bosses[state.region])};
+ const r=state.region,id=bosses[r],m=MON[id],re=state.badges[r];
+ if(re&&!state.badges.every(Boolean))return;
+ if(!re&&(state.trials[r]<3||r===0&&!state.caught)){
+ popup('守岛台 · 暂未点亮','<p>跟随金色路标，完成本岛三道航标试炼。</p>'+closeBtn);return}
+ const tier=Math.min(3,state.rematch[r]+1),extra=re?18+2*tier-3*(r+1):0;
+ popup(re?'星巡赛 · '+['铜','银','金'][tier-1]+'阶':'守岛台','<p><b>'+m.name+' · Lv.'+(3*(r+1)+extra)+'</b></p><p class="sub">'+['看准重击防御，趁休息进攻。','属性技可破盾，下一击伤害提高。','半血后双攻提高，注意属性技预告。','熔甲反震：普攻反伤，属性技暂熄。','冬眠回血，及时用属性技打断。','星陨蓄力，防御后趁易伤反攻。'][r]+'建议带 '+[2,2,3,3,4,4][r]+' 位同级满血伙伴。守岛灵不能结契。</p><div class="row"><button id="challenge" class="primary">开始挑战</button>'+closeBtn+'</div>');
+ $('challenge').onclick=()=>{$('misc').close();start(id,extra)};
 }
 $('onward').onclick=()=>travelPrompt(1);
+
+
+function dexRecords(){
+ const own=new Map(allOwned().map(p=>[p.id,p]));
+ return MON.flatMap(m=>{
+  const p=own.get(m.id),obtained=m.boss?!!state.badges[bosses.indexOf(m.id)]:!!p,seen=obtained||state.seen.includes(m.id);
+  return [0,...(forms[m.id]||[]).map((_,i)=>i+1)].map(stage=>{
+   const got=stage?!!p&&formTier(p.id,p.lv)>=stage:obtained;
+   const status=got?'owned':!stage&&seen?'seen':'unknown';
+   return {type:m.type,status,seen:status!=='unknown',name:got?(stage?'已进化':m.boss?'已击败':'已结契'):status==='seen'?'已遇见':'未发现',m,stage};
+  })
+ })
+}
 $('dexOpen').onclick=()=>{
- const cells=MON.map(m=>{const owned=m.boss?state.badges[bosses.indexOf(m.id)]:state.party.some(x=>x.id===m.id),seen=owned||state.seen.includes(m.id);const tag=owned?(m.boss?'已击败':'已结契'):seen?'已遇见':'未发现';const p=state.party.find(p=>p.id===m.id),tier=p?formTier(m.id,p.lv):0;const record=forms[m.id]?.slice(0,tier).map(([name],i)=>'<small class="star-earned">第 '+(i+1)+' 阶 · '+esc(name)+'</small>').join('')||'';return '<div><strong>'+(seen?m.name:'？？？')+'</strong><small>'+m.type+'系 · '+m.area+' · '+tag+'</small>'+record+'</div>'}).join('');
- popup('岛灵图鉴 '+(state.party.length+state.badges.filter(Boolean).length)+'/'+MON.length,'<div class="dex">'+cells+'</div>'+closeBtn);
+ const book=dexRecords(),types=['all',...new Set(book.map(r=>r.type))];
+ types.splice(1,types.length-1,...types.slice(1).sort((a,b)=>{const order='草火水星';return (order.includes(a)?order.indexOf(a):9)-(order.includes(b)?order.indexOf(b):9)}));
+ const tab=t=>'<button type="button" aria-pressed="'+(t==='all')+'" data-dex-type="'+esc(t)+'">'+(t==='all'?'全部':esc(t))+'<small>'+book.filter(r=>t==='all'||r.type===t).length+'</small></button>';
+ pane('岛灵图鉴','<div id="dexFilters" role="group" aria-label="按岛灵属性筛选">'+types.map(tab).join('')+'</div><p id="dexCounts" role="status" aria-live="polite"></p><div id="dexGrid" class="dex"></div>');
+ const filters=$('dexFilters'),grid=$('dexGrid');
+ function pick(t){
+  const entries=book.filter(r=>t==='all'||r.type===t),count=k=>entries.filter(r=>r.status===k).length;
+  for(const el of filters.children)el.setAttribute('aria-pressed',String(el.dataset.dexType===t));
+  $('dexCounts').innerHTML=[['total','共',entries.length],['owned','已收录',count('owned')],['seen','仅遇见',count('seen')],['unknown','未发现',count('unknown')]].map(([k,label,n])=>'<span data-dex-count="'+k+'">'+label+' '+n+'</span>').join('');
+  const pics=[];
+  grid.innerHTML=entries.map(r=>{
+   if(!r.seen)return '<article data-dex-state="unknown"><span class="myst" aria-hidden="true">?</span><strong>？？？</strong><small class="dex-tag">未发现</small></article>';
+   const u=scaled(r.m,[1,5,10][r.stage]);
+   pics.push(u);
+   return '<article data-dex-state="'+r.status+'"><canvas width="40" height="40" aria-hidden="true"></canvas><strong>'+esc(u.name)+'</strong><small>'+esc(u.type)+'系 · '+(r.stage?'进化 '+r.stage:esc(u.area))+'</small><small class="dex-tag">'+r.name+'</small></article>'
+  }).join('');
+  grid.querySelectorAll('canvas').forEach((el,i)=>art(el,pics[i]));
+  grid.scrollTop=0
+ }
+ filters.addEventListener('click',e=>{const el=e.target.closest('button[data-dex-type]');if(el)pick(el.dataset.dexType)});
+ pick('all');
 };
+
 $('saveBtn').onclick=()=>{
  save();
  popup('存档','<p class="sub">进度自动保存在当前浏览器。换设备或换网址前，先复制下面的存档文本备份；导入会覆盖当前进度。</p><textarea class="savebox" id="saveText" aria-label="存档文本">'+esc(JSON.stringify(state))+'</textarea><div class="row"><button id="copySave" class="primary">复制存档</button><button id="importSave">导入存档</button>'+closeBtn+'</div><p class="sub" id="saveMsg" role="status"></p>');
  $('copySave').onclick=async()=>{const t=$('saveText');t.select();try{await navigator.clipboard.writeText(t.value);$('saveMsg').textContent='已复制。'}catch{$('saveMsg').textContent='自动复制失败，请长按/右键手动复制。'}};
- $('importSave').onclick=()=>{try{const loaded=normalizeSave(JSON.parse($('saveText').value.trim()));if(!loaded.party.length&&(loaded.badges.some(Boolean)||loaded.seen.length||loaded.encounters||loaded.region!==0||loaded.x!==spawn.x||loaded.y!==spawn.y))throw Error();localStorage.setItem(key,JSON.stringify(loaded));state=loaded;battle=null;evolutionQueue=[];grassSteps=grace=0;banSave=false;msg='存档已导入。';$('misc').close();render();if(!state.party.length)intro()}catch{$('saveMsg').textContent='导入失败：存档文本无效，当前进度未受影响。'}};
+ $('importSave').onclick=()=>{try{const loaded=normalizeSave(JSON.parse($('saveText').value.trim()));if(!loaded.party.length&&(loaded.badges.some(Boolean)||loaded.seen.length||loaded.encounters||loaded.region!==0||loaded.x!==spawn.x||loaded.y!==spawn.y))throw Error();localStorage.setItem(key,JSON.stringify(loaded));state=loaded;tracking=-1;battle=null;evolutionQueue=[];grassSteps=grace=0;banSave=false;msg='存档已导入。';$('misc').close();render();if(!state.party.length)intro()}catch{$('saveMsg').textContent='导入失败：存档文本无效，当前进度未受影响。'}};
 };
 $('reset').onclick=()=>{
  popup('重新开始？','<p class="sub">这会清空当前浏览器中的队伍、地图进度和徽章。</p><div class="row"><button id="confirmReset">清空并重开</button>'+closeBtn+'</div>');
- $('confirmReset').onclick=()=>{$('misc').close();state=blank();battle=null;evolutionQueue=[];grassSteps=grace=0;save();msg='向右走两步，到最近的草丛。';render();intro()};
+ $('confirmReset').onclick=()=>{$('misc').close();state=blank();tracking=-1;battle=null;evolutionQueue=[];grassSteps=grace=0;save();msg='向右走两步，到最近的草丛。';render();intro()};
  $('miscBody').querySelector('[data-close]').focus();
 };
 function intro(){
- $('starters').replaceChildren(...MON.slice(0,3).map(m=>rosterButton(mk(m.id),0,()=>{
+ $('starters').replaceChildren(...MON.slice(0,3).map(m=>starterCard(mk(m.id),0,()=>{
   state.party=[mk(m.id)];save();$('intro').close();render();document.querySelector('.pad button').focus()
  })));
  $('intro').showModal();
@@ -731,9 +1369,9 @@ function startWalk(dir,source,button){
   if(walkHold!==h)return;
   const tile=maps[state.region][state.y][state.x];
   if(modalOpen()||state.region!==region||(state.x===x&&state.y===y)||'HBQP'.includes(tile))return stopWalk();
-  h.timer=setTimeout(()=>tick(110),delay);
+  h.timer=setTimeout(()=>tick(80),delay);
  }
- tick(280);
+ tick(215);
 }
 for(const b of document.querySelectorAll('[data-move]')){
  const dir=b.dataset.move.split(',').map(Number);
@@ -793,7 +1431,7 @@ const BGM_THEMES=[{bpm:108,
  [[1,79,2],[4,77,2],[8,74,2],[12,71,2],[15,67,1]]
  ]},
  theme('潮汐摇篮',96,[62,64,66,67,69,71,73],'04153450','24754 12421 35875 42120 35798 64241 54215 42100',[0,3,6,10,13]),
- theme('月下回声',82,[60,62,63,65,67,68,70],'05236450','9742 8754 6421 5310 6897 6424 5312 4200',[0,5,9,12])
+ theme('月下回声',82,[60,62,63,65,67,68,70],'05236450','9742 8754 6421 5310 6897 6424 5312 4200',[0,5,9,12]),theme('太阳铁道',121,[57,58,61,62,64,65,68],'01034510','40431 65312 47851 22310 58976 53214 67531 42310',[0,3,6,9,13]),theme('雾凇的信',76,[61,63,64,66,68,70,71],'03645210','0257 6832 4698 7421 6586 4797 3242 1400',[0,4,9,12]),theme('流星列车',114,[62,64,66,68,69,71,73],'02465130','04689 74257 65423 28765 43257 67532 16542 20040',[0,3,7,10,13])
 ];
 let song=BGM_THEMES[state.region],ac,mix,noise,timer=0,musicOn=false,musicBusy=false,beat=0,nextTick=0;
 
@@ -855,6 +1493,6 @@ document.addEventListener('visibilitychange',()=>{if(!musicOn)return;
 musicUI();
 
 if(state.party.length)msg='进度已恢复。跟随金色路标，或前往营火休整。';
-render();if(state.party.length===0)intro();else if(state.badges.every(Boolean)){msg='群岛通关 · 各地渡口已开放。';render(false)}else if(state.badges[state.region]&&state.region<2){msg='可前往下一站：'+names[state.region+1]+'。';render(false)}
+render();if(state.party.length===0)intro();else if(state.badges.every(Boolean)){msg='群岛通关 · 各地渡口已开放。';render(false)}else if(state.badges[state.region]&&state.region<5){msg='可前往下一站：'+names[state.region+1]+'。';render(false)}
 </script></body></html>
 
