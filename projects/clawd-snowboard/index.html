@@ -1,8 +1,15 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="theme-color" content="#122a4e"><link rel="icon" href="data:,"><title>Clawd 极光圣诞滑雪</title><style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;overscroll-behavior:none;overflow:hidden;background:#82c3e9;color:#fff;font-family:system-ui,sans-serif;touch-action:none}#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#fallback{position:fixed;inset:0;z-index:10;background:linear-gradient(158deg,#133554,#045476);padding:16vh 9vw}#fallback p{line-height:1.75}#fallback a{background:#ffde78;color:#164262;padding:18px 26px;display:inline-block;border-radius:32px;text-decoration:none}#cpuNotice{position:fixed;top:max(env(safe-area-inset-top),8px);left:50%;transform:translateX(-50%);white-space:nowrap;z-index:7;color:white;background:#122e51a6;font:11px/1.5 system-ui;padding:5px 13px;border-radius:20px;pointer-events:none;animation:fade 5.2s forwards}@keyframes fade{80%{opacity:1}to{opacity:0}}
+.agw-return{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:5px;font:600 14px/1.35 system-ui,sans-serif;letter-spacing:normal;color:inherit;text-decoration:none;white-space:nowrap;touch-action:manipulation}.agw-return:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.25em}
+#alpine .agw-return{pointer-events:auto;min-height:56px;min-width:56px;padding-inline:13px}
+#alpine #welcome .agw-return{position:absolute;top:var(--t);left:var(--a);color:white;background:#0a315ac9;border-radius:28px;border:1px solid #fff8}
+#alpine .ticket .agw-return{width:100%;margin-top:6px;color:#31587c}
+@media (max-height:500px) and (orientation:landscape){#alpine #welcome .agw-return{left:auto;top:auto;right:var(--b);bottom:var(--d)}}
+#fallback{overflow:auto}#fallback a.agw-return{margin-top:8px;background:transparent;color:inherit}
+
 </style></head>
-<body><canvas id="scene" aria-label="Clawd 极光圣诞滑雪，三维雪道"></canvas><div id="fallback" hidden><h1>雪道暂时封闭</h1><p>浏览器无法启动三维画面。请开启硬件加速，或用最新版浏览器重新打开。</p><a href="">重新连接雪道</a></div>
+<body><canvas id="scene" aria-label="Clawd 极光圣诞滑雪，三维雪道"></canvas><div id="fallback" hidden><h1>雪道暂时封闭</h1><p>浏览器无法启动三维画面。请开启硬件加速，或用最新版浏览器重新打开。</p><a href="">重新连接雪道</a> <a class="agw-return" href="/projects/" translate="no">← 返回项目</a></div>
 <script>
 'use strict';
 (()=>{
@@ -1235,7 +1242,7 @@ function createUI({canvas,state:S,input:I,start,pause,resume,restart,quality,vol
  +`<section class="deck" id="welcome">
 <div class="hero"><div class="sticker">${flake} 雪地昵称 · 橘灯</div><h1><small class="clawd">Clawd</small> <span>极光</span>圣诞滑雪</h1><div class="destination">阳光山顶<i></i>极光小镇</div></div>
 <div class="launch"><button class="hot" id="start"><span>出发滑雪</span>${arrow}</button><div class="keys"><span class="desktopOnly">← → 切雪　空格 起跳　Shift 俯冲</span><span class="touchOnly">按住左右半屏切雪 · 横屏更尽兴</span></div></div>
-<span id="record" hidden></span><button id="sound" class="round" aria-label="静音"></button></section>
+<a class="agw-return" href="/projects/" translate="no">← 项目</a><span id="record" hidden></span><button id="sound" class="round" aria-label="静音"></button></section>
 <div id="meter" hidden>
 <div id="instrument">
 <div class="readout"><div><b class="speed" id="speed">0</b><span class="unit">KM/H</span></div><div class="metric"><small>用时</small><span id="elapsed">00:00</span></div></div>
@@ -1259,13 +1266,13 @@ function createUI({canvas,state:S,input:I,start,pause,resume,restart,quality,vol
 <div class="option"><button id="mute" aria-label="静音"></button><input id="volume" type="range" min="0" max="100" step="1" aria-label="音量"><span id="percent"></span></div></div>
 <div><div class="lesson"><span class="desktopOnly">方向键或 A / D 切雪，Shift / W 俯冲，S / ↓ 刹车。空格起跳或空中抓板，Q / E 转体。<br>P / Esc 暂停，R 重开，M 静音。</span><span class="touchOnly">按住左、右半屏切雪，轻点跳跃。离地后左右划动转体，点抓板做动作。</span></div>
 <div class="row"><button id="restart">${again}重开</button><button class="hot" id="resume">继续${arrow}</button></div>
-<button id="rescue">长按 1 秒 · 返回雪道</button></div></div></section>
+<button id="rescue">长按 1 秒 · 返回雪道</button><a class="agw-return" href="/projects/" translate="no">← 返回项目</a></div></div></section>
 <section class="veil end" id="result" hidden><div class="ticket" role="dialog" aria-labelledby="finishTitle">
 <div><span class="micro">FINISH　 /　AURORA TOWN</span><h2 id="finishTitle">抵达极光小镇！</h2><div class="award"><div id="grade"></div>
 <div><div id="total"></div><div id="resultTime"></div></div></div></div>
 <div><div id="tally"></div><div id="best"></div>
 <div class="row"><button id="share">${pic('M13 3l8 7-8 7v-4Q6 13 3 21 3 8 13 7z')}分享</button><button id="replay" class="hot">再滑一次</button></div>
-<textarea id="shareText" aria-label="复制成绩" readonly hidden></textarea></div></div></section><div id="debugHud" hidden></div>`;
+<textarea id="shareText" aria-label="复制成绩" readonly hidden></textarea><a class="agw-return" href="/projects/" translate="no">← 返回项目</a></div></div></section><div id="debugHud" hidden></div>`;
  document.body.appendChild(host);
  const E=Object.create(null);for(const n of host.querySelectorAll('[id]'))E[n.id]=n;
  const marks=host.querySelectorAll('.station'), arm=matchMedia('(pointer:coarse),(max-width:960px)'), setTouch=()=>host.classList.toggle('touch',arm.matches||navigator.maxTouchPoints>0);
@@ -1331,7 +1338,7 @@ function createUI({canvas,state:S,input:I,start,pause,resume,restart,quality,vol
     if(k==='KeyR')retry();else if(k==='KeyM')sound();else toggle();return;
    }
    if(!running()){
-    if((k==='Space'||k==='Enter')&&S.mode==='menu'&&!e.target.closest?.('button,input,select')){e.preventDefault();if(!e.repeat)begin()}return;
+    if((k==='Space'||k==='Enter')&&S.mode==='menu'&&!e.target.closest?.('button,input,select,a[href]')){e.preventDefault();if(!e.repeat)begin()}return;
    }
    if(!map[k])return;e.preventDefault();if(!e.repeat)down(k,map[k]);
   });

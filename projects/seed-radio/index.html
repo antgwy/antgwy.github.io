@@ -130,6 +130,7 @@ main{gap:16px}.panel{padding:16px;border-radius:19px}.deck{min-height:0}.screen{
 #volume{width:24%}.level{gap:6px}.tags button{padding:0 9px}.slider{gap:5px}.brand{gap:7px}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+.agw-return{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:5px;font:600 14px/1.35 system-ui,sans-serif;letter-spacing:normal;color:var(--muted);text-decoration:none;white-space:nowrap;touch-action:manipulation}.agw-return:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.25em}.agw-return{margin-top:8px}
 </style>
 <body>
 <div class="frame">
@@ -177,6 +178,7 @@ main{gap:16px}.panel{padding:16px;border-radius:19px}.deck{min-height:0}.screen{
 </div>
 <div class="list" id="recent"></div><div class="list" id="stars" hidden></div>
 </section>
+<a class="agw-return" href="/projects/" translate="no">← 返回项目</a>
 </div>
 <div role="status" id="toast" hidden></div>
 <script>

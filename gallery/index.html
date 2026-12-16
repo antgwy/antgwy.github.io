@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<title>图库 · antgwy.top</title>
+<title translate="no">图库 · antgwy.top</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="public.css">
 <link rel="stylesheet" href="admin.css">
@@ -15,10 +15,19 @@
 <script defer src="show.js"></script>
 <script defer src="public.js"></script>
 <script defer src="admin.js"></script>
+<!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261217a"><!--/agw:css-->
+<style>
+@media screen {
+  body { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column }
+  body > main { flex:1 0 auto; min-width:0 }
+  body > footer { margin-top:auto }
+  #siteHead { justify-content:flex-end; padding:8px 0 0 }
+}
+</style>
 </head>
 <body>
+<!--agw:top--><nav class="agw" translate="no" aria-label="全站导航"><a class="agw-brand" translate="no" href="/">antgwy.top</a><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/">项目</a><a href="/gallery/" aria-current="page">图库</a></nav><!--/agw:top-->
 <header id="siteHead">
-  <a class="brand" href="https://antgwy.top/" rel="noreferrer"><span data-gicon="back"></span>antgwy.top</a>
   <div class="headTools">
     <button id="submitGuest" class="g-btn" hidden>投稿</button>
     <button id="manage" class="g-btn">管理</button>
@@ -108,4 +117,7 @@
 </dialog>
 <div id="gToast" role="status" hidden></div>
 <noscript>请启用 JavaScript 后查看图库。</noscript>
+<footer>
+<!--agw:foot--><nav class="agw agw-foot" translate="no" aria-label="全站导航（页脚）"><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/">项目</a><a href="/gallery/" aria-current="page">图库</a></nav><!--/agw:foot-->
+</footer>
 </body></html>

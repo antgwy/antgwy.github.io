@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Wentao Yang's Page</title>
-    <meta name="description" content="Wentao Yang (antgwy) 的个人主页：Note、Blog、Wiki 与联系方式。">
+    <title translate="no">Wentao Yang's Page</title>
+    <meta name="description" content="Wentao Yang (antgwy) 的个人主页：博客、笔记、知识库、项目、图库与联系方式。">
     <link rel="canonical" href="https://antgwy.top/">
     <meta property="og:title" content="Wentao Yang's Page">
-    <meta property="og:description" content="Wentao Yang (antgwy) 的个人主页：Note、Blog、Wiki 与联系方式。">
+    <meta property="og:description" content="Wentao Yang (antgwy) 的个人主页：博客、笔记、知识库、项目、图库与联系方式。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://antgwy.top/">
     <meta name="color-scheme" content="dark light">
     <meta name="theme-color" content="#16191D" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
-    <!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261204c"><!--/agw:css-->
+    <!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261217a"><!--/agw:css-->
     <style>
       :root {
         color-scheme: dark;
@@ -35,8 +35,9 @@
         }
       }
       * { box-sizing: border-box; }
-      body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.6 system-ui, sans-serif; }
-      main { width: min(760px, calc(100% - 32px)); margin: auto; padding-block: 32px 16px; }
+      body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.6 system-ui, sans-serif; }
+      footer { margin-top: auto; }
+      main { flex: none; width: min(760px, calc(100% - 32px)); margin-inline: auto; padding-block: 32px 16px; }
       h1, h2, p, ul { margin: 0; }
       h1 { font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.08; letter-spacing: -.05em; }
       h2 { font-size: 1rem; margin-bottom: 8px; }
@@ -77,7 +78,7 @@
       details p + p { margin-top: 8px; }
       @media (min-width: 640px) {
         main { padding-top: 56px; }
-        .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         .cards a { min-height: 96px; }
         .details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
@@ -124,53 +125,55 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
   </head>
   <body>
     <a class="skip" href="#main">跳到主要内容</a>
-    <!--agw:top--><nav class="agw" aria-label="全站导航"><a class="agw-brand" href="/">antgwy.top</a><a href="/" aria-current="page">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/">项目</a><a href="/gallery/">图库</a></nav><!--/agw:top-->
+    <!--agw:top--><nav class="agw" translate="no" aria-label="全站导航"><a class="agw-brand" translate="no" href="/">antgwy.top</a><a href="/" aria-current="page">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/">项目</a><a href="/gallery/">图库</a></nav><!--/agw:top-->
     <main id="main" tabindex="-1">
       <header class="hero">
         <div>
-          <p class="handle">antgwy</p>
-          <h1>Wentao Yang</h1>
+          <p class="handle" translate="no">antgwy</p>
+          <h1 translate="no">Wentao Yang</h1>
           <p class="identity">This page belongs to <a href="https://antgwy.top">this person</a>.</p>
         </div>
         <canvas id="constellation" aria-hidden="true"></canvas>
       </header>
       <section class="sites" aria-labelledby="sites">
         <h2 id="sites">我的站点</h2>
-        <nav class="cards" aria-labelledby="sites">
-          <a href="https://antgwy.top/blog/">博客 <span aria-hidden="true">→</span></a>
-          <a href="https://antgwy.top/note/">笔记 <span aria-hidden="true">→</span></a>
-          <a href="https://antgwy.top/wiki/">知识库 <span aria-hidden="true">→</span></a>
+        <nav class="cards" translate="no" aria-labelledby="sites">
+          <a href="/blog/">博客 <span aria-hidden="true">→</span></a>
+          <a href="/note/">笔记 <span aria-hidden="true">→</span></a>
+          <a href="/wiki/">知识库 <span aria-hidden="true">→</span></a>
+          <a href="/projects/">项目 <span aria-hidden="true">→</span></a>
+          <a href="/gallery/">图库 <span aria-hidden="true">→</span></a>
         </nav>
       </section>
       <div class="details-grid">
         <section aria-labelledby="platforms">
           <h2 id="platforms">其他平台</h2>
           <ul class="platforms">
-            <li><a href="https://www.cnblogs.com/2inf/" target="_blank">cnblogs <span aria-hidden="true">↗</span></a></li>
-            <li><a href="https://codeforces.com/profile/antgwy" target="_blank">Codeforces <span aria-hidden="true">↗</span></a></li>
-            <li><a href="https://github.com/antgwy/" target="_blank">GitHub <span aria-hidden="true">↗</span></a></li>
-            <li><a href="https://steamcommunity.com/id/antgwy/" target="_blank">Steam <span aria-hidden="true">↗</span></a></li>
-            <li><a href="https://www.exophase.com/user/wtyang/" target="_blank">Exophase <span aria-hidden="true">↗</span></a></li>
-            <li><a href="https://bangumi.tv/user/637215" target="_blank">Bangumi <span aria-hidden="true">↗</span></a></li>
+            <li><a translate="no" href="https://www.cnblogs.com/2inf/" target="_blank">cnblogs <span aria-hidden="true">↗</span></a></li>
+            <li><a translate="no" href="https://codeforces.com/profile/antgwy" target="_blank">Codeforces <span aria-hidden="true">↗</span></a></li>
+            <li><a translate="no" href="https://github.com/antgwy/" target="_blank">GitHub <span aria-hidden="true">↗</span></a></li>
+            <li><a translate="no" href="https://steamcommunity.com/id/antgwy/" target="_blank">Steam <span aria-hidden="true">↗</span></a></li>
+            <li><a translate="no" href="https://www.exophase.com/user/wtyang/" target="_blank">Exophase <span aria-hidden="true">↗</span></a></li>
+            <li><a translate="no" href="https://bangumi.tv/user/637215" target="_blank">Bangumi <span aria-hidden="true">↗</span></a></li>
           </ul>
         </section>
         <section aria-labelledby="contact">
           <h2 id="contact">联系方式</h2>
           <ul>
-            <li><a href="mailto:wtyangmath@gmail.com" target="_blank">wtyangmath[AT]gmail.com</a></li>
-            <li><a href="./static/public_key.asc" target="_blank"><span>PGP <code>AF0F<wbr>0889<wbr>CCD8<wbr>5EB7<wbr>7754<wbr>1901<wbr>5895<wbr>9CA4<wbr>413B<wbr>C90B</code></span></a></li>
-            <li><a href="https://t.me/antgwy" target="_blank">Telegram</a></li>
+            <li><a translate="no" href="mailto:wtyangmath@gmail.com" target="_blank">wtyangmath[AT]gmail.com</a></li>
+            <li><a translate="no" href="./static/public_key.asc" target="_blank"><span>PGP <code>AF0F<wbr>0889<wbr>CCD8<wbr>5EB7<wbr>7754<wbr>1901<wbr>5895<wbr>9CA4<wbr>413B<wbr>C90B</code></span></a></li>
+            <li><a translate="no" href="https://t.me/antgwy" target="_blank">Telegram</a></li>
           </ul>
         </section>
       </div>
       <details>
-        <summary><code>random.seed(306)</code> · antgwy 的由来</summary>
-        <p><code class="python">import random; random.seed(306); print(''.join(random.sample('wtyang', 6)));</code></p>
+        <summary><code translate="no">random.seed(306)</code> · <span translate="no">antgwy</span> 的由来</summary>
+        <p><code class="python" translate="no">import random; random.seed(306); print(''.join(random.sample('wtyang', 6)));</code></p>
         <p>Seeds: 306, 507, 534, 757, 1890, 2106, 2453, 2977, 3339, 3500, 6747, 7398, 7685, 8044, 8813, 9233 …</p>
       </details>
     </main>
     <footer>
-      <!--agw:foot--><nav class="agw agw-foot" aria-label="全站导航（页脚）"><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/">项目</a><a href="/gallery/">图库</a></nav><!--/agw:foot-->
+      <!--agw:foot--><nav class="agw agw-foot" translate="no" aria-label="全站导航（页脚）"><a href="/" aria-current="page">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/">项目</a><a href="/gallery/">图库</a></nav><!--/agw:foot-->
     </footer>
     <script>
       (() => {

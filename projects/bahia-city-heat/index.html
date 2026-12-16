@@ -576,6 +576,11 @@
 }
 
 
+.agw-return{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:5px;font:600 14px/1.35 system-ui,sans-serif;letter-spacing:normal;color:inherit;text-decoration:none;white-space:nowrap;touch-action:manipulation}.agw-return:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.25em}
+#cityTitle .seedHint{display:flex;gap:8px;align-items:center;padding-block:0}
+#cityTitle .agw-return{font-size:13px;pointer-events:auto}
+#hitch{overflow:auto}#hitch a.agw-return{margin-top:8px;background:transparent;color:inherit}
+
 </style></head>
 <body><div id="world-input"><canvas id="world" aria-label="Bahia 港湾风景 · 第三人称街区与海滨"></canvas></div>
 <div id="skyline">
@@ -597,7 +602,7 @@
  <div id="localNotice" role="status" hidden></div>
 </div>
 
-<div id="hitch" hidden><h1>海湾暂时中断</h1><p id="why">图形设备暂时断开，已暂停旅途。等待它恢复，或刷新并读取有效存档。</p><a href="">重新连接</a></div>
+<div id="hitch" hidden><h1>海湾暂时中断</h1><p id="why">图形设备暂时断开，已暂停旅途。等待它恢复，或刷新并读取有效存档。</p><a href="">重新连接</a> <a class="agw-return" href="/projects/" translate="no">← 返回项目</a></div>
 <noscript>需要开启 JavaScript 才能驾驶。</noscript>
 <script>
 'use strict';
@@ -3533,7 +3538,7 @@ function makeUI(s){
   out('cityTitle',`<div class="titleWrap"><h1>${logo()}</h1><p class="premise">潮水正在改道。再接一单，还是赶上渡轮？<br>跑完委托，解锁沿途服务。</p>
    <div class="menuChoices">${b(f?'continue':'new',txt+' '+k('ENTER ↵'),'','cta')}${f?b('new','新游戏'):''}${b('tab',icon('map')+' 读取存档','saves')}${b('tab',icon('sound')+' 设置','settings')}${b('help','操作指南','',f?'plain':'plain extraMenu')}</div>
    <div class="mobileTips">横屏视野更开阔 · 左手移动，右手操作</div></div>
-   <div class="seedHint">BAHIA BAY  &nbsp; / &nbsp; ${s.initialSeed}</div><div class="titleFooter"><span>${k('WASD')} 移动 / 驾驶</span><span>${k('E')} 进出车辆</span><span>${k('P')} 暂停与地图</span></div>
+   <div class="seedHint"><a class="agw-return" href="/projects/" translate="no">← 项目</a>BAHIA BAY  &nbsp; / &nbsp; ${s.initialSeed}</div><div class="titleFooter"><span>${k('WASD')} 移动 / 驾驶</span><span>${k('E')} 进出车辆</span><span>${k('P')} 暂停与地图</span></div>
    <aside class="homeSlots"><div class="apart"><b>本机存档</b><span class="micro sea">BAHIA / ${s.slots.filter(Boolean).length} · 03</span></div>${cards}</aside>`)
 
  }
@@ -3729,7 +3734,7 @@ function makeUI(s){
   if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
   const code=e.code,quit=code==='Escape'||code==='KeyP';
   if(e.target.matches?.('input,select')&&!quit)return;
-  if((code==='Space'||code==='Enter')&&e.target.matches?.('button')&&!active())return;
+  if((code==='Space'||code==='Enter')&&e.target.matches?.('button,a[href]')&&!active())return;
   if(!quit&&!keys[code]&&!/^Digit[1-5]$/.test(code)&&!['KeyA','KeyS','KeyW','KeyD','ArrowLeft','ArrowUp','ArrowDown','ArrowRight','ShiftRight','ShiftLeft','Space','KeyM','Enter'].includes(code))return;
   if(!active()&&!quit&&code!=='Enter'&&code!=='KeyR'&&code!=='KeyM')return;
   e.preventDefault();if(e.repeat)return;wake();

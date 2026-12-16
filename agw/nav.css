@@ -114,3 +114,49 @@
     background-color: #f0f2f5;
   }
 }
+
+/* Six columns, one 44px hit area per link. Keep the existing desktop palette. */
+.agw, .agw-up { flex: 0 0 auto; }
+.agw a, .agw-up a {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+@media screen and (max-width: 420px) {
+  .agw { padding-inline: 4px; gap: 1px; }
+  .agw a:not(.agw-brand) { flex: 1 1 auto; padding-inline: 2px; }
+}
+
+/* Only the two flat themes: Material already grows .md-container/.md-main.
+   Never change the fixed Note bar, drawer state, panel offset or scroll padding. */
+@media screen {
+  body:has(> .agw > a[href="/blog/"][aria-current]),
+  body:has(> .agw > a[href="/note/"][aria-current]) {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+  }
+  body:has(> .agw > a[href="/blog/"][aria-current]) > .body_container {
+    /* 1150px content + 2 x 60px original wide-screen padding. */
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1270px;
+    flex: 1 0 auto;
+  }
+  body:has(> .agw) > #mobile-panel {
+    flex: 1 0 auto;
+    min-height: 0;
+  }
+  body > .agw.agw-foot { margin-top: auto; }
+  body:has(> .agw) > .md-container { min-width: 0; }
+}
+
+@media screen and (max-width: 640px) {
+  /* Keep an unbroken URL from pushing both bars beyond the viewport. */
+  body:has(> .agw > a[href="/blog/"][aria-current]) > .body_container {
+    overflow-wrap: anywhere;
+  }
+}

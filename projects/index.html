@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>项目 · antgwy.top</title>
+<title translate="no">项目 · antgwy.top</title>
 <meta name="description" content="antgwy 的小项目：微光群岛像素 RPG、雪夜来信圣诞树、回撤生存实验室、种子电台。">
 <link rel="canonical" href="https://antgwy.top/projects/">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#16191D" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
+<!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261217a"><!--/agw:css-->
 <style>
 :root{color-scheme:dark;--bg:#16191D;--surface:#1E2329;--text:#E7E5DF;--muted:#A8B0BA;--accent:#F2C66D;--line:color-mix(in srgb,var(--muted) 24%,transparent)}
 @media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#F8F7F4;--surface:#FFFFFF;--text:#242A31;--muted:#59636F;--accent:#855500}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 system-ui,sans-serif}
-main{width:min(760px,calc(100% - 32px));margin:auto;padding-block:32px 24px}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 system-ui,sans-serif}
+main{flex:1 0 auto;width:min(760px,calc(100% - 32px));margin-inline:auto;padding-block:32px 24px}
 a{color:var(--accent);text-underline-offset:.2em}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.back{display:inline-flex;align-items:center;min-height:44px;font:600 .875rem ui-monospace,monospace;text-decoration:none}
 h1{font-size:clamp(2.2rem,7vw,3.6rem);line-height:1.08;letter-spacing:-.04em;margin:8px 0 24px}
 .cards{display:grid;gap:10px}
 .card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;color:var(--text);text-decoration:none}
@@ -26,13 +26,13 @@ h1{font-size:clamp(2.2rem,7vw,3.6rem);line-height:1.08;letter-spacing:-.04em;mar
 .card h2{margin:6px 0 4px;font-size:1.35rem}
 .card p{margin:0;color:var(--muted)}
 .card .go{display:inline-block;margin-top:12px;color:var(--accent);font-weight:650}
-footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+footer{margin-top:auto}
 @media(min-width:640px){main{padding-top:56px}.cards{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
+<!--agw:top--><nav class="agw" translate="no" aria-label="全站导航"><a class="agw-brand" translate="no" href="/">antgwy.top</a><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/" aria-current="page">项目</a><a href="/gallery/">图库</a></nav><!--/agw:top-->
 <main>
-<a class="back" href="/">← antgwy.top</a>
 <h1>项目</h1>
 <div class="cards">
 <a class="card" href="./glimmer-isles/">
@@ -73,5 +73,8 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:v
 </a>
 </div>
 </main>
+<footer>
+<!--agw:foot--><nav class="agw agw-foot" translate="no" aria-label="全站导航（页脚）"><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/" aria-current="page">项目</a><a href="/gallery/">图库</a></nav><!--/agw:foot-->
+</footer>
 </body>
 </html>
