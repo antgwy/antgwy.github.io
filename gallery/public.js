@@ -41,6 +41,20 @@ const date=i=>shot(i).slice(0,10);
 const tags=i=>Array.isArray(i.tags)?i.tags:[];
 const canDownload=i=>!!i.allow_download;
 let images=[],albums=[],idx=[],showAlbums=false,layout=pref('layout')==='grid'?'grid':'masonry',loaded=false,picking=false,cols=0,request=0,errors=false;
+let music={};
+function showOptions(){
+ const publicIds=new Set(images.filter(i=>i.visibility==='public'&&(!i.album_id||albumFor(i)?.visibility==='public')).map(i=>i.id));
+ return {...music,albums,allImages:images,publicIds,admin:false}
+}
+function present(arr,album){
+ if(!arr.length)return toast('目前没有可放映的照片');
+ GalleryShow.open({...showOptions(),images:arr,album})
+}
+$('present').onclick=()=>present(idx,albums.find(a=>a.id===$('album').value));
+$('presentSelected').onclick=()=>{
+ const picks=images.filter(i=>selected.has(i.id));
+ present(picks,albums.find(a=>picks.every(i=>i.album_id===a.id)))
+};
 const selected=new Set(),randomKeys=new Map();
 const inAlbum=a=>images.filter(i=>i.album_id===a.id);
 const albumFor=i=>albums.find(a=>a.id===i.album_id);
@@ -65,16 +79,16 @@ function empty(h,p,label,action){
 function setMode(m){
  showAlbums=m;setPicking(false);
  $('allTab').setAttribute('aria-pressed',String(!m));$('albumTab').setAttribute('aria-pressed',String(m));
- $('galleryTools').querySelector('.g-actions').hidden=m;
+ $('galleryTools').querySelector('.g-actions').hidden=m;$('present').hidden=m;
  $('search').placeholder=m?'搜索相册名称、描述':'搜索标题、描述、标签';
  $('search').setAttribute('aria-label',$('search').placeholder);
  if(m)filters(false);
 }
 function removeDeepLink(){
  const u=new URL(location.href);
- if(!['token','photo','album'].some(k=>u.searchParams.has(k)))return false;
+ if(!['token','photo','album','show'].some(k=>u.searchParams.has(k)))return false;
  const had=u.searchParams.has('token');
- ['photo','album','token'].forEach(k=>u.searchParams.delete(k));history.replaceState(null,'',u.href);
+ ['photo','album','token','show','order','seed','page','ids'].forEach(k=>u.searchParams.delete(k));history.replaceState(null,'',u.href);
  return had
 }
 function clearFilters(){for(const k of ['search','album','tag','year'])$(k).value='';$('sharedHint').hidden=true}
@@ -88,6 +102,7 @@ async function load(follow=true){
  try{
   const s=await G.state(false);if(seq!==request)return;
   images=s.images;albums=s.albums;
+  music={tracks:(s.tracks||[]).map(t=>({...t,url:G.audio(t)})),bgm_id:s.bgm_id||'builtin:1',bgm_list:s.bgm_list||[]};
   if(!Array.isArray(images)||!Array.isArray(albums))throw Error('图库数据暂不可用');
   images=images.filter(i=>i.visibility!=='private'&&(!i.status||i.status==='active'));
   albums=albums.filter(a=>a.visibility!=='private').sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
@@ -97,7 +112,11 @@ async function load(follow=true){
   setOpts('year','全部年份',[...new Set(images.map(i=>date(i).slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse().map(y=>[y,y+' 年']));
   $('galleryTools').hidden=false;loaded=true;
   const q=params(),album=q.get('album'),photo=q.get('photo');
-  if(follow&&(album||photo||q.has('token'))){
+  if(follow&&q.get('show')==='1'){
+   const a=albums.find(a=>a.id===album&&a.visibility==='public');
+   if(a)chooseAlbum(a);else draw();
+   if(!GalleryShow.fromURL({...showOptions(),images}))toast('演示链接无效或照片已不可见');
+  }else if(follow&&(album||photo||q.has('token'))){
    const a=albums.find(a=>a.id===album),i=images.find(i=>i.id===photo);
    if(a)chooseAlbum(a);
    else draw();
@@ -137,6 +156,7 @@ function draw(){
  if(a&&!showAlbums){
   $('albumName').textContent=a.name;$('albumDesc').textContent=a.description||'';
   const available=inAlbum(a).filter(canDownload);
+  $('presentAlbum').disabled=!inAlbum(a).length;$('presentAlbum').onclick=()=>present(inAlbum(a),a);
   $('albumZip').hidden=!available.length;$('albumZip').onclick=()=>zip(available,a);
   $('albumShare').onclick=()=>share(a,true);
  }
@@ -155,7 +175,7 @@ function draw(){
  }
  idx=findPhotos();
  $('count').textContent=idx.length+' 张';
- $('pick').disabled=!idx.some(canDownload)&&!picking;
+ $('pick').disabled=!idx.length&&!picking;$('present').disabled=!idx.length;
  if(!idx.length)empty(images.length?'没有匹配的照片':'暂时没有公开照片',images.length?'可以更换关键词或筛选条件。':'',images.length?'清除筛选':'刷新',images.length?()=>all():()=>load());
  const frag=document.createDocumentFragment();
  idx.forEach((i,n)=>{
@@ -178,7 +198,7 @@ function tile(image,name,details,ratio,action,collection){
   pic.src=G.media(image,'thumb');wrap.append(retry);
   if(!collection){
    b.dataset.open=image.id;
-   if(picking){b.disabled=!canDownload(image);b.setAttribute('aria-pressed',String(selected.has(image.id)));
+   if(picking){b.disabled=false;b.setAttribute('aria-pressed',String(selected.has(image.id)));
      const chip=el('span','g-chip');chip.textContent=b.disabled?'仅浏览':selected.has(image.id)?'✓':'';f.append(chip)}
   }
  }else{f.classList.add('g-fallback');f.innerHTML=icon('empty')}
@@ -187,12 +207,14 @@ function tile(image,name,details,ratio,action,collection){
  label.append(el('b','',name),el('small','',details));b.append(f,label);wrap.prepend(b);return wrap
 }
 function setPicking(on){picking=on;selected.clear();$('selection').hidden=!on;$('pick').setAttribute('aria-pressed',String(on));updateSelection()}
-function toggle(i){if(!canDownload(i))return;if(selected.has(i.id))selected.delete(i.id);else selected.add(i.id);updateSelection()}
+function toggle(i){if(selected.has(i.id))selected.delete(i.id);else selected.add(i.id);updateSelection()}
 function updateSelection(){
  if(!picking)return;
  $('selectedCount').textContent='已选 '+selected.size;
- $('zip').disabled=!selected.size;
- $('selectAll').textContent=idx.some(i=>canDownload(i)&&!selected.has(i.id))?'全选':'取消全选';
+ const eligible=images.filter(i=>selected.has(i.id)&&canDownload(i)).length;
+ $('zip').disabled=!eligible;$('zip').textContent=eligible===selected.size?'下载 ZIP':'下载 '+eligible+' 张';
+ $('presentSelected').disabled=!selected.size;
+ $('selectAll').textContent=idx.some(i=>!selected.has(i.id))?'全选':'取消全选';
  for(const b of container.querySelectorAll('[data-open]:not(:disabled)')){
   const yes=selected.has(b.dataset.open);b.setAttribute('aria-pressed',String(yes));const n=b.querySelector('.g-chip');if(n)n.textContent=yes?'✓':''
  }
@@ -307,8 +329,8 @@ $('viewG').onclick=()=>{pref('layout',layout='grid');draw()};
 $('pick').onclick=()=>{setPicking(!picking);draw()};
 $('pickEnd').onclick=()=>{setPicking(false);draw()};
 $('selectAll').onclick=()=>{
- const more=idx.some(i=>canDownload(i)&&!selected.has(i.id));
- if(more)idx.filter(canDownload).forEach(i=>selected.add(i.id));else selected.clear();
+ const more=idx.some(i=>!selected.has(i.id));
+ if(more)idx.forEach(i=>selected.add(i.id));else selected.clear();
  updateSelection()
 };
 $('zip').onclick=()=>zip(images.filter(i=>selected.has(i.id)));

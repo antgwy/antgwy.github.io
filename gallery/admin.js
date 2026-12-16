@@ -17,7 +17,7 @@ const select=(name,label,o)=>field(label,`<select name="${name}">${o}</select>`)
 const desc=v=>field('描述',`<textarea name="description" rows="3" maxlength="3000">${esc(v)}</textarea>`);
 const value=(p,name)=>$(`[name="${name}"]`,p).value.trim();
 const byOrder=(a,b)=>a.sort_order-b.sort_order;
-const tabs={active:'图片',albums:'相册',pending:'待审',trash:'回收站',tools:'备份与设置'};
+const tabs={active:'图片',albums:'相册',music:'放映与配乐',pending:'待审',trash:'回收站',tools:'备份与设置'};
 let data=null,tab='active',selected=new Set(),busy=false,loading=false,queue=[],uploading=false,dirty=false,dragId='',filter='all',albumFilter='all',search='',save=null;
 const albumName=id=>data.albums.find(a=>a.id===id)?.name||'未分类';
 const albumOpts=id=>opt('','未分类',!id)+data.albums.map(a=>opt(a.id,a.name+' · '+vis[a.visibility],id===a.id)).join('');
@@ -56,28 +56,129 @@ async function refresh(){
   selected=new Set([...selected].filter(id=>data.images.some(x=>x.id===id&&x.status===tab)));
 }
 function draw(){
+  stopPreview();
   const n=t=>data.images.filter(x=>x.status===t).length;
   app.innerHTML=`<div id="ga-body">
     <div class="ga-row ga-between ga-head ga-gap"><div><h1>图库管理</h1>
     <p>${n('active')} 张图片 · ${data.albums.length} 本相册 · 已用 ${bytes(data.used_bytes)} / ${bytes(data.max_bytes)}</p></div>
     <div class="ga-row">${btn('back','返回图库','ga-text')}${btn('upload','＋ 上传图片','ga-primary')}</div></div>
     ${G.demo?'<div class="ga-note">本地演示 · 修改与上传留在当前浏览器，分享链接不能跨设备访问。</div>':''}
-    <nav class="ga-tabs" aria-label="管理分区">${Object.entries(tabs).map(([k,v])=>`<button type="button" data-tab="${k}" aria-current="${tab===k}">${v}${k==='tools'?'':` <span>${k==='albums'?data.albums.length:n(k)}</span>`}</button>`).join('')}</nav>
+    <nav class="ga-tabs" aria-label="管理分区">${Object.entries(tabs).map(([k,v])=>`<button type="button" data-tab="${k}" aria-current="${tab===k}">${v}${['tools','music'].includes(k)?'':` <span>${k==='albums'?data.albums.length:n(k)}</span>`}</button>`).join('')}</nav>
     <div role="status" id="ga-note" class="ga-note" hidden></div>
-    ${tab==='tools'?tools():`<div class="ga-col">
+    ${tab==='music'?musicTab():tab==='tools'?tools():`<div class="ga-col">
     ${tab==='pending'?guest():''}
     ${tab==='trash'?'<p class="ga-note">回收站内容不可公开访问，仍计入存储。彻底删除后无法恢复。</p>':''}
     <div class="ga-row ga-between">
       <div class="ga-row"><input id="ga-search" placeholder="${tab==='albums'?'搜索相册':'搜索图片或标签'}" aria-label="搜索" type="search" value="${esc(search)}">
       ${tab==='active'||tab==='albums'?`<select id="ga-filter" aria-label="可见性筛选">${opt('all','全部权限',filter==='all')}${optionList(vis,filter)}</select>`:''}
       ${tab==='active'?`<select id="ga-album" aria-label="筛选相册">${opt('all','全部相册',albumFilter==='all')}${albumOpts(albumFilter)}</select>`:''}
-      ${btn('refresh','刷新','ga-text')}</div>
+      ${btn('refresh','刷新','ga-text')}${tab==='active'?btn('show-preview','顺序预览'):''}</div>
       ${tab==='albums'?btn('album-new','新建相册','ga-primary'):''}
     </div>
     <div id="ga-selection"></div></div><div id="ga-list"></div>`}</div>
     <dialog aria-labelledby="ga-heading" class="ga-dialog"></dialog>`;
-  if(tab!=='tools')relist();
+  if(tab==='music')musicEvents();else if(tab!=='tools')relist();
 }
+let scope='',draft=[],lead='',seedValue='',order='custom';
+const tracks=()=>[...GalleryMusic.builtins,...(data.tracks||[])];
+const findSong=id=>tracks().find(t=>t.id===id);
+const getScope=()=>data.albums.find(a=>a.id===scope);
+const newSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase();
+function stopPreview(){const p=$('#ga-audition');if(p){p.pause();p.removeAttribute('src');p.load()}}
+function musicTab(){
+ if(!Array.isArray(data.tracks))return '<div class="ga-note">尚未接入音频服务，请先升级后端。图片操作不受影响。</div>';
+ const album=getScope(),prefs=album||data;
+ if(!album)scope='';
+ lead=prefs.bgm_id??(album?'':'builtin:1');
+ draft=(prefs.bgm_list||[]).filter(findSong);
+ order=prefs.show_order||'custom';seedValue=prefs.show_seed||newSeed();
+ return `<div class="ga-tools ga-sound"><section class="ga-box ga-col">
+  <h2>放映编排</h2>
+  ${field('应用范围',`<select id="ga-scope">${opt('','全站默认',!scope)}${data.albums.map(a=>opt(a.id,a.name+' · '+vis[a.visibility],a.id===scope)).join('')}</select>`)}
+  ${field(scope?'相册默认顺序':'顺序预览 · 不改变访客偏好',`<select id="ga-order">${optionList(GalleryShow.orders,order)}</select>`)}
+  <label class="ga-field" id="ga-seed-label" hidden>随机种子<span class="ga-row"><input id="ga-seed" type="text" maxlength="48" value="${esc(seedValue)}">${btn('show-seed','更换')}</span></label>
+  <label class="ga-check"><input id="ga-private-audit" type="checkbox">站长预览包含受限照片</label>
+  <div id="ga-sequence"></div><p class="ga-small">沿用「图片」中的拖拽排序。预览默认只列公开照片，受限相册仅站长预览，不改变照片权限。</p>
+  ${field('首曲',`<select id="ga-track">${album?opt('','跟随全站',!lead):''}${opt('none','关闭音乐',lead==='none')}${tracks().map(t=>opt(t.id,t.name,t.id===lead)).join('')}</select>`)}
+  <div id="ga-playlist"></div>
+  <div class="ga-small">顺序或随机轮播时使用此列表。设为全站或公开相册配乐后，任何人都能收听，请先确认授权。仅上传不会公开。</div>
+  <div class="ga-row">${btn('show-run','预览放映')}${btn('show-save',scope?'保存相册默认':'保存全站配乐','ga-primary')}</div>
+  </section>
+  <section class="ga-box ga-col"><h2>配乐库</h2>
+   <div class="ga-small">MP3 / OGG / M4A / WAV · 每首 ≤ ${bytes(data.max_audio_bytes)} · 仅限站长</div>
+   <input type="file" id="ga-audio-file" accept=".mp3,.ogg,.m4a,.wav" hidden multiple>
+   <div class="ga-row">${btn('track-upload','＋ 上传音乐')}<progress id="ga-audio-progress" max="100" hidden></progress></div>
+   <audio id="ga-audition" controls preload="none" hidden></audio>
+   ${data.tracks.length?data.tracks.map(t=>`<div class="ga-record"><h3>${esc(t.name)}</h3>
+   <p class="ga-small">${esc(t.format.toUpperCase())} · ${bytes(t.size)} · ${Math.round(t.duration)} 秒 · ${data.bgm_list?.includes(t.id)||data.albums.some(a=>a.visibility==='public'&&a.bgm_list?.includes(t.id))?'公开可听':data.albums.some(a=>a.visibility==='link'&&a.bgm_list?.includes(t.id))?'凭相册链接':'仅站长'}</p>
+   <div class="ga-row">${btn('track-play','试听','',idAttr(t.id))}${btn('track-rename','改名','',idAttr(t.id))}${btn('track-delete','删除','ga-warn',idAttr(t.id))}</div></div>`).join(''):'<p class="ga-small">暂无上传曲目。可直接使用内置合成乐曲。</p>'}
+   <h3>内置合成</h3>${GalleryMusic.builtins.map(t=>`<div class="ga-row ga-between"><span>${esc(t.name)} · ${t.duration}s</span>${btn('track-use','选作首曲','',idAttr(t.id))}</div>`).join('')}
+  </section></div>`
+}
+function playlist(){
+ const host=$('#ga-playlist');if(!host)return;
+ const more=tracks().filter(t=>!draft.includes(t.id));
+ host.innerHTML=!findSong(lead)?'':`<div class="ga-col">${draft.map((id,i)=>`<div class="ga-row ga-between"><span>${i+1} · ${esc(findSong(id)?.name)}</span>${i?btn('track-remove','移出','ga-text',idAttr(id)):''}</div>`).join('')}
+ ${more.length&&draft.length<128?`<div class="ga-row"><select aria-label="候选曲目" id="ga-next-track">${more.map(t=>opt(t.id,t.name,false)).join('')}</select>${btn('track-add','加入列表')}</div>`:''}</div>`;
+}
+function arranged(){
+ const include=$('#ga-private-audit')?.checked;
+ return data.images.filter(i=>i.status==='active'&&(include||i.visibility==='public')&&(scope?i.album_id===scope:include||!i.album_id||data.albums.some(a=>a.id===i.album_id&&a.visibility==='public')))
+}
+function sequence(){
+ const host=$('#ga-sequence');if(!host)return;
+ $('#ga-seed-label').hidden=order!=='random';
+ const list=GalleryShow.sorted(arranged(),order,seedValue);
+ $('[data-act=show-run]').disabled=!list.length;
+ host.innerHTML=list.length?`<div class="ga-ribbon" aria-label="顺序预览">${list.map((i,n)=>`<button data-act="show-run" data-page="${n+1}" type="button" title="${esc(title(i))}"><img loading="lazy" src="${esc(G.media(i,'thumb',true))}" alt="${esc(title(i))}"><b>${n+1}</b></button>`).join('')}</div>`:'当前范围暂无公开照片';
+}
+function musicEvents(){
+ if(!$('#ga-scope'))return;
+ $('#ga-scope').onchange=e=>{scope=e.target.value;draw()};
+ $('#ga-private-audit').onchange=sequence;
+ $('#ga-order').onchange=e=>{order=e.target.value;sequence()};
+ $('#ga-seed').oninput=e=>{seedValue=e.target.value.trim();sequence()};
+ $('#ga-track').onchange=e=>{lead=e.target.value;draft=findSong(lead)?[lead,...draft.slice(1).filter(id=>id!==lead)]:[];playlist()};
+ $('#ga-audio-file').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';if(!files.length)return;
+  run(async()=>{
+   const p=$('#ga-audio-progress'),out=[];p.hidden=false;
+   for(const f of files){try{
+    if(f.size>data.max_audio_bytes)throw Error('超过单曲容量上限');
+    await G.uploadAudio(f,(f.name.replace(/\.[^.]+$/,'')||'未命名曲目').slice(0,160),v=>p.value=v)
+   }catch(error){out.push(f.name+'：'+err(error))}}
+   const prev={lead,draft,order,seedValue};await refresh();draw();
+   ({lead,draft,order,seedValue}=prev);draft=draft.filter(findSong);
+   $('#ga-track').value=lead;$('#ga-order').value=order;$('#ga-seed').value=seedValue;playlist();sequence();
+   notify('已上传 '+(files.length-out.length)+' 首。'+out.join('；'),!!out.length)
+  })
+ };
+ playlist();sequence();
+}
+function musicAction(a,id,b){
+ const t=data.tracks?.find(t=>t.id===id);
+ switch(a){
+ case 'track-upload':$('#ga-audio-file').click();break;
+ case 'track-play':{const p=$('#ga-audition');p.hidden=false;p.volume=.38;p.src=G.audio(t,true);p.play().catch(()=>notify('此浏览器不支持播放该曲目。',true));break}
+ case 'track-rename':modal('更改曲名',input('name','曲名',t.name,160,true),'保存',form=>commit({op:'bgm_rename',id,name:value(form,'name')}));break;
+ case 'track-delete':ask('删除配乐','将从所有列表移除「'+t.name+'」并删除文件，此操作无法撤销。','确认删除',()=>commit({op:'bgm_delete',id},'配乐已删除。'));break;
+ case 'track-use':$('#ga-track').value=id;$('#ga-track').dispatchEvent(new Event('change'));break;
+ case 'track-add':draft.push($('#ga-next-track').value);playlist();break;
+ case 'track-remove':draft=draft.filter(k=>k!==id);playlist();break;
+ case 'show-seed':$('#ga-seed').value=seedValue=newSeed();sequence();break;
+ case 'show-preview':scope=id||(albumFilter==='all'?'':albumFilter);tab='music';clear();draw();break;
+ case 'show-run':case 'show-save':{
+  if(order==='random'&&!/^[a-zA-Z0-9._-]{1,48}$/.test(seedValue))return notify('种子请用 1–48 位英文字母、数字、点、横线或下划线。',true);
+  const album=getScope(),prefs={bgm_id:lead,bgm_list:draft},sort={show_order:order,show_seed:order==='random'?seedValue:''};
+  if(a==='show-save'){
+   run(()=>commit({op:'show_settings',...prefs,...(scope?{id:scope,...sort}:{})},'放映设置已保存。'));break
+  }
+  stopPreview();
+  GalleryShow.open({admin:true,images:arranged(),albums:data.albums,album:album?{...album,...prefs,...sort}:undefined,order,seed:seedValue,page:Number(b.dataset.page)||1,
+   tracks:data.tracks.map(t=>({...t,url:G.audio(t,true)})),bgm_id:album?data.bgm_id:lead,bgm_list:album?data.bgm_list:draft});break
+ }
+ }
+}
+
 function guest(){
   return `<section class="ga-box ga-row ga-between"><div><h3>访客投稿 · ${data.guest_enabled?'已开放':'已关闭'}</h3><div class="ga-small">投稿先进入待审，审核通过前不会展示。</div></div>
     ${btn('guest',data.guest_enabled?'关闭投稿':'开放投稿')}</section>`;
@@ -86,7 +187,7 @@ function tools(){
   return `<div class="ga-tools">${guest()}
     <section class="ga-box ga-col"><h3>存储空间</h3><div>${bytes(data.used_bytes)} / ${bytes(data.max_bytes)} · 单张上限 ${bytes(data.max_file_bytes)}</div>
     <progress max="${Number(data.max_bytes)||1}" value="${Number(data.used_bytes)||0}"></progress><p class="ga-small">共 ${data.images.length} 张，包含待审与回收站。</p></section>
-    <section class="ga-box ga-col"><h3>导出备份</h3><p class="ga-small">包含全部原图与元数据 JSON，可能含定位和私密链接。请妥善保管，勿上传至公开仓库。</p><div>${btn('backup','导出备份 ZIP')}</div></section>
+    <section class="ga-box ga-col"><h3>导出备份</h3><p class="ga-small">包含全部原图、配乐与元数据 JSON，可能含定位和私密链接。请妥善保管，勿上传至公开仓库。</p><div>${btn('backup','导出备份 ZIP')}</div></section>
     <section class="ga-box ga-col"><h3>导入恢复</h3><p class="ga-small">仅选择你信任的本站备份。相同哈希的图片将跳过，不覆盖现有内容。</p>
     <div><input id="ga-archive" type="file" accept=".zip,application/zip" hidden>${btn('import','选择备份 ZIP')}</div></section>
     <section class="ga-box ga-col"><h3>示例内容</h3><p class="ga-small">只移除程序生成的示例数据，不影响你的上传。</p><div>${btn('remove-demo','移除示例','ga-warn')}</div></section>
@@ -114,7 +215,7 @@ function card(x){
   const y=album?(imgs.find(i=>i.id===x.cover_id)||imgs[0]):x;
   const name=title(x),active=tab==='active',rowBtn=(a,t,c='')=>btn(a,t,c,idAttr(x.id));
   const detail=album?'album-edit':active?'edit':'inspect';
-  const actions=album?rowBtn('album-edit','编辑')+rowBtn('album-delete','删除','ga-warn'):
+  const actions=album?rowBtn('album-edit','编辑')+rowBtn('show-preview','放映')+rowBtn('album-delete','删除','ga-warn'):
     active?rowBtn('edit','编辑')+rowBtn('trash','回收','ga-warn'):
     tab==='pending'?rowBtn('approve','通过')+rowBtn('reject','拒绝','ga-warn'):
     rowBtn('restore','恢复')+rowBtn('purge','彻底删除','ga-warn');
@@ -341,16 +442,17 @@ async function start(only){
 function importBackup(file){
   if(!file)return;
   if(data.max_restore_bytes&&file.size>data.max_restore_bytes){notify('备份超过恢复上限 '+bytes(data.max_restore_bytes)+'。',true);return}
-  ask('导入备份',`确认恢复 ${file.name}？将写入备份中的图片及相册，包括其原有的公开权限。相同哈希的图片会跳过。`,'确认导入',async()=>{
+  ask('导入备份',`确认恢复 ${file.name}？将写入备份中的图片、配乐及相册，包括其原有的公开权限。相同哈希的图片会跳过。`,'确认导入',async()=>{
     notify('正在读取备份，请勿关闭页面。');
     const result=await G.restore(file);$('dialog').close();
-    await refresh();draw();notify(`导入完成：新增 ${result.added} 张，跳过 ${result.skipped} 张重复图片。`);
+    await refresh();draw();notify(`导入完成：新增 ${result.added} 张，跳过 ${result.skipped} 张重复图片。`+(result.audio_added!=null?`配乐新增 ${result.audio_added} 首，跳过 ${result.audio_skipped} 首。`:""));
   });
 }
 function clear(){
   selected.clear();search='';filter=albumFilter='all';
 }
 function leave(){
+  stopPreview();
   resetQueue();save=null;data=null;
   app.textContent='';app.hidden=true;pub.hidden=false;
   document.body.classList.remove('admin-active');
@@ -365,6 +467,7 @@ app.addEventListener('click',e=>{
   if(a==='stop'){queue.forEach(cancel);return}
   if(a==='close'){closeDialog();return}
   if(uploading)return;
+  if(a&&/^(track|show)-/.test(a)){musicAction(a,id,b);return}
   switch(a){
     case 'back':leave();break;
     case 'login':window.openAdmin();break;

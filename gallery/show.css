@@ -1,0 +1,87 @@
+/* The projector remains dark for photographs. Its option sheet inherits gallery theme tokens. */
+#ppt{position:fixed;inset:0;z-index:2147483600;color:#fffcf6;background:#000;isolation:isolate;overflow:hidden;overscroll-behavior:none;font:15px/1.5 system-ui,sans-serif;--pad:clamp(10px,3vw,42px);--sun:#ffda8b;-webkit-user-select:none;user-select:none;outline:0}
+#ppt:fullscreen{height:100%;width:100%}
+#ppt *{box-sizing:border-box;min-width:0}
+#ppt :is(button,input,select){min-height:44px;min-width:44px;max-width:100%;font:inherit;color:inherit;touch-action:manipulation}
+#ppt button{display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;background:transparent;border:0;border-radius:100px;padding:0;transition:background .16s,color .16s}
+#ppt :focus-visible{outline:2px solid var(--sun);outline-offset:-2px}
+#ppt button svg{display:block;flex:none}
+#ppt .ps-stage,#ppt .ps-stage img,#ppt .ps-shade{position:absolute;inset:0;width:100%;height:100%}
+#ppt .ps-stage{touch-action:none;cursor:pointer}
+#ppt .ps-stage img{object-fit:contain;pointer-events:none;background:#000}
+#ppt .ps-error,#ppt .ps-loading,#ppt .ps-alert{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);padding:10px 16px;border-radius:12px;background:#1a1b1ddd;max-width:94%;width:max-content;text-align:center;pointer-events:none}
+#ppt .ps-loading{opacity:0;animation:ps-wait .2s .35s forwards}
+@keyframes ps-wait{to{opacity:1}}
+#ppt .ps-error button{pointer-events:auto;color:var(--sun)}
+#ppt .ps-alert{top:20%;z-index:5;font-size:.92em;box-shadow:0 6px 24px #0003}
+#ppt .ps-top,#ppt .ps-base{position:absolute;inset-inline:0;padding-inline:max(var(--pad),env(safe-area-inset-left)) max(var(--pad),env(safe-area-inset-right));pointer-events:none}
+#ppt .ps-top{top:0;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:54px;background:linear-gradient(#000c,transparent);display:flex;align-items:center;gap:6px}
+#ppt .ps-heading{flex:1;display:flex;align-items:center;gap:14px;text-shadow:0 1px 5px #0008}
+#ppt .ps-heading span,#ppt .ps-time span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ppt .ps-heading b,#ppt .ps-time span:last-child{font:500 13px ui-monospace,monospace;white-space:nowrap;letter-spacing:.025em;flex:none;color:#f9f7ee}
+#ppt .ps-top button,#ppt .ps-keys button,#ppt .ps-rail{pointer-events:auto}
+#ppt .ps-base{bottom:0;padding-bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}
+#ppt .ps-base:before{content:'';position:absolute;inset:-70px 0 0;background:linear-gradient(transparent,#0006 23%,#000b 65%,#000d);z-index:-1;transition:opacity .28s}
+#ppt .ps-caption{width:min(820px,100%);text-align:center;text-shadow:0 2px 6px #000a}
+#ppt .ps-caption strong,#ppt .ps-caption p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.45}
+#ppt .ps-caption strong{font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;font-size:clamp(19px,2.1vw,31px);letter-spacing:.045em;font-weight:550}
+#ppt .ps-caption p{margin:5px 0 0;font-size:clamp(13px,1vw,16px);color:#e9e9e7}
+#ppt .ps-caption p:empty{display:none}
+#ppt .ps-ui{opacity:1;transition:opacity .25s}
+#ppt .ps-controls{width:min(850px,100%)}
+#ppt .ps-time{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#ddd;font-size:13px}
+#ppt .ps-time span:last-child{color:var(--sun)}
+#ppt .ps-line{height:2px;background:#ffffff40;margin:8px 0 10px;overflow:hidden}
+#ppt .ps-line div{height:100%;transform-origin:0 0;background:var(--sun)}
+#ppt .ps-keys{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,24px)}
+#ppt .ps-keys button{width:48px;height:48px}
+#ppt .ps-keys button[data-ppt=play]{background:#faf9f2;color:#111;box-shadow:0 4px 12px #0003}
+#ppt [data-ppt=strip][aria-expanded=true]{color:var(--sun);background:#ffffff24}
+#ppt .ps-rail{display:flex;gap:6px;max-width:100%;overflow:auto hidden;scrollbar-width:thin;padding-block:10px 0;overscroll-behavior:contain}
+#ppt .ps-rail button{position:relative;width:66px;height:48px;border-radius:7px;overflow:hidden;opacity:.63;border:2px solid transparent}
+#ppt .ps-rail img{width:100%;height:100%;object-fit:cover}
+#ppt .ps-rail button[aria-current=true]{border-color:var(--sun);opacity:1}
+#ppt.ps-idle,#ppt.ps-idle *{cursor:none}
+#ppt.ps-idle .ps-ui,#ppt.ps-idle .ps-ui *,#ppt.ps-idle .ps-base:before{opacity:0;pointer-events:none}
+#ppt.ps-idle .ps-controls{display:none}
+#ppt.ps-idle .ps-caption{padding-bottom:10px;filter:drop-shadow(0 1px 6px #000)}
+#ppt .ps-shade{display:flex;align-items:flex-end;justify-content:center;z-index:3;background:#0007;padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#ppt .ps-sheet{display:flex;flex-direction:column;max-height:80%;background:var(--surface,#fff);color:var(--text,#222);width:min(100%,400px);overflow:hidden;border:1px solid var(--line);box-shadow:0 12px 50px #0005;border-radius:22px}
+#ppt .ps-sheet header{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 6px 18px;font-size:17px;border-bottom:1px solid var(--line);flex:none}
+#ppt .ps-scroll{overflow:auto;overscroll-behavior:contain;padding:8px 16px 16px}
+#ppt .ps-sheet :focus-visible{outline-color:var(--accent)}
+#ppt .ps-sheet :is(input,button,select){font-size:15px;border-radius:11px}
+#ppt .ps-sheet :is(button:not([data-ppt=close]),select,input:not([type=range])){background:var(--bg,#f9f9f9);border:1px solid var(--line);padding:7px 10px}
+#ppt .ps-sheet button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#ppt .ps-sheet label{display:grid;grid-template-columns:30% 1fr;gap:6px;align-items:center;margin:8px 0}
+#ppt .ps-sheet :is(select,input){width:100%;appearance:auto;accent-color:var(--accent);margin:0;text-overflow:ellipsis}
+#ppt .ps-sheet small{display:block;color:var(--muted);overflow-wrap:anywhere;font-size:13px;line-height:1.6}
+#ppt .ps-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#ppt .ps-sheet :is([data-ppt=goMusic],[data-ppt=goOptions]){width:100%;margin-top:8px}
+@media(hover:hover){
+ #ppt .ps-ui button:hover{background:#ffffff32}
+ #ppt .ps-keys button[data-ppt=play]:hover{background:var(--sun)}
+ #ppt .ps-sheet button:hover{color:var(--accent)}
+}
+@media(min-width:740px){
+ #ppt .ps-shade{justify-content:flex-end;align-items:center;padding-right:max(24px,env(safe-area-inset-right))}
+}
+@media(max-width:479px){
+ #ppt .ps-top{gap:0}
+ #ppt .ps-heading{display:grid;gap:0}
+ #ppt .ps-heading b{font-size:12px}
+ #ppt .ps-keys{gap:0;justify-content:space-evenly}
+ #ppt .ps-keys button{width:44px;height:44px}
+ #ppt .ps-sheet :is(input,select){font-size:16px}
+ #ppt .ps-scroll{padding-inline:12px}
+}
+@media(max-height:480px){
+ #ppt .ps-top{padding-top:env(safe-area-inset-top);padding-bottom:10px}
+ #ppt .ps-base{gap:5px;padding-bottom:max(2px,env(safe-area-inset-bottom))}
+ #ppt .ps-caption strong,#ppt .ps-caption p{-webkit-line-clamp:1;margin:0}
+ #ppt .ps-keys button{height:44px;width:44px}
+ #ppt .ps-line{margin:4px 0}
+ #ppt .ps-rail{padding-top:2px}
+ #ppt .ps-sheet{max-height:100%}
+}
+@media(prefers-reduced-motion:reduce){#ppt *{transition:none!important}}

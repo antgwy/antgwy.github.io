@@ -128,3 +128,9 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 }
 @media(max-width:355px){.g-actions .g-select{padding:0}#sort{width:82px}.g-actions .g-btn{padding-inline:3px}.g-actions{gap:1px}#guestBox{padding:13px}}
 @media(prefers-reduced-motion:reduce){.g-frame img,.g-skeleton:before,.g-frame:before,#gesture:before{transition:none!important;animation:none!important}}
+.g-start{display:flex;align-items:center;gap:20px;max-width:100%}
+#present{min-width:94px;border-radius:22px;gap:6px;letter-spacing:.04em}
+#present svg{fill:currentColor;height:15px;width:15px}
+#present:not(:disabled):hover{background:var(--text);color:var(--bg);opacity:.84}
+#presentAlbum{color:var(--accent)}
+@media(max-width:700px){.g-start{width:100%;gap:8px;justify-content:space-between}.g-start .g-tabs{width:auto;border:0}.g-start .g-tabs button[aria-pressed=true]:after{bottom:0}}

@@ -36,12 +36,14 @@ async function headers(admin=true){
 }
 const action=async body=>json(link('admin/action'),{method:'POST',headers:{...await headers(),'Content-Type':'application/json'},body:JSON.stringify(body)});
 const media=(o,variant,admin=false)=>link((admin?'admin/':'')+'media/'+encodeURIComponent(o.id||o)+'/'+variant,{token:admin?'':key()});
-async function upload(file,meta={},progress,signal,guest=false){
+const audio=(o,admin=false)=>link((admin?'admin/':'')+'audio/'+encodeURIComponent(o.id),{token:admin?'':key()});
+const uploadAudio=(file,name,progress,signal)=>upload(file,{name},progress,signal,false,true);
+async function upload(file,meta={},progress,signal,guest=false,sound=false){
  const h=await headers(!guest);
  return new Promise((ok,fail)=>{
    const x=new XMLHttpRequest(), f=new FormData();
    f.append('meta',JSON.stringify(meta));f.append('file',file);
-   x.open('POST',link(guest?'submit':'admin/upload'));
+   x.open('POST',link(guest?'submit':sound?'admin/audio':'admin/upload'));
    for(const [k,v] of Object.entries(h))x.setRequestHeader(k,v);
    const abort=()=>x.abort();
    if(signal?.aborted)return fail(new DOMException('已取消','AbortError'));
@@ -68,5 +70,5 @@ async function restore(file){
  const f=new FormData();f.append('file',file);
  return json(link('admin/restore'),{method:'POST',headers:await headers(),body:f})
 }
-window.G=Object.freeze({state,action,upload,zip,media,share,backup,restore,demo:false});
+window.G=Object.freeze({state,action,upload,audio,uploadAudio,zip,media,share,backup,restore,demo:false});
 })();

@@ -110,3 +110,14 @@ body:has(#admin dialog[open]){overflow:hidden}
  #admin .ga-bottom button{flex-grow:1}
  #admin :is(input,select,textarea){font-size:16px}
 }
+#admin .ga-sound{align-items:start}
+#admin .ga-sound section{align-content:start;gap:15px}
+#admin .ga-sound audio{width:100%;min-height:44px}
+#admin .ga-record{border-top:1px solid var(--line);padding-top:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#admin .ga-ribbon{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 0 7px;overscroll-behavior-x:contain}
+#admin .ga-ribbon button{position:relative;flex:0 0 84px;height:68px;border:none;background:var(--line);padding:0;overflow:hidden;scroll-snap-align:start}
+#admin .ga-ribbon img{object-fit:cover;width:100%;height:100%}
+#admin .ga-ribbon b{position:absolute;left:5px;bottom:5px;background:#000a;color:white;font:600 .8rem/1.5 system-ui;border-radius:4px;padding:1px 5px}
+#admin .ga-ribbon button:hover{opacity:.85}
+#admin #ga-seed,#admin #ga-next-track{flex:1 1 124px}
+#admin #ga-playlist .ga-col{border-left:2px solid var(--accent);padding-left:12px}

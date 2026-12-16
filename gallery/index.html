@@ -10,6 +10,9 @@
 <link rel="stylesheet" href="public.css">
 <link rel="stylesheet" href="admin.css">
 <script defer src="client.js"></script>
+<link rel="stylesheet" href="show.css">
+<script defer src="audio.js"></script>
+<script defer src="show.js"></script>
 <script defer src="public.js"></script>
 <script defer src="admin.js"></script>
 </head>
@@ -29,10 +32,11 @@
     <label class="g-search"><span data-gicon="search"></span><input id="search" type="search" placeholder="搜索标题、描述、标签" aria-label="搜索标题、描述、标签" maxlength="160" autocomplete="off"></label>
   </div>
   <div class="g-tools" id="galleryTools">
-    <div class="g-tabs">
+    <div class="g-start"><div class="g-tabs">
       <button id="allTab" type="button" aria-pressed="true">照片</button>
       <button id="albumTab" type="button" aria-pressed="false">相册</button>
     </div>
+    <button id="present" class="g-btn g-primary" title="放映当前结果"><span data-gicon="play"></span>放映</button></div>
     <div class="g-actions">
       <button id="filters" class="g-btn" aria-expanded="false" aria-controls="filtersPanel"><span data-gicon="filters"></span>筛选</button>
       <select id="sort" class="g-select" aria-label="照片排序">
@@ -55,12 +59,13 @@
   </section>
   <div id="gCollection" hidden>
     <div><h2 id="albumName"></h2><p id="albumDesc"></p></div>
-    <div class="g-group"><button class="g-btn" id="albumShare"><span data-gicon="link"></span>分享相册</button><button class="g-btn" id="albumZip"><span data-gicon="download"></span>下载相册</button><button class="g-btn" id="exitAlbum" aria-label="退出相册"><span data-gicon="close"></span></button></div>
+    <div class="g-group"><button class="g-btn" id="presentAlbum">放映相册</button><button class="g-btn" id="albumShare"><span data-gicon="link"></span>分享相册</button><button class="g-btn" id="albumZip"><span data-gicon="download"></span>下载相册</button><button class="g-btn" id="exitAlbum" aria-label="退出相册"><span data-gicon="close"></span></button></div>
   </div>
   <div id="selection" hidden>
     <strong id="selectedCount"></strong>
     <button class="g-btn" id="selectAll">全选</button>
-    <button class="g-btn g-primary" id="zip">下载 ZIP</button>
+    <button class="g-btn g-primary" id="presentSelected">放映所选</button>
+    <button class="g-btn" id="zip">下载 ZIP</button>
     <button class="g-btn" id="pickEnd">完成</button>
   </div>
   <p id="sharedHint" hidden></p>
