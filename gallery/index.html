@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>图库 · antgwy.top</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="public.css">
+<link rel="stylesheet" href="admin.css">
+<script defer src="client.js"></script>
+<script defer src="public.js"></script>
+<script defer src="admin.js"></script>
+</head>
+<body>
+<header id="siteHead">
+  <a class="brand" href="https://antgwy.top/" rel="noreferrer"><span data-gicon="back"></span>antgwy.top</a>
+  <div class="headTools">
+    <button id="submitGuest" class="g-btn" hidden>投稿</button>
+    <button id="manage" class="g-btn">管理</button>
+    <button id="theme" class="g-btn g-square" aria-label="切换主题"></button>
+  </div>
+</header>
+<div id="demoBanner" hidden><strong>本地演示</strong>　上传和管理仅保留在此浏览器，不会提交至服务器。</div>
+<main id="gallery">
+  <div class="g-heading">
+    <div><h1>图库</h1><span id="count" aria-live="polite"></span></div>
+    <label class="g-search"><span data-gicon="search"></span><input id="search" type="search" placeholder="搜索标题、描述、标签" aria-label="搜索标题、描述、标签" maxlength="160" autocomplete="off"></label>
+  </div>
+  <div class="g-tools" id="galleryTools">
+    <div class="g-tabs">
+      <button id="allTab" type="button" aria-pressed="true">照片</button>
+      <button id="albumTab" type="button" aria-pressed="false">相册</button>
+    </div>
+    <div class="g-actions">
+      <button id="filters" class="g-btn" aria-expanded="false" aria-controls="filtersPanel"><span data-gicon="filters"></span>筛选</button>
+      <select id="sort" class="g-select" aria-label="照片排序">
+        <option value="curated">精选优先</option><option value="new">最新</option><option value="old">最早</option>
+        <option value="name">标题</option><option value="random">随机漫游</option>
+      </select>
+      <button id="shuffle" class="g-btn g-square" aria-label="重新随机排序" title="换一组" hidden><span data-gicon="shuffle"></span></button>
+      <button id="pick" class="g-btn" aria-pressed="false"><span data-gicon="check"></span>多选</button>
+      <div class="g-switch">
+        <button id="viewM" class="g-btn g-square" aria-label="瀑布流" title="瀑布流" aria-pressed="true"><span data-gicon="masonry"></span></button>
+        <button id="viewG" class="g-btn g-square" aria-label="网格" title="网格" aria-pressed="false"><span data-gicon="grid"></span></button>
+      </div>
+    </div>
+  </div>
+  <section id="filtersPanel" aria-label="筛选照片" hidden>
+    <label>相册<select id="album" class="g-select"></select></label>
+    <label>标签<select id="tag" class="g-select"></select></label>
+    <label>年份<select id="year" class="g-select"></select></label>
+    <button id="reset" class="g-btn">清除筛选</button>
+  </section>
+  <div id="gCollection" hidden>
+    <div><h2 id="albumName"></h2><p id="albumDesc"></p></div>
+    <div class="g-group"><button class="g-btn" id="albumShare"><span data-gicon="link"></span>分享相册</button><button class="g-btn" id="albumZip"><span data-gicon="download"></span>下载相册</button><button class="g-btn" id="exitAlbum" aria-label="退出相册"><span data-gicon="close"></span></button></div>
+  </div>
+  <div id="selection" hidden>
+    <strong id="selectedCount"></strong>
+    <button class="g-btn" id="selectAll">全选</button>
+    <button class="g-btn g-primary" id="zip">下载 ZIP</button>
+    <button class="g-btn" id="pickEnd">完成</button>
+  </div>
+  <p id="sharedHint" hidden></p>
+  <div id="photos" aria-label="图库内容" aria-busy="true"></div>
+  <div id="empty" hidden><h2></h2><p></p><button id="retry" class="g-btn"></button></div>
+</main>
+<main id="admin" hidden></main>
+<dialog id="lightbox" aria-label="照片灯箱">
+  <div class="g-boxTop">
+    <span id="ordinal"></span><div class="g-group">
+      <button id="play" class="g-btn g-square" aria-label="幻灯片播放" title="幻灯片播放"><span data-gicon="play"></span></button>
+      <button id="zoom" class="g-btn g-square" title="放大" aria-label="放大"><span data-gicon="zoom"></span></button>
+      <button id="boxInfo" class="g-btn g-square" aria-label="照片信息" aria-controls="info" aria-expanded="false" title="照片信息"><span data-gicon="info"></span></button>
+      <button id="boxShare" class="g-btn g-square" aria-label="复制照片链接" title="复制照片链接"><span data-gicon="link"></span></button>
+      <a id="original" class="g-btn g-square" title="下载原图" aria-label="下载原图" download><span data-gicon="download"></span></a>
+      <button id="boxClose" class="g-btn g-square" aria-label="关闭" title="关闭 Esc" autofocus><span data-gicon="close"></span></button>
+    </div>
+  </div>
+  <div id="boxContent">
+    <div id="imageStage">
+      <div id="gesture"><img id="large" draggable="false" alt=""></div>
+      <button class="g-btn g-square" id="prev" aria-label="上一张"><span data-gicon="left"></span></button>
+      <button class="g-btn g-square" id="next" aria-label="下一张"><span data-gicon="right"></span></button>
+      <button id="reloadImage" class="g-btn" hidden>加载失败，重新加载</button>
+    </div>
+    <aside id="info" hidden><h2 id="metaTitle"></h2><p id="metaDescription"></p><dl id="metadata"></dl></aside>
+  </div>
+  <div id="caption" aria-live="polite"></div>
+</dialog>
+<dialog id="guestBox" aria-labelledby="guestTitle">
+  <form id="guestForm">
+    <div class="g-between"><h2 id="guestTitle">访客投稿</h2><button class="g-btn g-square" type="button" id="guestClose" aria-label="关闭投稿"><span data-gicon="close"></span></button></div>
+    <p>仅上传你有权分享的图片。投稿需站长审核，不会自动公开。请提前移除原图中的定位等隐私信息。</p>
+    <input required type="file" id="guestFile" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic" aria-label="选择投稿图片">
+    <label>标题<input type="text" id="guestName" maxlength="100" placeholder="选填"></label>
+    <label>描述<textarea id="guestDesc" rows="3" maxlength="500" placeholder="选填"></textarea></label>
+    <progress max="100" id="guestProgress" hidden></progress><div id="guestStatus" role="status"></div>
+    <button class="g-btn g-primary" id="guestSend">提交审核</button>
+  </form>
+</dialog>
+<div id="gToast" role="status" hidden></div>
+<noscript>请启用 JavaScript 后查看图库。</noscript>
+</body></html>

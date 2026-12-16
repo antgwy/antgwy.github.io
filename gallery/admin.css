@@ -1,0 +1,112 @@
+/* 管理区样式独立于公开列表，使用相同配色 */
+#admin {
+  --ga-tint: color-mix(in srgb,var(--accent) 8%,var(--surface));
+  --ga-danger: light-dark(#a73129,#ff9d8d);
+  width:min(1200px,calc(100% - 32px));margin:0 auto 5rem;text-align:left;
+  color:var(--text);font:inherit;line-height:1.55;overflow-wrap:anywhere;isolation:isolate
+}
+#admin * {box-sizing:border-box;min-width:0}
+#admin [hidden],#admin[hidden]{display:none!important}
+#admin :is(button,input,select,textarea,dialog){font:inherit;color:inherit;max-width:100%}
+#admin :is(button,.ga-label,select,input:not([type=checkbox],[type=file]),textarea){
+  border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:8px 13px;
+  min-height:44px;min-width:min(44px,100%);font-size:.94rem;line-height:1.45
+}
+#admin :is(button,.ga-label,select,summary,[type=checkbox]){cursor:pointer}
+#admin button,#admin .ga-label {display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%;
+  white-space:normal;overflow-wrap:anywhere;font-weight:550;transition:background .15s,border-color .15s}
+#admin button:not(:disabled):hover,#admin .ga-label:hover,#admin button:focus-visible {border-color:var(--accent);background:var(--ga-tint);color:var(--text)}
+#admin :focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+#admin button:disabled{opacity:.42;cursor:default}
+#admin button.ga-primary {background:var(--text);color:var(--bg);border-color:var(--text)}
+#admin button.ga-primary:not(:disabled):hover{background:var(--text);color:var(--bg);opacity:.86}
+#admin :is(button,.ga-note).ga-warn{color:var(--ga-danger)}
+#admin button.ga-text{background:none;border-color:transparent;padding-inline:8px}
+#admin .ga-small{font-size:.87rem;color:var(--muted);line-height:1.65}
+#admin h1,#admin h2,#admin h3,#admin p {font:inherit;margin:0;color:inherit;letter-spacing:normal}
+#admin h1 {font-size:clamp(1.55rem,4vw,2.1rem);font-weight:680;letter-spacing:-.03em}
+#admin h2 {font-size:1.22rem;font-weight:650}
+#admin h3 {font-size:1rem;font-weight:630}
+#admin .ga-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#admin .ga-gap {gap:16px}
+#admin .ga-between{justify-content:space-between}
+#admin .ga-col{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#admin .ga-head {padding:24px 0 20px}
+#admin .ga-head p {color:var(--muted);font-size:.92rem;margin:5px 0}
+#admin .ga-tabs{display:flex;flex-wrap:wrap;gap:6px 12px;border-bottom:1px solid var(--line);margin-bottom:20px}
+#admin .ga-tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--muted);background:none;padding:9px 5px}
+#admin .ga-tabs button[aria-current=true]{border-bottom-color:var(--text);color:var(--text);font-weight:680}
+#admin .ga-tabs span {display:inline-block;font-size:.81rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+#admin .ga-actions{margin-top:12px}
+#admin .ga-box{background:var(--surface);border:1px solid var(--line);padding:18px;border-radius:14px}
+#admin .ga-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:16px}
+#admin .ga-tools section {align-content:space-between}
+#admin .ga-tag {display:inline-flex;gap:6px;align-items:center;max-width:100%;padding:4px 8px;border-radius:6px;background:var(--ga-tint);font-size:.8rem}
+#admin .ga-list {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(235px,100%),1fr));gap:20px 16px;margin-top:18px}
+#admin .ga-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px}
+#admin .ga-card.ga-dropbefore .ga-thumb {box-shadow:0 0 0 3px var(--accent)}
+#admin .ga-thumb{display:block;position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:12px;background:var(--ga-tint)}
+#admin .ga-thumb img,#admin img.ga-mini {width:100%;height:100%;object-fit:cover;display:block;border:0}
+#admin .ga-thumb>button{display:flex;width:100%;height:100%;padding:0;border:0;background:none}
+#admin .ga-thumb>button:focus-visible {outline-offset:-4px}
+#admin .ga-thumb label{position:absolute;z-index:1;left:6px;top:6px;background:color-mix(in srgb,var(--surface) 93%,transparent);border-radius:12px;cursor:pointer}
+#admin .ga-check {display:inline-flex;min-height:44px;min-width:44px;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+#admin [type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+#admin .ga-selected .ga-thumb{outline:2px solid var(--accent);outline-offset:2px}
+#admin .ga-card h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#admin .ga-aux{font-size:.85rem;color:var(--muted)}
+#admin .ga-thumb .ga-drag{position:absolute;right:6px;top:6px;border-radius:12px;display:grid;place-items:center;min-height:44px;min-width:44px;cursor:grab;background:color-mix(in srgb,var(--surface) 93%,transparent);line-height:1}
+#admin .ga-ctrl {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#admin .ga-ctrl button {flex-grow:1;padding-inline:8px}
+#admin .ga-card .ga-tag {max-width:100%;overflow:hidden}
+#admin .ga-empty {display:grid;justify-items:center;align-content:center;min-height:220px;color:var(--muted);text-align:center;gap:14px}
+#admin .ga-note{padding:10px 14px;background:var(--ga-tint);border-radius:9px;font-size:.92rem;margin-bottom:12px}
+#admin label.ga-field {display:grid;gap:6px;align-content:start;font-size:.91rem}
+#admin .ga-field :is(input,textarea,select){width:100%;font-size:1rem}
+#admin textarea {resize:vertical;min-height:86px}
+#admin .ga-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
+#admin dialog.ga-dialog {
+  width:min(670px,calc(100vw - 24px));max-width:calc(100vw - 24px);
+  max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);
+  color:var(--text);background:var(--bg);padding:0;border:1px solid var(--line);border-radius:17px;
+  box-shadow:0 20px 80px #0003;margin:auto;overflow:auto;overscroll-behavior:contain
+}
+#admin dialog.ga-dialog::backdrop{background:#12172180}
+body:has(#admin dialog[open]){overflow:hidden}
+#admin .ga-dialog .ga-top,#admin .ga-bottom {background:var(--bg);position:sticky;z-index:2;padding:14px 20px}
+#admin .ga-dialog .ga-top {top:0;border-bottom:1px solid var(--line)}
+#admin .ga-bottom{bottom:0;border-top:1px solid var(--line)}
+#admin .ga-dialog .ga-pad {padding:20px;gap:16px}
+#admin .ga-dialog .ga-preview{max-height:46vh;width:100%;object-fit:contain;display:block;border-radius:10px;background:var(--ga-tint)}
+#admin .ga-dialog summary{min-height:44px;line-height:1.6;padding-block:10px;color:var(--muted)}
+#admin .ga-drop{
+  border:1.5px dashed var(--line);border-radius:14px;min-height:112px;padding:20px 12px;
+  display:grid;place-items:center;text-align:center;cursor:pointer;gap:7px;background:var(--surface)
+}
+#admin .ga-drop:is(.over,:hover){background:var(--ga-tint);border-color:var(--accent)}
+#admin .ga-queue{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#admin .ga-q{border-top:1px solid var(--line);padding:14px 0 0}
+#admin .ga-qline {display:grid;grid-template-columns:75px minmax(0,1fr) auto;align-items:center;gap:12px}
+#admin .ga-qline .ga-mini{height:60px;border-radius:7px}
+#admin progress{width:100%;height:.6rem;accent-color:var(--accent);display:block}
+#admin .ga-qline b{font-weight:600;display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#admin .ga-q[data-state=error] .ga-qstatus{color:var(--ga-danger)}
+#admin .ga-disabled{pointer-events:none;opacity:.65}
+#admin fieldset {border:0;padding:0;margin:0}
+#admin .ga-feature {font-size:.84rem;padding:4px 8px;background:var(--text);color:var(--bg);border-radius:6px}
+#admin .ga-copy {width:100%}
+@media(max-width:520px){
+ #admin {width:calc(100% - 24px)}
+ #admin .ga-head{padding:12px 0}
+ #admin .ga-tabs {gap:2px 6px}
+ #admin .ga-tabs button{font-size:.89rem}
+ #admin .ga-list{gap:20px}
+ #admin .ga-head .ga-row {flex:1 1 100%;justify-content:space-between}
+ #admin .ga-dialog .ga-pad,#admin .ga-dialog .ga-top,#admin .ga-bottom{padding:12px}
+ #admin .ga-qline {grid-template-columns:55px minmax(0,1fr);gap:9px}
+ #admin .ga-qline .ga-ctrl{grid-column:1/-1}
+ #admin .ga-qline .ga-mini{height:52px}
+ #admin .ga-box{padding:14px}
+ #admin .ga-bottom button{flex-grow:1}
+ #admin :is(input,select,textarea){font-size:16px}
+}
