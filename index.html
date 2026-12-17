@@ -292,8 +292,12 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
  const span = 4500, pitch = 22, interval = 84;
  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789{}[]<>/;:+';
  const rare = 'λΣネカ';
+ const palettes = {
+  light: {ink: '#3F4A56', base: .10, peak: .32},
+  dark: {ink: '#B7C2CE', base: .05, peak: .17}
+ };
  const sides = [];
- let w = 0, h = 0, dpr = 0, size, ink, dirty = true;
+ let w = 0, h = 0, dpr = 0, size, palette, dirty = true;
  let spent = 0, start = null, last = -Infinity, timer = 0;
  let seen = !window.IntersectionObserver;
 
@@ -341,9 +345,8 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
     side.glyphs = cells(i);
    });
   }
-  const base = light.matches ? .04 : .03;
-  const peak = light.matches ? .15 : .10;
-  const strength = 1 - .55 * Math.max(0, (ms - 3700) / 800);
+  const {ink, base, peak} = palette;
+  const strength = 1 - .25 * Math.max(0, (ms - 3700) / 800);
   for (const { ctx, glyphs } of sides) {
    ctx.clearRect(0, 0, w, h);
    ctx.font = '12px ui-monospace, monospace';
@@ -419,8 +422,8 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
    dirty = true;
   }
   for (const {canvas} of sides) if (!canvas.isConnected) main.append(canvas);
-  const color = getComputedStyle(main).getPropertyValue('--muted').trim();
-  if (ink !== color) { ink = color; dirty = true; }
+  const nextPalette = light.matches ? palettes.light : palettes.dark;
+  if (palette !== nextPalette) { palette = nextPalette; dirty = true; }
   pump();
  }
  function ready() {
