@@ -1,7 +1,129 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><!--agw:theme--><script data-agw-area="drawdown-arcade" data-agw-version="20261219b">
+/* AGW theme 20261219b · synchronous head bootstrap, no network APIs. */
+(() => {
+  'use strict';
+  const area = document.currentScript?.dataset.agwArea || 'home';
+  const root = document.documentElement;
+  if (root.dataset.agwTheme) return;
+  const key = 'antgwy-theme';
+  const valid = value => value === 'dark' || value === 'light';
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const palettes = {
+    home: ['#F8F7F4', '#16191D'], projects: ['#F8F7F4', '#16191D'],
+    blog: ['#FFFFF0', '#16191D'], note: ['#F8F5EC', '#16191D'],
+    wiki: ['#FFFFFF', '#1E2129'], gallery: ['#F8F7F4', '#16191D'],
+    'seed-radio': ['#F3F2EB', '#0D1A1A'], 'drawdown-arcade': ['#EFF4F3', '#0A1017'],
+    'glimmer-isles': ['#F5F5EA', '#111D19'], 'snowlight-christmas': ['#F0F4FA', '#061219'],
+    'clawd-snowboard': ['#F1FAFF', '#10223B'], 'bahia-city-heat': ['#FFF4DF', '#131A38']
+  };
+  const nativeRoot = new Set(['home','gallery','seed-radio']);
+  const button = '.agw-theme-toggle';
+  function read() {
+    try {
+      const value = localStorage.getItem(key);
+      return valid(value) ? value : null;
+    } catch { return undefined; }
+  }
+  let manual = read();
+  root.dataset.agwArea = area;
+  const bar = document.createElement('meta');
+  bar.name = 'theme-color';
+  bar.dataset.agwThemeColor = '';
+  document.head.prepend(bar);
+
+  function wikiPalette() {
+    const body = document.body;
+    if (area !== 'wiki' || !body) return;
+    const scheme = root.dataset.agwTheme === 'dark' ? 'slate' : 'default';
+    if (body.dataset.mdColorScheme !== scheme) body.dataset.mdColorScheme = scheme;
+  }
+
+  function render() {
+    const theme = manual || (system.matches ? 'dark' : 'light');
+    const changed = root.dataset.agwTheme !== theme;
+    root.dataset.agwTheme = theme;
+    root.style.colorScheme = theme;
+    if (nativeRoot.has(area)) root.dataset.theme = theme;
+    const color = (palettes[area] || palettes.home)[theme === 'dark' ? 1 : 0];
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = color;
+    wikiPalette();
+    for (const el of document.querySelectorAll(button)) el.setAttribute('aria-pressed', String(theme === 'dark'));
+    if (changed) document.dispatchEvent(new CustomEvent('antgwy:theme-change', { detail: theme }));
+  }
+
+  // Material's generated bundle can restore its own palette after the body
+  // appears or after a native media change. The shared preference wins.
+  if (area === 'wiki' && window.MutationObserver) {
+    const paletteObserver = new MutationObserver(wikiPalette);
+    const bodyObserver = new MutationObserver(watchWiki);
+    function watchWiki() {
+      if (!document.body) return;
+      bodyObserver.disconnect();
+      paletteObserver.observe(document.body, { attributes: true, attributeFilter: ['data-md-color-scheme'] });
+      wikiPalette();
+    }
+    bodyObserver.observe(root, { childList: true });
+    watchWiki();
+  }
+
+  render();
+  document.addEventListener('DOMContentLoaded', render, { once:true });
+  document.addEventListener('click', event => {
+    const el = event.target.closest?.(button);
+    if (!el) return;
+    manual = root.dataset.agwTheme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(key, manual); } catch {}
+    render();
+  });
+  const follow = () => { if (!manual) render(); };
+  if (system.addEventListener) system.addEventListener('change', follow);
+  else system.addListener?.(follow);
+  function restore() {
+    const value = read();
+    if (value !== undefined) manual = value;
+    render();
+  }
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    try { if (event.storageArea !== localStorage) return; } catch { return; }
+    restore();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+})();
+</script><style data-agw-version="20261219b">
+/* AGW 20261219b · shared toggle. Native controls are visible only after boot. */
+.agw-theme-toggle{display:none}
+[data-agw-theme] .agw-theme-toggle{
+  display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:6px;
+  box-sizing:border-box;min-inline-size:44px;min-block-size:44px;margin:0;padding:0 10px;
+  border:1px solid transparent;border-radius:8px;background:transparent;color:#c9d1d9;
+  font:500 14px/1 system-ui,sans-serif!important;letter-spacing:normal;white-space:nowrap;
+  text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;touch-action:manipulation
+}
+[data-agw-theme] .agw-theme-toggle:is(:hover,[aria-pressed=true]){border-color:#ffffff22;background:#ffffff0b;color:#fff}
+[data-agw-theme] .agw-theme-toggle:focus-visible{outline:2px solid #58a6ff;outline-offset:-3px}
+.agw-theme-icon{flex:none;inline-size:1.25em;text-align:center}
+.agw-theme-icon::before{content:"☾";color:#c9d1d9}
+[data-agw-theme=light] .agw-theme-icon::before{content:"☀︎";color:#f2c66d}
+@media print{[data-agw-theme] .agw-theme-toggle{display:none}}
+/* Minimal shared control for standalone projects; none of the game engines or authored visuals are recolored. */
+.agw-appbar{display:none}
+[data-agw-theme] .agw-appbar{
+ display:flex;justify-content:flex-end;align-items:center;box-sizing:border-box;
+ min-height:44px;padding-inline:8px max(8px,env(safe-area-inset-right));background:#16191d;color-scheme:dark
+}
+@media print{[data-agw-theme] .agw-appbar{display:none}}
+html[data-agw-theme=light]{
+ --bg:#eff4f3;--surface:#fcfffe;--line:#a0b5b3;--sub:#3e5a5b;--ink:#172932;--green:#307340;--red:#9b342b
+}
+html[data-agw-theme=light] body{background:radial-gradient(ellipse at 78% -35%,#c2e5df 0,transparent 55%),var(--bg)}
+html[data-agw-theme=light] :is(input,select,button:not(.agw-theme-toggle)){color:var(--ink);background-color:#dfebe8;border-color:var(--line)}
+html[data-agw-theme=light] :is(figure,.card,details){background-color:#f6faf9;border-color:var(--line);color:var(--ink)}
+html[data-agw-theme=light]{--chart-axis:#385263;--chart-base:#395269;--chart-grid:#acc4c5;--chart-risk:#993337;--chart-back:#f6faf9}
+</style><!--/agw:theme-->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a1017">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
@@ -97,7 +219,7 @@ footer{font-size:.82rem;color:var(--sub);padding-top:14px}
 .agw-return{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:5px;font:600 14px/1.35 system-ui,sans-serif;letter-spacing:normal;color:var(--sub);text-decoration:none;white-space:nowrap;touch-action:manipulation}.agw-return:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.25em}.eyebrow .agw-return{margin-inline-start:auto;margin-block:-8px}
 </style>
 </head>
-<body>
+<body><!--agw:appbar--><div class="agw-appbar"><button type="button" class="agw-theme-toggle" aria-label="深色模式" aria-pressed="false"><span class="agw-theme-icon" aria-hidden="true"></span><span>深色模式</span></button></div><!--/agw:appbar-->
 <main>
 <header>
 <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>DRAWDOWN / LAB<a class="agw-return" href="/projects/" translate="no">← 返回项目</a></div>
@@ -261,6 +383,7 @@ function axis(v){
   if(v>=1e4)return +(v/1e4).toPrecision(3)+'万';
   return group.format(v);
 }
+document.addEventListener('antgwy:theme-change',draw);
 function draw(){
   if(!result||!c)return;
   const box=canvas.getBoundingClientRect();
@@ -285,25 +408,27 @@ function draw(){
     c.beginPath();c.strokeStyle=col;c.lineWidth=1;c.setLineDash(dash);
     c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);
   }
+  const ink=getComputedStyle(document.documentElement);
+  const chart=(token,dark)=>ink.getPropertyValue('--chart-'+token).trim()||dark;
   c.font='11px ui-monospace,monospace';
   c.textBaseline='middle';c.textAlign='right';
   c.fillStyle='#ff91840b';c.fillRect(left,riskY,width,bottom-riskY);
-  const labels=[{value:LIMIT,y:riskY,col:'#ff9184'},{value:START,y:Y(START),col:'#c3d4e5'}];
+  const labels=[{value:LIMIT,y:riskY,col:chart('risk','#ff9184')},{value:START,y:Y(START),col:chart('base','#c3d4e5')}];
   const levels=logMode?Array.from({length:Math.floor(hi)-Math.ceil(lo)+1},(_,k)=>10**(Math.ceil(lo)+k)):Array.from({length:6},(_,i)=>hi*i/5);
   for(const v of levels){
     const y=Y(v);
-    if(labels.every(l=>Math.abs(l.y-y)>15))labels.push({value:v,y,col:'#91a9bc'});
+    if(labels.every(l=>Math.abs(l.y-y)>15))labels.push({value:v,y,col:chart('axis','#91a9bc')});
   }
   for(const {value,y,col} of labels){
     const risk=value===LIMIT,base=value===START;
-    line(left,y,right,y,risk?'#c36d66':base?'#526a7e':'#263441',risk?[5,4]:base?[3,4]:[]);
+    line(left,y,right,y,risk?chart('risk','#c36d66'):base?chart('base','#526a7e'):chart('grid','#263441'),risk?[5,4]:base?[3,4]:[]);
     c.fillStyle=col;c.fillText(axis(value),left-7,y,left-9);
   }
   const steps=5;
   for(let i=0;i<=steps;i++){
     const n=params.count*i/steps,x=X(n);
     line(x,top,x,bottom,'#53657535');
-    c.textAlign=i===steps?'right':i===0?'left':'center';c.fillStyle='#91a9bc';c.fillText(String(n),x,bottom+16);
+    c.textAlign=i===steps?'right':i===0?'left':'center';c.fillStyle=chart('axis','#91a9bc');c.fillText(String(n),x,bottom+16);
   }
   if(cursor<params.count)line(X(cursor),top,X(cursor),bottom,'#c9daee70',[2,3]);
   for(const i of [2,1,0]){
@@ -312,7 +437,7 @@ function draw(){
     for(let j=1;j<=cursor;j++)c.lineTo(X(j),Y(path[j]));
     c.strokeStyle=COLORS[i];c.lineWidth=w<400?1.85:2.3;c.lineCap='round';c.lineJoin='round';c.stroke();
     c.beginPath();c.arc(X(cursor),Y(path[cursor]),3.2,0,Math.PI*2);c.fillStyle=COLORS[i];c.fill();
-    c.strokeStyle='#101923';c.lineWidth=1;c.stroke();
+    c.strokeStyle=chart('back','#101923');c.lineWidth=1;c.stroke();
   }
 }
 function createCards(){

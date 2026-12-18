@@ -27,8 +27,6 @@ document.querySelectorAll('[data-gicon]').forEach(n=>n.innerHTML=icon(n.dataset.
 const el=(tag,c,txt)=>{const n=document.createElement(tag);if(c)n.className=c;if(txt!=null)n.textContent=txt;return n};
 function pref(k,v){try{if(v===undefined)return localStorage.getItem('antgwy.gallery.'+k);localStorage.setItem('antgwy.gallery.'+k,v)}catch{}}
 function button(id,ico,label){const b=$(id);b.innerHTML=icon(ico);b.title=label;b.setAttribute('aria-label',label)}
-function theme(){let v=null;try{v=localStorage.getItem("antgwy-theme")}catch{}if(v!=="light"&&v!=="dark")v=pref("theme");document.documentElement.dataset.theme=(v==="light"||v==="dark")?v:"auto"}
-theme();
 const box=$('lightbox'), guest=$('guestBox'), container=$('photos'), stage=$('gesture'), large=$('large');
 let timer;
 function toast(msg){const n=$('gToast');(box.open?box:guest.open?guest:document.body).append(n);n.textContent=msg;n.hidden=false;clearTimeout(timer);timer=setTimeout(()=>n.hidden=true,3200)}

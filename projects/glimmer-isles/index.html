@@ -1,5 +1,131 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111d19"><title>微光群岛 · Glimmer Isles</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><!--agw:theme--><script data-agw-area="glimmer-isles" data-agw-version="20261219b">
+/* AGW theme 20261219b · synchronous head bootstrap, no network APIs. */
+(() => {
+  'use strict';
+  const area = document.currentScript?.dataset.agwArea || 'home';
+  const root = document.documentElement;
+  if (root.dataset.agwTheme) return;
+  const key = 'antgwy-theme';
+  const valid = value => value === 'dark' || value === 'light';
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const palettes = {
+    home: ['#F8F7F4', '#16191D'], projects: ['#F8F7F4', '#16191D'],
+    blog: ['#FFFFF0', '#16191D'], note: ['#F8F5EC', '#16191D'],
+    wiki: ['#FFFFFF', '#1E2129'], gallery: ['#F8F7F4', '#16191D'],
+    'seed-radio': ['#F3F2EB', '#0D1A1A'], 'drawdown-arcade': ['#EFF4F3', '#0A1017'],
+    'glimmer-isles': ['#F5F5EA', '#111D19'], 'snowlight-christmas': ['#F0F4FA', '#061219'],
+    'clawd-snowboard': ['#F1FAFF', '#10223B'], 'bahia-city-heat': ['#FFF4DF', '#131A38']
+  };
+  const nativeRoot = new Set(['home','gallery','seed-radio']);
+  const button = '.agw-theme-toggle';
+  function read() {
+    try {
+      const value = localStorage.getItem(key);
+      return valid(value) ? value : null;
+    } catch { return undefined; }
+  }
+  let manual = read();
+  root.dataset.agwArea = area;
+  const bar = document.createElement('meta');
+  bar.name = 'theme-color';
+  bar.dataset.agwThemeColor = '';
+  document.head.prepend(bar);
+
+  function wikiPalette() {
+    const body = document.body;
+    if (area !== 'wiki' || !body) return;
+    const scheme = root.dataset.agwTheme === 'dark' ? 'slate' : 'default';
+    if (body.dataset.mdColorScheme !== scheme) body.dataset.mdColorScheme = scheme;
+  }
+
+  function render() {
+    const theme = manual || (system.matches ? 'dark' : 'light');
+    const changed = root.dataset.agwTheme !== theme;
+    root.dataset.agwTheme = theme;
+    root.style.colorScheme = theme;
+    if (nativeRoot.has(area)) root.dataset.theme = theme;
+    const color = (palettes[area] || palettes.home)[theme === 'dark' ? 1 : 0];
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = color;
+    wikiPalette();
+    for (const el of document.querySelectorAll(button)) el.setAttribute('aria-pressed', String(theme === 'dark'));
+    if (changed) document.dispatchEvent(new CustomEvent('antgwy:theme-change', { detail: theme }));
+  }
+
+  // Material's generated bundle can restore its own palette after the body
+  // appears or after a native media change. The shared preference wins.
+  if (area === 'wiki' && window.MutationObserver) {
+    const paletteObserver = new MutationObserver(wikiPalette);
+    const bodyObserver = new MutationObserver(watchWiki);
+    function watchWiki() {
+      if (!document.body) return;
+      bodyObserver.disconnect();
+      paletteObserver.observe(document.body, { attributes: true, attributeFilter: ['data-md-color-scheme'] });
+      wikiPalette();
+    }
+    bodyObserver.observe(root, { childList: true });
+    watchWiki();
+  }
+
+  render();
+  document.addEventListener('DOMContentLoaded', render, { once:true });
+  document.addEventListener('click', event => {
+    const el = event.target.closest?.(button);
+    if (!el) return;
+    manual = root.dataset.agwTheme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(key, manual); } catch {}
+    render();
+  });
+  const follow = () => { if (!manual) render(); };
+  if (system.addEventListener) system.addEventListener('change', follow);
+  else system.addListener?.(follow);
+  function restore() {
+    const value = read();
+    if (value !== undefined) manual = value;
+    render();
+  }
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    try { if (event.storageArea !== localStorage) return; } catch { return; }
+    restore();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+})();
+</script><style data-agw-version="20261219b">
+/* AGW 20261219b · shared toggle. Native controls are visible only after boot. */
+.agw-theme-toggle{display:none}
+[data-agw-theme] .agw-theme-toggle{
+  display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:6px;
+  box-sizing:border-box;min-inline-size:44px;min-block-size:44px;margin:0;padding:0 10px;
+  border:1px solid transparent;border-radius:8px;background:transparent;color:#c9d1d9;
+  font:500 14px/1 system-ui,sans-serif!important;letter-spacing:normal;white-space:nowrap;
+  text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;touch-action:manipulation
+}
+[data-agw-theme] .agw-theme-toggle:is(:hover,[aria-pressed=true]){border-color:#ffffff22;background:#ffffff0b;color:#fff}
+[data-agw-theme] .agw-theme-toggle:focus-visible{outline:2px solid #58a6ff;outline-offset:-3px}
+.agw-theme-icon{flex:none;inline-size:1.25em;text-align:center}
+.agw-theme-icon::before{content:"☾";color:#c9d1d9}
+[data-agw-theme=light] .agw-theme-icon::before{content:"☀︎";color:#f2c66d}
+@media print{[data-agw-theme] .agw-theme-toggle{display:none}}
+/* Minimal shared control for standalone projects; none of the game engines or authored visuals are recolored. */
+.agw-appbar{display:none}
+[data-agw-theme] .agw-appbar{
+ display:flex;justify-content:flex-end;align-items:center;box-sizing:border-box;
+ min-height:44px;padding-inline:8px max(8px,env(safe-area-inset-right));background:#16191d;color-scheme:dark
+}
+@media print{[data-agw-theme] .agw-appbar{display:none}}
+html[data-agw-theme=light]{
+ --bg:#ebf1e7;--card:#fafbf5;--line:#819c88;--ink:#182d23;--muted:#455f52;--accent:#245b43;
+ --gold:#7b5307;--danger:#a22726
+}
+html[data-agw-theme=light] body{background:radial-gradient(ellipse at top,#d2e6d2,var(--bg) 73%)}
+html[data-agw-theme=light] :is(.panel,.card,.detail,.result,.partyCard,.mapCard,.modal,.sheet,.toast){
+ color:var(--ink);background-color:var(--card);border-color:var(--line)
+}
+html[data-agw-theme=light] :is(input,select,.actions button,.side button){color:var(--ink);background-color:#e1eddf;border-color:#819c88}
+html[data-agw-theme=light] body[data-region]{background:radial-gradient(ellipse at top,#cee2d3,var(--bg) 73%)}
+html[data-agw-theme=light] :is(dialog,.setting,.battlelog,.log){background-color:var(--card);color:var(--ink);border-color:var(--line)}
+</style><!--/agw:theme--><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111d19"><title>微光群岛 · Glimmer Isles</title>
 <style>
 :root{color-scheme:dark;--bg:#111d19;--card:#1a2a23;--line:#375044;--ink:#edf4e3;--muted:#a8c0ac;--accent:#d0ed8f;--gold:#ffd48a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#253a2a,var(--bg) 73%);color:var(--ink);font:16px/1.55 system-ui,sans-serif;min-height:100svh}main{max-width:1150px;margin:auto;padding:24px 24px 34px}.top{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}.kicker,.eyebrow{font:700 .75rem/1.5 ui-monospace,monospace;letter-spacing:.18em;color:var(--accent);margin:0 0 3px}h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:.07em;line-height:1;margin:0 0 7px}h2,h3,p{margin:0}.sub{color:var(--muted);font-size:.9rem}.layout{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(280px,1fr);gap:16px}.screen,.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}.hud,.foot{display:flex;align-items:center;justify-content:space-between;padding:10px 15px;gap:10px;font-size:.875rem}.hud strong{color:var(--accent)}.foot{min-height:58px;color:var(--muted);justify-content:flex-start}.foot:before{content:'✧';color:var(--gold);font-size:1.3rem}.stage{position:relative;overflow:hidden;border-block:1px solid var(--line)}#map{display:block;width:100%;height:auto;image-rendering:pixelated;aspect-ratio:19/13}.sidebar{display:grid;gap:12px;align-content:start}.card{padding:14px}.objective{font-weight:750;margin-bottom:5px}.row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.list{display:grid;gap:7px;margin-top:10px}.roster{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;text-align:left;width:100%;min-height:45px;padding:5px 7px}.roster canvas{width:34px;height:34px;image-rendering:pixelated}.roster small{font-size:.77rem;color:var(--muted)}.roster b{font-size:.88rem}.roster[aria-pressed=true]{border-color:var(--accent)}button{background:#24392e;border:1px solid #51695a;border-radius:9px;color:var(--ink);font:inherit;cursor:pointer;min-height:36px;padding:5px 10px}button:hover:not(:disabled){border-color:var(--accent);background:#304b39}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.48;cursor:not-allowed}.primary{background:var(--accent);color:#162117;border-color:var(--accent);font-weight:750}.primary:hover:not(:disabled){background:#e2f6af;color:#162117}.chip{border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap;font-size:.8rem;color:var(--muted)}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:4px;justify-content:center;align-content:center}.pad button{padding:0;min-height:48px;touch-action:manipulation;font-size:1.2rem}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}.controls{display:flex;gap:10px;align-items:center;justify-content:space-between}.swatch{display:inline-block;width:.65em;height:.65em;border-radius:2px;margin-right:4px}.legend{display:flex;flex-wrap:wrap;gap:4px 9px}
 dialog{color:var(--ink);background:#1a2a23;border:1px solid #66876a;border-radius:18px;width:min(530px,calc(100% - 20px));max-height:calc(100dvh - 18px);padding:14px;box-shadow:0 18px 90px #0009}dialog::backdrop{background:#06120dbb;backdrop-filter:blur(3px)}.arena{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px;border-radius:12px;background:linear-gradient(160deg,#294238,#233027 70%)}.fighter{text-align:center;min-width:0}.fighter canvas{display:block;width:min(100%,108px);height:auto;margin:0 auto;image-rendering:pixelated}.fighter b{display:block;font-size:.92rem}.fighter small{font-size:.82rem;color:var(--muted)}progress{display:block;width:80%;height:8px;margin:5px auto;accent-color:var(--accent)}.battlelog{min-height:3.2em;color:var(--muted);margin:8px 0;font-size:.9rem}.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.actions button{min-height:40px;font-size:.875rem}.dex{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.dex div{border:1px solid var(--line);border-radius:8px;padding:7px;font-size:.9rem}.dex small{display:block;color:var(--muted)}footer{margin-top:12px;color:var(--muted);font-size:.8rem;text-align:center}
@@ -190,7 +316,7 @@ body[data-region="5"]{background:radial-gradient(ellipse at top,#5d4681,#181635)
  #fight:has(#pulseMeter:not([hidden])) .actions .ability small{font-size:.72rem;line-height:1.13}
 }
 .agw-return{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:5px;font:600 14px/1.35 system-ui,sans-serif;letter-spacing:normal;color:var(--accent);text-decoration:none;white-space:nowrap;touch-action:manipulation}.agw-return:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.25em}
-</style></head><body>
+</style></head><body><!--agw:appbar--><div class="agw-appbar"><button type="button" class="agw-theme-toggle" aria-label="深色模式" aria-pressed="false"><span class="agw-theme-icon" aria-hidden="true"></span><span>深色模式</span></button></div><!--/agw:appbar-->
 <main><header class="top"><div><p class="kicker">GLIMMER ISLES / 野外笔记</p><h1>微光群岛</h1><p class="sub">探索岛屿，和野生岛灵结契。</p></div><button id="music" aria-pressed="false">♪ 开启音乐</button></header>
 <div class="layout"><section class="screen" aria-label="探索地图"><div class="hud"><strong id="zone"></strong><span id="hud"></span></div><div class="stage"><canvas id="map" tabindex="-1" width="456" height="312" aria-label="像素地图。树木、水域与地标不可通行，星点标记星辉草丛。"></canvas></div><div class="wayfinder"><strong id="routeText"></strong><span id="ferryNote"></span><button id="routeAction" hidden></button></div><div class="foot" role="status"><span id="notice"></span></div></section>
 <aside class="sidebar"><section class="card guide"><p class="eyebrow">当前目标</p><p class="objective" id="quest"></p><p class="sub" id="tip"></p><p id="campHint" class="sub"></p><button id="onward" class="primary" hidden>前往下一章</button><div class="row legend"><span class="chip"><i class="swatch" id="grassKey"></i>草丛</span><span class="chip star-earned">✦ 星辉草丛 · 更易遭遇稀有岛灵</span><span class="chip"><i class="swatch" style="background:#ed9c58"></i>营火</span><span class="chip"><i class="swatch" style="background:#b398e6"></i>守岛台</span><span class="chip"><i class="swatch" style="background:#e9c866"></i>渡口</span></div></section>

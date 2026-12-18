@@ -1,7 +1,142 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="UTF-8"><!--agw:theme--><script data-agw-area="snowlight-christmas" data-agw-version="20261219b">
+/* AGW theme 20261219b · synchronous head bootstrap, no network APIs. */
+(() => {
+  'use strict';
+  const area = document.currentScript?.dataset.agwArea || 'home';
+  const root = document.documentElement;
+  if (root.dataset.agwTheme) return;
+  const key = 'antgwy-theme';
+  const valid = value => value === 'dark' || value === 'light';
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const palettes = {
+    home: ['#F8F7F4', '#16191D'], projects: ['#F8F7F4', '#16191D'],
+    blog: ['#FFFFF0', '#16191D'], note: ['#F8F5EC', '#16191D'],
+    wiki: ['#FFFFFF', '#1E2129'], gallery: ['#F8F7F4', '#16191D'],
+    'seed-radio': ['#F3F2EB', '#0D1A1A'], 'drawdown-arcade': ['#EFF4F3', '#0A1017'],
+    'glimmer-isles': ['#F5F5EA', '#111D19'], 'snowlight-christmas': ['#F0F4FA', '#061219'],
+    'clawd-snowboard': ['#F1FAFF', '#10223B'], 'bahia-city-heat': ['#FFF4DF', '#131A38']
+  };
+  const nativeRoot = new Set(['home','gallery','seed-radio']);
+  const button = '.agw-theme-toggle';
+  function read() {
+    try {
+      const value = localStorage.getItem(key);
+      return valid(value) ? value : null;
+    } catch { return undefined; }
+  }
+  let manual = read();
+  root.dataset.agwArea = area;
+  const bar = document.createElement('meta');
+  bar.name = 'theme-color';
+  bar.dataset.agwThemeColor = '';
+  document.head.prepend(bar);
+
+  function wikiPalette() {
+    const body = document.body;
+    if (area !== 'wiki' || !body) return;
+    const scheme = root.dataset.agwTheme === 'dark' ? 'slate' : 'default';
+    if (body.dataset.mdColorScheme !== scheme) body.dataset.mdColorScheme = scheme;
+  }
+
+  function render() {
+    const theme = manual || (system.matches ? 'dark' : 'light');
+    const changed = root.dataset.agwTheme !== theme;
+    root.dataset.agwTheme = theme;
+    root.style.colorScheme = theme;
+    if (nativeRoot.has(area)) root.dataset.theme = theme;
+    const color = (palettes[area] || palettes.home)[theme === 'dark' ? 1 : 0];
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = color;
+    wikiPalette();
+    for (const el of document.querySelectorAll(button)) el.setAttribute('aria-pressed', String(theme === 'dark'));
+    if (changed) document.dispatchEvent(new CustomEvent('antgwy:theme-change', { detail: theme }));
+  }
+
+  // Material's generated bundle can restore its own palette after the body
+  // appears or after a native media change. The shared preference wins.
+  if (area === 'wiki' && window.MutationObserver) {
+    const paletteObserver = new MutationObserver(wikiPalette);
+    const bodyObserver = new MutationObserver(watchWiki);
+    function watchWiki() {
+      if (!document.body) return;
+      bodyObserver.disconnect();
+      paletteObserver.observe(document.body, { attributes: true, attributeFilter: ['data-md-color-scheme'] });
+      wikiPalette();
+    }
+    bodyObserver.observe(root, { childList: true });
+    watchWiki();
+  }
+
+  render();
+  document.addEventListener('DOMContentLoaded', render, { once:true });
+  document.addEventListener('click', event => {
+    const el = event.target.closest?.(button);
+    if (!el) return;
+    manual = root.dataset.agwTheme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(key, manual); } catch {}
+    render();
+  });
+  const follow = () => { if (!manual) render(); };
+  if (system.addEventListener) system.addEventListener('change', follow);
+  else system.addListener?.(follow);
+  function restore() {
+    const value = read();
+    if (value !== undefined) manual = value;
+    render();
+  }
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    try { if (event.storageArea !== localStorage) return; } catch { return; }
+    restore();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+})();
+</script><style data-agw-version="20261219b">
+/* AGW 20261219b · shared toggle. Native controls are visible only after boot. */
+.agw-theme-toggle{display:none}
+[data-agw-theme] .agw-theme-toggle{
+  display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:6px;
+  box-sizing:border-box;min-inline-size:44px;min-block-size:44px;margin:0;padding:0 10px;
+  border:1px solid transparent;border-radius:8px;background:transparent;color:#c9d1d9;
+  font:500 14px/1 system-ui,sans-serif!important;letter-spacing:normal;white-space:nowrap;
+  text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;touch-action:manipulation
+}
+[data-agw-theme] .agw-theme-toggle:is(:hover,[aria-pressed=true]){border-color:#ffffff22;background:#ffffff0b;color:#fff}
+[data-agw-theme] .agw-theme-toggle:focus-visible{outline:2px solid #58a6ff;outline-offset:-3px}
+.agw-theme-icon{flex:none;inline-size:1.25em;text-align:center}
+.agw-theme-icon::before{content:"☾";color:#c9d1d9}
+[data-agw-theme=light] .agw-theme-icon::before{content:"☀︎";color:#f2c66d}
+@media print{[data-agw-theme] .agw-theme-toggle{display:none}}
+/* Minimal shared control for standalone projects; none of the game engines or authored visuals are recolored. */
+.agw-appbar{display:none}
+[data-agw-theme] .agw-appbar{
+ display:flex;justify-content:flex-end;align-items:center;box-sizing:border-box;
+ min-height:44px;padding-inline:8px max(8px,env(safe-area-inset-right));background:#16191d;color-scheme:dark
+}
+@media print{[data-agw-theme] .agw-appbar{display:none}}
+html[data-agw-theme] #stage .agw-appbar{
+ position:absolute;z-index:9;inset:max(62px,calc(env(safe-area-inset-top) + 60px)) max(12px,env(safe-area-inset-right)) auto auto;
+ border-radius:9px;padding-inline:3px;background:#111a26e8
+}
+html[data-agw-theme] body.clean #stage .agw-appbar{display:none}
+html[data-agw-theme=light] #stage :is(#panel,dialog,header nav button,footer button){
+ color:#23364c;background-color:#e9f1fb;border-color:#869cb4
+}
+html[data-agw-theme=light] #stage #panel{--a:#61430a;--m:#3b5171;--t:#23364c}
+html[data-agw-theme=light] #stage :is(#panel,dialog) :is(button,input,select,textarea){color:#223752;background-color:#f8fbff;border-color:#a0b1c5}
+/* The tuning panel is a sibling of #stage; keep the actual sky and its audio untouched. */
+html[data-agw-theme=light] :is(#panel,#fallback,#toast){
+ --text:#23364c;--a:#61430a;--dim:#3b5171;--line:#96a9c486;--ink:#fff;--paper:#edf4fc;
+ color:var(--text);background:linear-gradient(148deg,#f5fafffa,#e4edf8fa);border-color:#98adc5
+}
+html[data-agw-theme=light] #panel :is(.content,#actions,#quality){color:var(--text);background-color:#e7eff9}
+html[data-agw-theme=light] :is(#panel,#fallback) :is(select,textarea,input:not([type=range]):not([type=checkbox])){
+ color:#223752;background-color:#f8fbff;border-color:#a0b1c5
+}
+html[data-agw-theme=light] #panel #presets [aria-pressed=true]{color:#523a12}
+</style><!--/agw:theme--><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#061219"><meta name="description" content="看星光汇成一棵树，在雪夜里送出一份专属圣诞祝福。">
 <title>雪夜来信 · A Christmas Wish</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./winter.css?v=ac045ec"><script src="./winter.js?v=ac045ec" defer></script>
 <style>
@@ -13,7 +148,7 @@ a.brand small::before{content:"← "}
 </style>
 </head>
 <body>
-<main id="stage" data-phase="gather">
+<main id="stage" data-phase="gather"><!--agw:appbar--><div class="agw-appbar"><button type="button" class="agw-theme-toggle" aria-label="深色模式" aria-pressed="false"><span class="agw-theme-icon" aria-hidden="true"></span><span>深色模式</span></button></div><!--/agw:appbar-->
  <canvas id="sky" aria-hidden="true"></canvas>
  <div class="sr"><h1 id="headline">Merry Christmas</h1><p id="wish">愿今夜的星光，照亮你想去的地方。</p></div>
  <header>

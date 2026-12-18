@@ -1,6 +1,124 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8">
+<meta charset="utf-8"><!--agw:theme--><script data-agw-area="seed-radio" data-agw-version="20261219b">
+/* AGW theme 20261219b · synchronous head bootstrap, no network APIs. */
+(() => {
+  'use strict';
+  const area = document.currentScript?.dataset.agwArea || 'home';
+  const root = document.documentElement;
+  if (root.dataset.agwTheme) return;
+  const key = 'antgwy-theme';
+  const valid = value => value === 'dark' || value === 'light';
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const palettes = {
+    home: ['#F8F7F4', '#16191D'], projects: ['#F8F7F4', '#16191D'],
+    blog: ['#FFFFF0', '#16191D'], note: ['#F8F5EC', '#16191D'],
+    wiki: ['#FFFFFF', '#1E2129'], gallery: ['#F8F7F4', '#16191D'],
+    'seed-radio': ['#F3F2EB', '#0D1A1A'], 'drawdown-arcade': ['#EFF4F3', '#0A1017'],
+    'glimmer-isles': ['#F5F5EA', '#111D19'], 'snowlight-christmas': ['#F0F4FA', '#061219'],
+    'clawd-snowboard': ['#F1FAFF', '#10223B'], 'bahia-city-heat': ['#FFF4DF', '#131A38']
+  };
+  const nativeRoot = new Set(['home','gallery','seed-radio']);
+  const button = '.agw-theme-toggle';
+  function read() {
+    try {
+      const value = localStorage.getItem(key);
+      return valid(value) ? value : null;
+    } catch { return undefined; }
+  }
+  let manual = read();
+  root.dataset.agwArea = area;
+  const bar = document.createElement('meta');
+  bar.name = 'theme-color';
+  bar.dataset.agwThemeColor = '';
+  document.head.prepend(bar);
+
+  function wikiPalette() {
+    const body = document.body;
+    if (area !== 'wiki' || !body) return;
+    const scheme = root.dataset.agwTheme === 'dark' ? 'slate' : 'default';
+    if (body.dataset.mdColorScheme !== scheme) body.dataset.mdColorScheme = scheme;
+  }
+
+  function render() {
+    const theme = manual || (system.matches ? 'dark' : 'light');
+    const changed = root.dataset.agwTheme !== theme;
+    root.dataset.agwTheme = theme;
+    root.style.colorScheme = theme;
+    if (nativeRoot.has(area)) root.dataset.theme = theme;
+    const color = (palettes[area] || palettes.home)[theme === 'dark' ? 1 : 0];
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = color;
+    wikiPalette();
+    for (const el of document.querySelectorAll(button)) el.setAttribute('aria-pressed', String(theme === 'dark'));
+    if (changed) document.dispatchEvent(new CustomEvent('antgwy:theme-change', { detail: theme }));
+  }
+
+  // Material's generated bundle can restore its own palette after the body
+  // appears or after a native media change. The shared preference wins.
+  if (area === 'wiki' && window.MutationObserver) {
+    const paletteObserver = new MutationObserver(wikiPalette);
+    const bodyObserver = new MutationObserver(watchWiki);
+    function watchWiki() {
+      if (!document.body) return;
+      bodyObserver.disconnect();
+      paletteObserver.observe(document.body, { attributes: true, attributeFilter: ['data-md-color-scheme'] });
+      wikiPalette();
+    }
+    bodyObserver.observe(root, { childList: true });
+    watchWiki();
+  }
+
+  render();
+  document.addEventListener('DOMContentLoaded', render, { once:true });
+  document.addEventListener('click', event => {
+    const el = event.target.closest?.(button);
+    if (!el) return;
+    manual = root.dataset.agwTheme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(key, manual); } catch {}
+    render();
+  });
+  const follow = () => { if (!manual) render(); };
+  if (system.addEventListener) system.addEventListener('change', follow);
+  else system.addListener?.(follow);
+  function restore() {
+    const value = read();
+    if (value !== undefined) manual = value;
+    render();
+  }
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    try { if (event.storageArea !== localStorage) return; } catch { return; }
+    restore();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+})();
+</script><style data-agw-version="20261219b">
+/* AGW 20261219b · shared toggle. Native controls are visible only after boot. */
+.agw-theme-toggle{display:none}
+[data-agw-theme] .agw-theme-toggle{
+  display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:6px;
+  box-sizing:border-box;min-inline-size:44px;min-block-size:44px;margin:0;padding:0 10px;
+  border:1px solid transparent;border-radius:8px;background:transparent;color:#c9d1d9;
+  font:500 14px/1 system-ui,sans-serif!important;letter-spacing:normal;white-space:nowrap;
+  text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;touch-action:manipulation
+}
+[data-agw-theme] .agw-theme-toggle:is(:hover,[aria-pressed=true]){border-color:#ffffff22;background:#ffffff0b;color:#fff}
+[data-agw-theme] .agw-theme-toggle:focus-visible{outline:2px solid #58a6ff;outline-offset:-3px}
+.agw-theme-icon{flex:none;inline-size:1.25em;text-align:center}
+.agw-theme-icon::before{content:"☾";color:#c9d1d9}
+[data-agw-theme=light] .agw-theme-icon::before{content:"☀︎";color:#f2c66d}
+@media print{[data-agw-theme] .agw-theme-toggle{display:none}}
+/* Minimal shared control for standalone projects; none of the game engines or authored visuals are recolored. */
+.agw-appbar{display:none}
+[data-agw-theme] .agw-appbar{
+ display:flex;justify-content:flex-end;align-items:center;box-sizing:border-box;
+ min-height:44px;padding-inline:8px max(8px,env(safe-area-inset-right));background:#16191d;color-scheme:dark
+}
+@media print{[data-agw-theme] .agw-appbar{display:none}}
+/* Native palette variables stay authoritative; keep the old independent toggle
+   as a no-shared-script fallback only. */
+html[data-agw-theme] #theme{display:none}
+</style><!--/agw:theme-->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f2eb">
 <link rel="icon" href="data:,">
@@ -132,7 +250,7 @@ main{gap:16px}.panel{padding:16px;border-radius:19px}.deck{min-height:0}.screen{
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 .agw-return{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:5px;font:600 14px/1.35 system-ui,sans-serif;letter-spacing:normal;color:var(--muted);text-decoration:none;white-space:nowrap;touch-action:manipulation}.agw-return:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.25em}.agw-return{margin-top:8px}
 </style>
-<body>
+<body><!--agw:appbar--><div class="agw-appbar"><button type="button" class="agw-theme-toggle" aria-label="深色模式" aria-pressed="false"><span class="agw-theme-icon" aria-hidden="true"></span><span>深色模式</span></button></div><!--/agw:appbar-->
 <div class="frame">
 <header>
 <div class="flex brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><h1>种子电台</h1><small class="small">SEED RADIO</small></div></div>
@@ -658,6 +776,7 @@ function restore(){
 function press(el,v){el.setAttribute('aria-pressed',String(!!v))}
 function title(el,s){el.title=s;el.setAttribute('aria-label',s)}
 function tint(){
+ if(document.documentElement.dataset.agwTheme)return;
  document.documentElement.dataset.theme=theme;$('theme').innerHTML=icon(theme==='dark'?'sun':'moon');
  document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#0d1a1a':'#f3f2eb';
  title($('theme'),theme==='dark'?'切换浅色主题':'切换深色主题')

@@ -1,0 +1,79 @@
+/* AGW 20261219b · shared toggle. Native controls are visible only after boot. */
+.agw-theme-toggle{display:none}
+[data-agw-theme] .agw-theme-toggle{
+  display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:6px;
+  box-sizing:border-box;min-inline-size:44px;min-block-size:44px;margin:0;padding:0 10px;
+  border:1px solid transparent;border-radius:8px;background:transparent;color:#c9d1d9;
+  font:500 14px/1 system-ui,sans-serif!important;letter-spacing:normal;white-space:nowrap;
+  text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;touch-action:manipulation
+}
+[data-agw-theme] .agw-theme-toggle:is(:hover,[aria-pressed=true]){border-color:#ffffff22;background:#ffffff0b;color:#fff}
+[data-agw-theme] .agw-theme-toggle:focus-visible{outline:2px solid #58a6ff;outline-offset:-3px}
+.agw-theme-icon{flex:none;inline-size:1.25em;text-align:center}
+.agw-theme-icon::before{content:"☾";color:#c9d1d9}
+[data-agw-theme=light] .agw-theme-icon::before{content:"☀︎";color:#f2c66d}
+@media print{[data-agw-theme] .agw-theme-toggle{display:none}}
+/* Scope adapters to the published theme actually in use. Original light
+   themes and article-authored syntax highlighting stay in place. */
+html[data-agw-area=projects][data-agw-theme=dark]{
+  --bg:#16191d;--surface:#1e2329;--text:#e7e5df;--muted:#a8b0ba;--accent:#f2c66d
+}
+html[data-agw-area=projects][data-agw-theme=light]{
+  --bg:#f8f7f4;--surface:#fff;--text:#242a31;--muted:#59636f;--accent:#855500
+}
+html:is([data-agw-area=blog],[data-agw-area=note])[data-agw-theme=dark]{
+  --agw-canvas:#16191d;--agw-panel:#222830;--agw-ink:#eae8e2;--agw-muted:#b2bdca;
+  --agw-edge:#424c58;--agw-link:#a0ceff;--agw-warm:#ffcf82
+}
+
+/* Hexo Maupassant: its original style.css declares a light palette only. */
+html[data-agw-area=blog][data-agw-theme=dark] body{background:var(--agw-canvas);color:var(--agw-ink)}
+html[data-agw-area=blog][data-agw-theme=dark] :is(#header,#sidebar,.post-content,.page-navigator,.post-title,#footer,blockquote,table,.post-content h2,.post-content hr){
+  border-color:var(--agw-edge);color:var(--agw-ink)
+}
+html[data-agw-area=blog][data-agw-theme=dark] :is(a:not(.agw a,.agw-up a),.post-content p a,.post-meta a){
+  color:var(--agw-link)
+}
+html[data-agw-area=blog][data-agw-theme=dark] :is(#header .site-name #logo,#header .site-name #logo span,.post .post-title,.post .post-title a){
+  color:var(--agw-ink)
+}
+html[data-agw-area=blog][data-agw-theme=dark] :is(.description,.post-meta,.post-content .caption,.label-title,.category-list-count,#sidebar .widget .widget-title,#sidebar .widget .comments-title){
+  color:var(--agw-muted);border-color:var(--agw-edge)
+}
+html[data-agw-area=blog][data-agw-theme=dark] :is(#sidebar .widget,.page-navigator li a,blockquote,table th,table tr:nth-child(even),input,textarea,select,button.submit){
+  background-color:var(--agw-panel);color:var(--agw-ink);border-color:var(--agw-edge)
+}
+html[data-agw-area=blog][data-agw-theme=dark] #header #nav-menu a.current{
+  color:var(--agw-ink);background:#2b4a52;border-color:#537784
+}
+html[data-agw-area=blog][data-agw-theme=dark] .post-content :not(pre)>code{
+  background:#293644;color:var(--agw-warm);border-color:var(--agw-edge)
+}
+
+/* Hugo Even: existing mobile drawer, TOC, code, archives and article shell. */
+html[data-agw-area=note][data-agw-theme=dark] :is(body,#mobile-panel,#mobile-navbar,.mobile-menu.slideout-menu,.post-toc){
+  background:var(--agw-canvas);color:var(--agw-ink);border-color:var(--agw-edge)
+}
+html[data-agw-area=note][data-agw-theme=dark] :is(.logo,.post-title,.post-title a,.post-content, .post-content h2,.post-content h3,.post-content h4,.archive-post-title,.archive-post-link,.post-toc-title,.post-toc-content a){
+  color:var(--agw-ink);border-color:var(--agw-edge)
+}
+html[data-agw-area=note][data-agw-theme=dark] :is(.post-meta,.post-time,.post-meta a,.post-meta span,.copyright,.post-content .caption){
+  color:var(--agw-muted);border-color:var(--agw-edge)
+}
+html[data-agw-area=note][data-agw-theme=dark] :is(.post-content a,.menu-item-link,.menu-item a,.mobile-menu a,.post-nav a,.read-more-link,.archive a,.pagination a,.post-tags a,.tag-cloud a,.back-to-top,.copyright a){
+  color:var(--agw-link);border-color:var(--agw-edge)
+}
+html[data-agw-area=note][data-agw-theme=dark] :is(.post,.archive,.post-nav,.post-copyright,.post-content hr,td,th,.post-content table){
+  border-color:var(--agw-edge)
+}
+html[data-agw-area=note][data-agw-theme=dark] :is(.post-content blockquote,.post-content table th,.post-content table tr:nth-child(even),.post-copyright, .post-content :not(pre)>code:not(.hljs)){
+  background-color:var(--agw-panel);color:var(--agw-ink);border-color:var(--agw-edge)
+}
+html[data-agw-area=note][data-agw-theme=dark] .mobile-navbar-icon span{background-color:var(--agw-ink)}
+
+/* Native MkDocs Material controls + overlay pages reuse the same native color
+   variables. Hide only the superseded palette form, never search or menus. */
+html[data-agw-area=wiki][data-agw-theme] [data-md-component=palette]{display:none!important}
+html[data-agw-area=wiki][data-agw-theme=dark]{background:#1e2129}
+html[data-agw-area=wiki][data-agw-theme=light]{background:#fff}
+html[data-agw-area=note][data-agw-theme=dark] body:has(#mobile-navbar) .mobile-menu.slideout-menu{background:var(--agw-canvas);color:var(--agw-ink)}

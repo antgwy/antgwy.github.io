@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="utf-8">
+    <meta charset="utf-8"><!--agw:theme--><script data-agw-area="home" src="/agw/theme.js?v=20261219b"></script><link rel="stylesheet" href="/agw/theme.css?v=20261219b"><!--/agw:theme-->
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title translate="no">Wentao Yang's Page</title>
     <meta name="description" content="Wentao Yang (antgwy) 的个人主页：博客、笔记、知识库、项目、图库与联系方式。">
@@ -13,45 +13,7 @@
     <meta name="color-scheme" content="dark light">
     <meta name="theme-color" content="#16191D" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
-    <script id="home-theme-script">
-      (() => {
-        const root = document.documentElement;
-        const systemLight = matchMedia('(prefers-color-scheme: light)');
-        const key = 'antgwy-theme';
-        const colors = document.querySelectorAll('meta[name="theme-color"]');
-        let choice;
-        try {
-          const saved = localStorage.getItem(key);
-          if (saved === 'light' || saved === 'dark') choice = saved;
-        } catch {}
-
-        function syncToggle() {
-          document.getElementById('home-theme-toggle')?.setAttribute(
-            'aria-pressed', root.dataset.theme === 'dark');
-        }
-        function apply() {
-          const next = choice || (systemLight.matches ? 'light' : 'dark');
-          if (root.dataset.theme === next) return;
-          root.dataset.theme = next;
-          for (const meta of colors) meta.content = next === 'dark' ? '#16191D' : '#F8F7F4';
-          syncToggle();
-          document.dispatchEvent(new Event('antgwy:theme-change'));
-        }
-
-        apply();
-        systemLight.addEventListener('change', apply);
-        document.addEventListener('DOMContentLoaded', () => {
-          const toggle = document.getElementById('home-theme-toggle');
-          syncToggle();
-          toggle.addEventListener('click', () => {
-            choice = root.dataset.theme === 'light' ? 'dark' : 'light';
-            try { localStorage.setItem(key, choice); } catch {}
-            apply();
-          });
-        }, { once: true });
-      })();
-    </script>
-    <!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261217a"><!--/agw:css-->
+    <!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261219b"><!--/agw:css-->
     <style>
       :root {
         color-scheme: dark;
@@ -90,48 +52,6 @@
       a { color: var(--accent); text-underline-offset: .2em; }
       :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
       .agw a { height: 44px; }
-      .home-top {
-        display: flex;
-        flex: none;
-        align-items: center;
-        padding-inline-end: 8px;
-        color: #c9d1d9;
-        background: #16191d;
-        color-scheme: dark;
-      }
-      .home-top > .agw { flex: 1 1 auto; min-width: 0; }
-      #home-theme-toggle { display: none; }
-      [data-theme] #home-theme-toggle {
-        display: inline-flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        min-width: 44px;
-        min-height: 44px;
-        padding: 0 10px;
-        border: 1px solid transparent;
-        border-radius: 8px;
-        background: transparent;
-        color: inherit;
-        font: 500 .875rem/1 system-ui, sans-serif;
-        white-space: nowrap;
-        cursor: pointer;
-      }
-      #home-theme-toggle:is(:hover, [aria-pressed="true"]) {
-        border-color: #ffffff22;
-        background: #ffffff0b;
-        color: #fff;
-      }
-      #home-theme-toggle:focus-visible { outline-color: #58a6ff; outline-offset: -3px; }
-      .home-theme-icon { flex: none; inline-size: 1.25em; text-align: center; }
-      .home-theme-icon::before { content: "☾"; color: #c9d1d9; }
-      [data-theme="light"] .home-theme-icon::before { content: "☀︎"; color: #f2c66d; }
-      @media (max-width: 600px) {
-        .home-top { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; }
-        #home-theme-toggle { justify-self: end; margin-inline-end: 8px; }
-      }
-      @media print { .home-top { display: none; } }
       .skip { position: absolute; z-index: 1; inset: 4px auto auto 8px; padding: 10px 16px; background: var(--surface); transform: translateY(-150%); }
       .skip:focus { transform: none; }
       .handle { color: var(--accent); font: 600 .875rem ui-monospace, monospace; }
@@ -213,12 +133,7 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
   </head>
   <body>
     <a class="skip" href="#main">跳到主要内容</a>
-    <header class="home-top">
-      <!--agw:top--><nav class="agw" translate="no" aria-label="全站导航"><a class="agw-brand" translate="no" href="/">antgwy.top</a><a href="/" aria-current="page">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/">项目</a><a href="/gallery/">图库</a></nav><!--/agw:top-->
-      <button type="button" id="home-theme-toggle" aria-label="深色模式" aria-pressed="true">
-        <span class="home-theme-icon" aria-hidden="true"></span><span>深色模式</span>
-      </button>
-    </header>
+    <!--agw:top--><nav class="agw" translate="no" aria-label="全站导航"><a class="agw-brand" translate="no" href="/">antgwy.top</a><a href="/" aria-current="page">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/">项目</a><a href="/gallery/">图库</a><button type="button" class="agw-theme-toggle" aria-label="深色模式" aria-pressed="false"><span class="agw-theme-icon" aria-hidden="true"></span><span>深色模式</span></button></nav><!--/agw:top-->
     <main id="main" tabindex="-1">
       <header class="hero">
         <div>

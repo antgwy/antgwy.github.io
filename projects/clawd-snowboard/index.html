@@ -1,5 +1,127 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="theme-color" content="#122a4e"><link rel="icon" href="data:,"><title>Clawd 极光圣诞滑雪</title><style>
+<html lang="zh-CN"><head><meta charset="utf-8"><!--agw:theme--><script data-agw-area="clawd-snowboard" data-agw-version="20261219b">
+/* AGW theme 20261219b · synchronous head bootstrap, no network APIs. */
+(() => {
+  'use strict';
+  const area = document.currentScript?.dataset.agwArea || 'home';
+  const root = document.documentElement;
+  if (root.dataset.agwTheme) return;
+  const key = 'antgwy-theme';
+  const valid = value => value === 'dark' || value === 'light';
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const palettes = {
+    home: ['#F8F7F4', '#16191D'], projects: ['#F8F7F4', '#16191D'],
+    blog: ['#FFFFF0', '#16191D'], note: ['#F8F5EC', '#16191D'],
+    wiki: ['#FFFFFF', '#1E2129'], gallery: ['#F8F7F4', '#16191D'],
+    'seed-radio': ['#F3F2EB', '#0D1A1A'], 'drawdown-arcade': ['#EFF4F3', '#0A1017'],
+    'glimmer-isles': ['#F5F5EA', '#111D19'], 'snowlight-christmas': ['#F0F4FA', '#061219'],
+    'clawd-snowboard': ['#F1FAFF', '#10223B'], 'bahia-city-heat': ['#FFF4DF', '#131A38']
+  };
+  const nativeRoot = new Set(['home','gallery','seed-radio']);
+  const button = '.agw-theme-toggle';
+  function read() {
+    try {
+      const value = localStorage.getItem(key);
+      return valid(value) ? value : null;
+    } catch { return undefined; }
+  }
+  let manual = read();
+  root.dataset.agwArea = area;
+  const bar = document.createElement('meta');
+  bar.name = 'theme-color';
+  bar.dataset.agwThemeColor = '';
+  document.head.prepend(bar);
+
+  function wikiPalette() {
+    const body = document.body;
+    if (area !== 'wiki' || !body) return;
+    const scheme = root.dataset.agwTheme === 'dark' ? 'slate' : 'default';
+    if (body.dataset.mdColorScheme !== scheme) body.dataset.mdColorScheme = scheme;
+  }
+
+  function render() {
+    const theme = manual || (system.matches ? 'dark' : 'light');
+    const changed = root.dataset.agwTheme !== theme;
+    root.dataset.agwTheme = theme;
+    root.style.colorScheme = theme;
+    if (nativeRoot.has(area)) root.dataset.theme = theme;
+    const color = (palettes[area] || palettes.home)[theme === 'dark' ? 1 : 0];
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = color;
+    wikiPalette();
+    for (const el of document.querySelectorAll(button)) el.setAttribute('aria-pressed', String(theme === 'dark'));
+    if (changed) document.dispatchEvent(new CustomEvent('antgwy:theme-change', { detail: theme }));
+  }
+
+  // Material's generated bundle can restore its own palette after the body
+  // appears or after a native media change. The shared preference wins.
+  if (area === 'wiki' && window.MutationObserver) {
+    const paletteObserver = new MutationObserver(wikiPalette);
+    const bodyObserver = new MutationObserver(watchWiki);
+    function watchWiki() {
+      if (!document.body) return;
+      bodyObserver.disconnect();
+      paletteObserver.observe(document.body, { attributes: true, attributeFilter: ['data-md-color-scheme'] });
+      wikiPalette();
+    }
+    bodyObserver.observe(root, { childList: true });
+    watchWiki();
+  }
+
+  render();
+  document.addEventListener('DOMContentLoaded', render, { once:true });
+  document.addEventListener('click', event => {
+    const el = event.target.closest?.(button);
+    if (!el) return;
+    manual = root.dataset.agwTheme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(key, manual); } catch {}
+    render();
+  });
+  const follow = () => { if (!manual) render(); };
+  if (system.addEventListener) system.addEventListener('change', follow);
+  else system.addListener?.(follow);
+  function restore() {
+    const value = read();
+    if (value !== undefined) manual = value;
+    render();
+  }
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    try { if (event.storageArea !== localStorage) return; } catch { return; }
+    restore();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+})();
+</script><style data-agw-version="20261219b">
+/* AGW 20261219b · shared toggle. Native controls are visible only after boot. */
+.agw-theme-toggle{display:none}
+[data-agw-theme] .agw-theme-toggle{
+  display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:6px;
+  box-sizing:border-box;min-inline-size:44px;min-block-size:44px;margin:0;padding:0 10px;
+  border:1px solid transparent;border-radius:8px;background:transparent;color:#c9d1d9;
+  font:500 14px/1 system-ui,sans-serif!important;letter-spacing:normal;white-space:nowrap;
+  text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;touch-action:manipulation
+}
+[data-agw-theme] .agw-theme-toggle:is(:hover,[aria-pressed=true]){border-color:#ffffff22;background:#ffffff0b;color:#fff}
+[data-agw-theme] .agw-theme-toggle:focus-visible{outline:2px solid #58a6ff;outline-offset:-3px}
+.agw-theme-icon{flex:none;inline-size:1.25em;text-align:center}
+.agw-theme-icon::before{content:"☾";color:#c9d1d9}
+[data-agw-theme=light] .agw-theme-icon::before{content:"☀︎";color:#f2c66d}
+@media print{[data-agw-theme] .agw-theme-toggle{display:none}}
+/* Minimal shared control for standalone projects; none of the game engines or authored visuals are recolored. */
+.agw-appbar{display:none}
+[data-agw-theme] .agw-appbar{
+ display:flex;justify-content:flex-end;align-items:center;box-sizing:border-box;
+ min-height:44px;padding-inline:8px max(8px,env(safe-area-inset-right));background:#16191d;color-scheme:dark
+}
+@media print{[data-agw-theme] .agw-appbar{display:none}}
+html[data-agw-theme] .agw-appbar{display:none;position:fixed;z-index:100;right:max(62px,calc(env(safe-area-inset-right) + 56px));top:max(8px,env(safe-area-inset-top));padding-inline:4px;border-radius:10px;background:#15283ef2}
+html[data-agw-theme] body:has(#welcome:not([hidden]),#freeze:not([hidden]),#fallback:not([hidden]))>.agw-appbar{display:flex}
+html[data-agw-theme=light] #alpine :is(.ticket,.destination,.keys,.sticker){
+ background:#edf8ff;color:#184265;text-shadow:none;border-color:#769eb9
+}
+html[data-agw-theme=light] #alpine :is(.ticket button,.ticket select,.ticket input){color:#204662;background-color:#d6ebf8;border-color:#6490ad}
+html[data-agw-theme=light] #fallback{background:#eaf6fc;color:#18456a}
+</style><!--/agw:theme--><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="theme-color" content="#122a4e"><link rel="icon" href="data:,"><title>Clawd 极光圣诞滑雪</title><style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;overscroll-behavior:none;overflow:hidden;background:#82c3e9;color:#fff;font-family:system-ui,sans-serif;touch-action:none}#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#fallback{position:fixed;inset:0;z-index:10;background:linear-gradient(158deg,#133554,#045476);padding:16vh 9vw}#fallback p{line-height:1.75}#fallback a{background:#ffde78;color:#164262;padding:18px 26px;display:inline-block;border-radius:32px;text-decoration:none}#cpuNotice{position:fixed;top:max(env(safe-area-inset-top),8px);left:50%;transform:translateX(-50%);white-space:nowrap;z-index:7;color:white;background:#122e51a6;font:11px/1.5 system-ui;padding:5px 13px;border-radius:20px;pointer-events:none;animation:fade 5.2s forwards}@keyframes fade{80%{opacity:1}to{opacity:0}}
 .agw-return{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:5px;font:600 14px/1.35 system-ui,sans-serif;letter-spacing:normal;color:inherit;text-decoration:none;white-space:nowrap;touch-action:manipulation}.agw-return:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.25em}
 #alpine .agw-return{pointer-events:auto;min-height:56px;min-width:56px;padding-inline:13px}
@@ -9,7 +131,7 @@
 #fallback{overflow:auto}#fallback a.agw-return{margin-top:8px;background:transparent;color:inherit}
 
 </style></head>
-<body><canvas id="scene" aria-label="Clawd 极光圣诞滑雪，三维雪道"></canvas><div id="fallback" hidden><h1>雪道暂时封闭</h1><p>浏览器无法启动三维画面。请开启硬件加速，或用最新版浏览器重新打开。</p><a href="">重新连接雪道</a> <a class="agw-return" href="/projects/" translate="no">← 返回项目</a></div>
+<body><!--agw:appbar--><div class="agw-appbar"><button type="button" class="agw-theme-toggle" aria-label="深色模式" aria-pressed="false"><span class="agw-theme-icon" aria-hidden="true"></span><span>深色模式</span></button></div><!--/agw:appbar--><canvas id="scene" aria-label="Clawd 极光圣诞滑雪，三维雪道"></canvas><div id="fallback" hidden><h1>雪道暂时封闭</h1><p>浏览器无法启动三维画面。请开启硬件加速，或用最新版浏览器重新打开。</p><a href="">重新连接雪道</a> <a class="agw-return" href="/projects/" translate="no">← 返回项目</a></div>
 <script>
 'use strict';
 (()=>{
