@@ -380,7 +380,7 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
   '(prefers-contrast: more)', 'print'].map(q => matchMedia(q));
  const low = (navigator.hardwareConcurrency || 4) <= 2 ||
   (navigator.deviceMemory || 4) <= 2;
- const pitch = 22, interval = 84, waveSpeed = .00055;
+ const pitch = 22, interval = 84, waveSpeed = .0016;
  const staticAt = 4500, wavePeriod = 2 * Math.PI / waveSpeed;
  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789{}[]<>/;:+';
  const rare = 'λΣネカ';
