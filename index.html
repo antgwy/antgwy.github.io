@@ -13,6 +13,44 @@
     <meta name="color-scheme" content="dark light">
     <meta name="theme-color" content="#16191D" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
+    <script id="home-theme-script">
+      (() => {
+        const root = document.documentElement;
+        const systemLight = matchMedia('(prefers-color-scheme: light)');
+        const key = 'antgwy-theme';
+        const colors = document.querySelectorAll('meta[name="theme-color"]');
+        let choice;
+        try {
+          const saved = localStorage.getItem(key);
+          if (saved === 'light' || saved === 'dark') choice = saved;
+        } catch {}
+
+        function syncToggle() {
+          document.getElementById('home-theme-toggle')?.setAttribute(
+            'aria-pressed', root.dataset.theme === 'dark');
+        }
+        function apply() {
+          const next = choice || (systemLight.matches ? 'light' : 'dark');
+          if (root.dataset.theme === next) return;
+          root.dataset.theme = next;
+          for (const meta of colors) meta.content = next === 'dark' ? '#16191D' : '#F8F7F4';
+          syncToggle();
+          document.dispatchEvent(new Event('antgwy:theme-change'));
+        }
+
+        apply();
+        systemLight.addEventListener('change', apply);
+        document.addEventListener('DOMContentLoaded', () => {
+          const toggle = document.getElementById('home-theme-toggle');
+          syncToggle();
+          toggle.addEventListener('click', () => {
+            choice = root.dataset.theme === 'light' ? 'dark' : 'light';
+            try { localStorage.setItem(key, choice); } catch {}
+            apply();
+          });
+        }, { once: true });
+      })();
+    </script>
     <!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261217a"><!--/agw:css-->
     <style>
       :root {
@@ -24,8 +62,16 @@
         --accent: #F2C66D;
         --line: color-mix(in srgb, var(--muted) 24%, transparent);
       }
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --bg: #F8F7F4;
+        --surface: #FFFFFF;
+        --text: #242A31;
+        --muted: #59636F;
+        --accent: #855500;
+      }
       @media (prefers-color-scheme: light) {
-        :root {
+        :root:not([data-theme]) {
           color-scheme: light;
           --bg: #F8F7F4;
           --surface: #FFFFFF;
@@ -44,6 +90,48 @@
       a { color: var(--accent); text-underline-offset: .2em; }
       :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
       .agw a { height: 44px; }
+      .home-top {
+        display: flex;
+        flex: none;
+        align-items: center;
+        padding-inline-end: 8px;
+        color: #c9d1d9;
+        background: #16191d;
+        color-scheme: dark;
+      }
+      .home-top > .agw { flex: 1 1 auto; min-width: 0; }
+      #home-theme-toggle { display: none; }
+      [data-theme] #home-theme-toggle {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 10px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        color: inherit;
+        font: 500 .875rem/1 system-ui, sans-serif;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      #home-theme-toggle:is(:hover, [aria-pressed="true"]) {
+        border-color: #ffffff22;
+        background: #ffffff0b;
+        color: #fff;
+      }
+      #home-theme-toggle:focus-visible { outline-color: #58a6ff; outline-offset: -3px; }
+      .home-theme-icon { flex: none; inline-size: 1.25em; text-align: center; }
+      .home-theme-icon::before { content: "☾"; color: #c9d1d9; }
+      [data-theme="light"] .home-theme-icon::before { content: "☀︎"; color: #f2c66d; }
+      @media (max-width: 600px) {
+        .home-top { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; }
+        #home-theme-toggle { justify-self: end; margin-inline-end: 8px; }
+      }
+      @media print { .home-top { display: none; } }
       .skip { position: absolute; z-index: 1; inset: 4px auto auto 8px; padding: 10px 16px; background: var(--surface); transform: translateY(-150%); }
       .skip:focus { transform: none; }
       .handle { color: var(--accent); font: 600 .875rem ui-monospace, monospace; }
@@ -125,7 +213,12 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
   </head>
   <body>
     <a class="skip" href="#main">跳到主要内容</a>
-    <!--agw:top--><nav class="agw" translate="no" aria-label="全站导航"><a class="agw-brand" translate="no" href="/">antgwy.top</a><a href="/" aria-current="page">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/">项目</a><a href="/gallery/">图库</a></nav><!--/agw:top-->
+    <header class="home-top">
+      <!--agw:top--><nav class="agw" translate="no" aria-label="全站导航"><a class="agw-brand" translate="no" href="/">antgwy.top</a><a href="/" aria-current="page">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/">项目</a><a href="/gallery/">图库</a></nav><!--/agw:top-->
+      <button type="button" id="home-theme-toggle" aria-label="深色模式" aria-pressed="true">
+        <span class="home-theme-icon" aria-hidden="true"></span><span>深色模式</span>
+      </button>
+    </header>
     <main id="main" tabindex="-1">
       <header class="hero">
         <div>
@@ -182,7 +275,6 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
         if (!ctx) return;
 
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-        const theme = matchMedia('(prefers-color-scheme: light)');
         const desktop = matchMedia('(min-width: 640px)');
         const low = (navigator.hardwareConcurrency || 4) <= 2 ||
           (navigator.deviceMemory || 4) <= 2;
@@ -271,7 +363,7 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
           refresh();
           sync();
         });
-        theme.addEventListener('change', refresh);
+        document.addEventListener('antgwy:theme-change', refresh);
         window.addEventListener('resize', refresh);
         new IntersectionObserver(([entry]) => {
           visible = entry.isIntersecting;
@@ -284,12 +376,12 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
 (() => {
  const main = document.querySelector('#main');
  const wide = matchMedia('(min-width: 1120px)');
- const light = matchMedia('(prefers-color-scheme: light)');
  const blocked = ['(prefers-reduced-motion: reduce)', '(forced-colors: active)',
   '(prefers-contrast: more)', 'print'].map(q => matchMedia(q));
  const low = (navigator.hardwareConcurrency || 4) <= 2 ||
   (navigator.deviceMemory || 4) <= 2;
- const span = 4500, pitch = 22, interval = 84;
+ const pitch = 22, interval = 84, waveSpeed = .00055;
+ const staticAt = 4500, wavePeriod = 2 * Math.PI / waveSpeed;
  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789{}[]<>/;:+';
  const rare = 'λΣネカ';
  const palettes = {
@@ -330,7 +422,7 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
  }
 
  function time(now) {
-  return Math.min(span, spent + (start === null ? 0 : now - start));
+  return (spent + (start === null ? 0 : now - start)) % wavePeriod;
  }
  function paint(ms) {
   const [width, height, ratio] = size;
@@ -346,7 +438,7 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
    });
   }
   const {ink, base, peak} = palette;
-  const strength = 1 - .25 * Math.max(0, (ms - 3700) / 800);
+  const strength = low ? .75 : 1;
   for (const { ctx, glyphs } of sides) {
    ctx.clearRect(0, 0, w, h);
    ctx.font = '12px ui-monospace, monospace';
@@ -354,7 +446,7 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
    ctx.textBaseline = 'middle';
    ctx.fillStyle = ink;
    for (const [x, y, ch, phase] of glyphs) {
-    const wave = .5 + .5 * Math.cos(y / 30 - ms * .00055 + phase);
+    const wave = .5 + .5 * Math.cos(y / 30 - ms * waveSpeed + phase);
     ctx.globalAlpha = base + (peak - base) * wave ** 3 * strength;
     ctx.fillText(ch, x, y);
    }
@@ -371,25 +463,20 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
  function pump() {
   if (!sides[0]?.canvas.isConnected || !seen || document.hidden) return park();
   const now = performance.now();
-  if (!low && spent < span && start === null) start = now;
-  const t = time(now);
-  if (t >= span) { spent = span; start = null; }
-  const moving = start !== null;
-  if (!moving && !dirty) return park();
+  if (!low && start === null) start = now;
+  if (low && !dirty) return;
 
-  // All draws, including a final static update, share one monotonic clock.
+  // Draw on the same monotonic gate, including after a theme or resize update.
   if (now - last >= interval) {
    clearTimeout(timer);
    timer = 0;
-   paint(low ? span : t);
+   paint(low ? staticAt : time(now));
   }
-  if (timer || (!moving && !dirty)) return;
-  const next = performance.now();
-  const wait = Math.max(0, last + interval - next);
+  if (timer || (low && !dirty)) return;
   timer = setTimeout(() => {
    timer = 0;
    pump();
-  }, moving ? Math.min(wait, span - time(next)) : wait);
+  }, Math.max(0, last + interval - performance.now()));
  }
  function off() {
   park();
@@ -422,7 +509,7 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
    dirty = true;
   }
   for (const {canvas} of sides) if (!canvas.isConnected) main.append(canvas);
-  const nextPalette = light.matches ? palettes.light : palettes.dark;
+  const nextPalette = palettes[document.documentElement.dataset.theme] || palettes.dark;
   if (palette !== nextPalette) { palette = nextPalette; dirty = true; }
   pump();
  }
@@ -437,7 +524,8 @@ mask-image: linear-gradient(to right, transparent, #000 88px);
     break;
    }
   }).observe(main);
-  for (const q of [wide, light, ...blocked]) q.addEventListener('change', layout);
+  for (const q of [wide, ...blocked]) q.addEventListener('change', layout);
+  document.addEventListener('antgwy:theme-change', layout);
   addEventListener('resize', layout, { passive: true });
   document.addEventListener('visibilitychange', layout);
   layout();
