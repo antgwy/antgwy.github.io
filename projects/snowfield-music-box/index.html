@@ -133,8 +133,8 @@ html[data-agw-theme=light] #cityPause :is(.topBand,.summaryBar>div,.atlas,.mapBr
 }
 html[data-agw-theme=light] #cityPause :is(.mapGuide,.summaryBar span,.smallBrand,.muted,.micro,.sea,.sun){color:#284664}
 html[data-agw-theme] body>.agw-appbar{display:flex;top:64px}</style><!--/agw:theme--><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101826"><meta name="description" content="上弦，一座北国雪夜里的音乐盒便会开始转动。">
-<link rel="icon" href="data:,"><title>雪原发条 · 雪夜音乐盒</title><style>:root{color-scheme:dark;--ink:#f2e9d6;--mute:#a9b5c0;--rule:#465669;--night:#101826;--panel:#1a2637;--brass:#e0b984;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+<meta name="theme-color" content="#101826"><meta name="description" content="点亮北海道雪夜车站，听琴声，看晚班列车穿过雪线。">
+<link rel="icon" href="data:,"><title>雪原发条 · 北国雪夜车站</title><style>:root{color-scheme:dark;--ink:#f2e9d6;--mute:#a9b5c0;--rule:#465669;--night:#101826;--panel:#1a2637;--brass:#e0b984;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;min-height:100%;background:#111a29;color:var(--ink)}
 body{padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
 .frame{max-width:1536px;margin:auto;min-height:100vh;display:flex;flex-direction:column}
@@ -207,23 +207,26 @@ footer{display:none}
  .panel{grid-template-columns:minmax(140px,1fr) minmax(160px,1fr);padding:3px 8px}
  .hud-bot{bottom:58px}.mast .identity h1{font-size:1.28rem}
 }
+/* Keep both native theme controls and the station label legible. */
+.hud-top span:nth-child(2){margin-top:22px}
+@media(max-width:720px){.hud-top{flex-direction:column;gap:4px}.hud-top span:nth-child(2){margin-top:0}}
 </style></head>
 <body><div class="frame">
-<header class="mast"><div class="identity"><svg viewBox="0 0 45 45" aria-hidden="true"><path d="M22.5 5v35M7 14l31 17M7 31l31-17M18 8l4.5 5L27 8M18 37l4.5-5 4.5 5M9 18l6-.1-1-6M36 27l-6 .1 1 6M14 33l1-6-6-.1M31 12l-1 6 6 .1"/></svg><div><p class="kicker">SNOWFIELD MUSIC BOX</p><h1>雪原发条</h1></div></div><p class="dek">风掠过北国雪原。<br>留在木匣里的，只有发条与乐声。</p><div class="right"><button id="sound" aria-label="静音" aria-pressed="false" type="button">♫ <span>声音开</span></button></div></header>
+<header class="mast"><div class="identity"><svg viewBox="0 0 45 45" aria-hidden="true"><path d="M22.5 5v35M7 14l31 17M7 31l31-17M18 8l4.5 5L27 8M18 37l4.5-5 4.5 5M9 18l6-.1-1-6M36 27l-6 .1 1 6M14 33l1-6-6-.1M31 12l-1 6 6 .1"/></svg><div><p class="kicker">SNOWFIELD STATION</p><h1>雪原发条</h1></div></div><p class="dek">北海道雪线尽头，还有一盏等车的灯。<br>让夜曲陪晚班列车穿过雪原。</p><div class="right"><button id="sound" aria-label="静音" aria-pressed="false" type="button">♫ <span>声音开</span></button></div></header>
 <main>
-<section id="stage" aria-label="可转动的雪夜机械音乐盒">
- <canvas id="world" tabindex="0" aria-label="机械音乐盒。方向键旋转，正负号缩放，W 给发条上弦，1 至 3 切换视角。"></canvas>
+<section id="stage" aria-label="可转动观赏的北海道雪夜车站">
+ <canvas id="world" tabindex="0" aria-label="雪夜车站。方向键旋转，正负号缩放，W 点亮站房，1 至 3 切换视角。"></canvas>
  <div class="hud-top"><span id="view-status">01 · 全景</span><span>北国雪夜 <i> / </i> 雪线</span></div>
- <div class="markers" aria-hidden="true"><span data-tag="0">发条钥匙</span><span data-tag="1">黄铜针筒</span><span data-tag="2">梳齿</span></div>
- <div class="hud-bot"><div class="caption"><p class="kicker" id="phase">等待上弦</p><h2>雪站灯影</h2><p id="caption-copy">给发条上弦，看列车从雪线经过。</p></div><div class="zooms"><button id="out" aria-label="拉远">−</button><button id="in" aria-label="拉近">+</button></div></div>
- <p class="fallback" id="fallback" hidden>此浏览器无法绘制音乐盒画面。仍可用下方按钮听原创音乐。</p>
- <noscript><p class="fallback">开启 JavaScript 后可以观察发条与针筒的运动。</p></noscript>
+ <div class="markers" aria-hidden="true"><span data-station-hint hidden>点亮站房</span></div>
+ <div class="hud-bot"><div class="caption"><p class="kicker" id="phase">等待点亮</p><h2>雪站灯影</h2><p id="caption-copy">点亮站房，等晚班列车经过。</p></div><div class="zooms"><button id="out" aria-label="拉远">−</button><button id="in" aria-label="拉近">+</button></div></div>
+ <p class="fallback" id="fallback" hidden>此浏览器无法绘制车站画面。仍可用下方按钮听原创音乐。</p>
+ <noscript><p class="fallback">开启 JavaScript 后可以观察雪夜车站与晚班列车。</p></noscript>
 </section>
-<section class="panel" aria-label="音乐盒控制">
- <div class="power"><button type="button" id="wind"><span aria-hidden="true">⟳</span> <strong>上弦播放</strong></button><button id="pause" aria-label="暂停或继续音乐盒" aria-pressed="false" type="button">暂停</button><div class="spring" role="progressbar" aria-label="发条余量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><small>发条余量 <b id="power">0%</b></small><i><u></u></i></div></div>
- <div class="setup"><div class="views" role="group" aria-label="观察视角"><button data-view="0" aria-pressed="true">全景</button><button data-view="1" aria-pressed="false">发条</button><button data-view="2" aria-pressed="false">针筒</button></div><label class="volume">音量 <output id="volume-text" for="volume">70%</output><input type="range" id="volume" aria-label="音量" min="0" max="100" value="70"></label></div>
+<section class="panel" aria-label="车站夜曲控制">
+ <div class="power"><button type="button" id="wind"><span aria-hidden="true">⟳</span> <strong>点亮站房</strong></button><button id="pause" aria-label="暂停或继续夜曲" aria-pressed="false" type="button">暂停</button><div class="spring" role="progressbar" aria-label="本轮演奏进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><small>本轮进度 <b id="power">0%</b></small><i><u></u></i></div></div>
+ <div class="setup"><div class="views" role="group" aria-label="观察视角"><button data-view="0" aria-pressed="true">全景</button><button data-view="1" aria-pressed="false">站房</button><button data-view="2" aria-pressed="false">钟楼</button></div><label class="volume">音量 <output id="volume-text" for="volume">70%</output><input type="range" id="volume" aria-label="音量" min="0" max="100" value="70"></label></div>
 </section>
-</main><footer><span>黄铜针筒 · 钢质梳齿</span><span>拖动画面旋转；也可用 ＋／－ 看细部</span></footer>
+</main><footer><span>雪线站 · 晚班列车</span><span>拖动画面旋转；也可用 ＋／－ 看细部</span></footer>
 <p class="sr" id="announce" aria-live="polite"></p></div><script>/* Original keyboard studies for 雪站灯影. Reference used only for meter, harmony and aggregate texture. */
 function blockPiano(seed=null,density=55,complexity=40){
  const chord=[
@@ -488,21 +491,9 @@ function tree(x,z,scale){
  frustum(x,z,1.53*scale,2.54*scale,.58*scale,.055*scale,B.moss2,7);
 }
 
-/* Sewn-in snowy scene and a truly rotating cylinder with a fixed-contact comb. */
+/* The scene uses the same public soundtrack as the original release. */
 const score=RainScore;
-const design={cy:2.06,cz:-.06,r:1.10,contact:.91,ax:-4.75,gears:[
- {y:2.06,z:-.06,r:1.07,teeth:20}, {y:1.25,z:1.49,r:.68,teeth:13}, {y:1.39,z:2.70,r:.55,teeth:10}
-]};
-const slotY=design.cy+(design.r+.135)*Math.cos(design.contact);
-const slotZ=design.cz+(design.r+.135)*Math.sin(design.contact);
-const keySet=[...new Set(score.grid.flat().filter(e=>e.k==='piano'||e.k==='lead').map(e=>e.p))].sort((a,b)=>a-b);
-const keys=keySet.map((pitch,i)=>({pitch,x:mix(-3.91,3.91,i/(keySet.length-1)),hit:-200,n:i}));
-const byPitch=new Map(keys.map(k=>[k.pitch,k]));
-const pins=score.grid.flatMap((a,step)=>a.filter(e=>e.k==='piano'||e.k==='lead').map(e=>({step,key:byPitch.get(e.p)})));
-const edge=[[-10.6,-5.85],[-8.57,-8.05],[7.2,-8.05],[10.13,-6.14],[10.82,4.67],[8.12,7.11],[-8.28,7.11],[-10.74,4.53]];
-const trim=(s)=>edge.map(([x,z])=>[x*s,z*s]);
 const trails=[[-8.2,-6.75],[7.4,-5.9],[9.45,-3.4],[-8.77,-2.7],[8.18,4.0]];
-const sceneSlots=[[-7.88,1.6,2.69],[.15,3.30,-.06],[.37,2.98,2.46]];
 const snowRand=stream(190622), scenery=stream(904151);
 const stars=Array.from({length:51},()=>[scenery(),scenery()*.47,scenery(),scenery()]);
 const snow=Array.from({length:128},()=>({x:snowRand(),y:snowRand(),v:.034+snowRand()*.12,r:.55+snowRand()*1.25,p:snowRand()*TAU,a:.14+snowRand()*.53}));
@@ -576,54 +567,150 @@ function snowfieldFences(){
  paintLayer=old;
 }
 
-function baseWorld(){
- const M=materials;
- paintLayer=-4;
- const plinth=[
-  [.97,-1.95,-1.62,'#26303e','#233043'],[1.03,-1.62,-1.37,'#8f6b52','#8c6755'],
-  [1.025,-1.37,-.46,'#45404a','#6a4f4d'],[1.055,-.46,-.24,'#c39970','#a58060'],
-  [1.077,-.24,-.15,'#cab18b','#927057'],[1.03,-.15,.04,'#e1e5e3','#c5cfd5']
- ];
- for(let i=0;i<plinth.length;i++){
-  const [s,ya,yb,top,side]=plinth[i];
-  const outer=trim(s), next=plinth[i+1]?.[0];
-  collar(outer,ya,yb,top,side,false);
-  if(next&&next<s){
-   const inner=trim(next);
-   for(let j=0;j<outer.length;j++){const k=(j+1)%outer.length;deck([outer[j],outer[k],inner[k],inner[j]],yb,top);}
+/* A timber station, built as complete geometry from all four sides. */
+const warmPanes=[], clockFaces=[], nameBoards=[], chimneyTop=[2.92,4.87,-.95];
+const stationDoor=[.27,1.12,2.50];
+const clockCenter=[-2.37,4.42,.84];
+function planePoint(axis,fixed,u,y){
+ return axis==='z'?[u,y,fixed]:[fixed,y,u];
+}
+function plane(axis,fixed,sign,x0,x1,y0,y1,color){
+ const n=axis==='z'?[0,0,sign]:[sign,0,0];
+ face([[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([u,y])=>planePoint(axis,fixed,u,y)),color,...n);
+}
+function wallTrim(x0,x1,z0,z1,a,b,col){
+ for(const [side,z] of [[-1,z0-.009],[1,z1+.009]])plane('z',z,side,x0,x1,a,b,col);
+ for(const [side,x] of [[-1,x0-.009],[1,x1+.009]])plane('x',x,side,z0,z1,a,b,col);
+}
+function timberRoof(x0,x1,zr,z0,z1,y,up,trim,shade){
+ const rise=y+up,d0=zr-z0,d1=z1-zr;
+ const graded=(n,d)=>[0,d/Math.hypot(n,d),n/Math.hypot(n,d)];
+ for(const [k,h,front,back] of [[0,0,shade,trim],[1,.068,'#deebf1','#a8c6db']]){
+  const yb=y+h,yr=rise+h;
+  face([[x0,yb,z0],[x1,yb,z0],[x1,yr,zr],[x0,yr,zr]],back,...graded(-up,d0));
+  face([[x0,yr,zr],[x1,yr,zr],[x1,yb,z1],[x0,yb,z1]],front,...graded(up,d1));
+ }
+ // Continuous gable ends and overhanging slate, never interior openings.
+ for(const [sign,x] of [[-1,x0+.10],[1,x1-.10]]){
+  face([[x,y,z0+.05],[x,y,z1-.05],[x,rise,zr]],trim,sign,0,0);
+ }
+ for(const z of [z0,z1])beam(x0,z,x1,z,y-.037,.12,.068,shade,'#536479');
+ beam(x0-.025,zr,x1+.025,zr,rise+.047,.10,.040,'#cfdfeb','#97b4ca');
+}
+function slottedWindow(axis,fixed,sign,u,y,w,h,role,style='line'){
+ const off=(a,d)=>a+sign*d,p=(a,b,d)=>planePoint(axis,off(fixed,d),a,b);
+ // Dark reveal outside the sash gives a real opening rather than a dot on the facade.
+ const col=role==='door'?'#594b48':'#394957';
+ plane(axis,off(fixed,.017),sign,u-w*.58,u+w*.58,y-h*.57,y+h*.55,'#354554');
+ plane(axis,off(fixed,.027),sign,u-w*.52,u+w*.52,y-h*.51,y+h*.50,'#c4b5a0');
+ plane(axis,off(fixed,.037),sign,u-w*.46,u+w*.46,y-h*.45,y+h*.43,col);
+ const nx=axis==='x'?sign:0,nz=axis==='z'?sign:0;
+ const split=role==='door'?2:style==='single'?1:2;
+ for(let i=0;i<split;i++){
+  const d=w*.87/split,a=u-w*.435+i*d+.019,b=u-w*.435+(i+1)*d-.019;
+  const ys=role==='door'?[[y+h*.035,y+h*.394]]:[[y-h*.399,y-h*.039],[y+h*.014,y+h*.385]];
+  for(const [l,q] of ys){
+   plane(axis,off(fixed,.048),sign,a,b,l,q,role==='door'?'#c29861':'#a98458');
+   warmPanes.push({v:[p(a,l,.054),p(b,l,.054),p(b,q,.054),p(a,q,.054)],axis,nx,nz,
+    center:p((a+b)*.5,(l+q)*.5,.057),group:(warmPanes.length+Math.round(u*3)+70)%7,door:role==='door'});
   }
  }
- paintLayer=-3;
- deck(trim(1.03),.04,'#e1e5e3');
- paintLayer=-2;
- box(0,.045,.12,14.63,.14,7.99,'#8191a0','#607184');
- box(0,.186,.16,14.74,.14,7.10,'#654c46','#574449');
- box(0,.322,.15,14.18,.10,6.79,'#4b4144','#b48260');
- for(let j=0;j<12;j++)deck(rect(-6.36+j*1.15,.16,.024,6.7),.424,'#6b584d');
- for(const [x,z,w,l] of [[-8.24,-2.3,2.68,3.6],[6.92,-5.63,4.38,3.1],[-6.79,5.65,4.70,2.1],[7.95,4.55,3.4,3.5]]){
-  deck(ring(x,z,1.0,16).map(([a,b])=>[x+(a-x)*w*.53,z+(b-z)*l*.47]),.053,'#c7d6de');
+ if(axis==='z')box(u,y-h*.50,fixed+sign*.085,w*1.17,.071,.18,'#ccb997','#81715d');
+ else box(fixed+sign*.085,y-h*.50,u,.18,.071,w*1.17,'#ccb997','#81715d');
+ if(role==='door'){
+  const pos=p(u+w*.25,y-h*.16,.079);box(pos[0],pos[1],pos[2],.062,.056,.055,'#e1ba7d','#533d3a');
  }
+}
+function stationTerrain(){
+ const old=paintLayer;paintLayer=-4.71;
+ const banks=[[-47,-15],[-23,-18],[-13,-16],[-6,-18],[3,-17],[9,-19],[19,-15],[50,-14],[50,15],[22,15],[11,14],[6,16],[-6,14],[-13,16],[-24,14],[-47,16]];
+ const fallAway=(outline,n)=>outline.map(([x,z],i)=>[x,z+(i<n?Math.min(22,Math.max(0,x-10)*.83):0)]);
+ deck(fallAway(banks,9),.018,'#a4b9ce');
+ paintLayer=-4.59;
+ const drifts=[[-29,-8],[-15,-10],[-8,-10],[-2,-9],[4,-9],[9,-10],[17,-10],[27,-7],[30,11],[21,12],[12,10],[3,12],[-4,11],[-10,12],[-21,10],[-28,8]];
+ deck(fallAway(drifts,8),.034,'#d7e3eb');
+ paintLayer=-3.30;
+ for(const [x,z,r,w] of [[-9.5,-4.5,4.2,2.8],[5.8,-6.5,5.3,1.77],[-7.6,6.35,4.8,1.87],[7.9,6.6,5.4,2.44],[-11,1.3,2.11,4.4],[14,2,4.5,5.2]]){
+  const pp=ring(x,z,1,18).map(([a,b],i)=>[x+(a-x)*r*.63*(1+(i%3)*.035),z+(b-z)*w*.67]);
+  deck(pp,.045,'#c5d6e4');
+ }
+ paintLayer=old;
+}
+function stationHouse(){
+ const old=paintLayer;paintLayer=0;
+ const x0=-5.15,x1=5.28,z0=-2.30,z1=2.40,e=2.77;
+ const W=x1-x0,L=z1-z0,xm=(x0+x1)/2,zm=(z0+z1)/2;
+ // Broad stone foundation and clad wood walls on every side.
+ box(xm,.045,zm,W+.18,.26,L+.15,'#99a7ae','#7b8b9b');
+ box(xm,.295,zm,W,e-.295,L,'#cebdab',['#aea598','#c9bcaa','#c0af9e','#b8a99d']);
+ for(const [a,b,col] of [[.28,.45,'#6c737a'],[.47,.53,'#c3c4b6'],[1.02,1.045,'#b4a694'],[2.48,2.54,'#576475'],[2.62,2.74,'#495969']]){
+  wallTrim(x0,x1,z0,z1,a,b,col);
+ }
+ for(let y=.63;y<2.48;y+=.166)wallTrim(x0,x1,z0,z1,y,y+.015,y<1.0?'#aaa59a':'#a79c8e');
+ for(const x of [x0+.055,x1-.055])for(const z of [z0+.05,z1-.052])box(x,.35,z,.16,2.37,.17,'#625f5d','#56616b');
+ for(const [u,w] of [[-3.98,.97],[-2.51,.92],[2.53,1.05],[4.00,1.04]])slottedWindow('z',z1,1,u,1.57,w,.95,'hall');
+ for(const [u,w] of [[-3.98,.89],[-2.55,1.08],[1.68,.78],[3.56,1.12]])slottedWindow('z',z0,-1,u,1.59,w,.84,'hall');
+ for(const sign of [-1,1])for(const z of [-1.23,.90])slottedWindow('x',sign<0?x0:x1,sign,z,1.55,1.08,.93,'hall');
+ slottedWindow('z',z1,1,.27,1.25,1.38,1.66,'door');
+ slottedWindow('z',z0,-1,-.28,1.23,.79,1.57,'door');
+ // Painted slate/wood sign just above the entrance.
+ const sign=(axis,level,side,u,y,w)=>{
+  plane(axis,level,side,u-w*.5,u+w*.5,y-.23,y+.23,'#33495d');
+  plane(axis,level+side*.013,side,u-w*.47,u+w*.47,y-.199,y+.199,'#5b746f');
+  nameBoards.push({axis,fixed:level+side*.024,sign:side,u,y,w});
+ };
+ sign('z',z1+.047,1,3.10,2.24,2.54);
+ sign('x',x0-.041,-1,-.19,2.25,1.8);
+ sign('z',z0-.046,-1,-.25,2.41,2.08);
+ timberRoof(x0-.37,x1+.37,-.31,z0-.40,z1+.39,2.78,1.51,'#677f95','#4a6074');
+ // A lean-to wood canopy and stepped landing joining the original platform.
+ const px=.27,pz=3.10;
+ box(px,.047,3.54,8.64,.204,1.98,'#a8b8c5','#91a3b2');
+ beam(-4.05,4.43,4.58,4.43,.244,.09,.028,'#d9e3ea','#8da4b4');
+ const y2=2.10,y1=2.50;
+ face([[px-1.11,y2,3.80],[px+1.11,y2,3.80],[px+1.11,y1,2.40],[px-1.11,y1,2.40]],'#cbdce8',0,.965,.258);
+ beam(px-1.12,3.79,px+1.12,3.79,2.048,.11,.08,'#63798b','#4a586d');
+ for(const x of [px-.94,px+.94])box(x,.20,3.70,.093,1.88,.096,'#5b5d5e','#4d545e');
+ for(let i=0;i<3;i++)box(px,.08,3.02-i*.18,1.74,.073+i*.075,.39,'#c5d1d9','#8d9caa');
+ lamp(-4.7,3.88,.22);lamp(4.3,3.35,.22);warm(.28,1.99,2.49,.62);
+ for(let i=0;i<14;i++){
+  const x=x0-.18+i*.793, length=.10+((i*37)%11)*.021,z=z1+.412;
+  face([[x,2.831,z],[x+.065,2.831,z],[x+.027,2.83-length,z]],i%2?'#b8d5e8':'#d9eff6',0,0,1);
+ }
+ for(let i=0;i<8;i++){
+  const x=x0+.15+i*1.43,z=z0-.421,h=.09+(i%3)*.051;
+  face([[x,2.833,z],[x+.063,2.833,z],[x+.025,2.83-h,z]],'#bad4e7',0,0,-1);
+ }
+ // Complete tower masonry, a simple pyramidal snowy roof and four clock faces.
+ const tx=clockCenter[0],tz=.13,ww=1.77,dd=1.42,hh=5.02,hy=3.2;
+ box(tx,hy,tz,ww,hh-hy,dd,'#b9b3a5','#b6ad9e');
+ box(tx,4.91,tz,ww+.19,.14,dd+.20,'#61758b','#53687e');
+ for(const [axis,du,edge] of [['z',tx,dd/2],['x',tz,ww/2]])for(const sense of [-1,1]){
+  const fixed=(axis==='z'?tz:tx)+sense*(edge+.023);
+  clockFaces.push({axis,u:du,y:clockCenter[1],fixed,sign:sense});
+ }
+ const apex=[tx,5.84,tz], top=rect(tx,tz,ww+.36,dd+.40);
+ for(let i=0;i<4;i++){
+  const a=top[i],b=top[(i+1)%4], dx=b[0]-a[0], dz=b[1]-a[1], len=Math.hypot(dx,dz);
+  face([[a[0],5.03,a[1]],[b[0],5.03,b[1]],apex],i%2?'#ddeaf0':'#b9d1e4',dz/len*.65,.75,-dx/len*.65);
+ }
+ cyl(tx,5.78,tz,.047,.30,'#756e68',7);
+ // Offset brick chimney with a weathered metal/snow cap.
+ const [cx,ct,cz]=chimneyTop;
+ box(cx,3.25,cz,.51,ct-3.25,.42,'#987566','#6b5659');
+ for(let i=0;i<8;i++)box(cx,3.37+i*.111,cz,.515,.016,.425,'#82675c','#645762');
+ box(cx,ct-.066,cz,.66,.085,.58,'#b9ccd8','#637387');
+ paintLayer=old;
+}
+
+function baseWorld(){
+ stationTerrain();
+ paintLayer=-2;
  longTrack();
  box(.35,.058,4.57,6.25,.28,.66,'#cbd3d7','#81909c');
  beam(-2.78,4.83,3.48,4.83,.343,.06,.021,'#b99c78');
- // The box front is wood and brass rather than a landscape cutaway alone.
- for(let i=0;i<7;i++)box(-5.70+i*1.63,-1.13,7.32,.97,.025,.05,'#b6946e','#a98666');
- box(.20,-1.33,7.31,4.2,.27,.12,'#9f7d57','#735a4e');
- for(let i=0;i<5;i++)box(-1.55+.85*i,-1.22,7.38,.31,.026,.026,'#d7b683');
  paintLayer=0;
- for(const x of [-4.55,4.55]){
-  box(x,.423,-.09,1.51,.22,3.03,'#a87f55','#88664f');
-  box(x,.645,-.09,.46,1.44,1.88,'#7d6460','#675768');
-  box(x,.75,-.09,.89,.30,2.07,'#be996e','#8a735d');
-  box(x,1.03,-.09,.62,.12,1.48,'#c39e70','#8d735f');
- }
- beam(-4.72,2.58,4.65,2.58,1.0,.39,.82,'#827e7a','#5c555b');
- beam(-4.72,2.76,4.65,2.76,1.78,.81,.19,'#ae8a64','#705951');
- beam(-4.61,3.19,4.53,3.19,.43,.22,.30,'#9b765e','#74584f');
- for(const x of [-4.4,-1.83,1.5,4.34]){
-  box(x,.69,3.05,.59,.29,.54,'#9a846d','#6e605d');
-  cyl(x,1.91,2.94,.135,.19,'#bea480',8,'#79685e');
- }
+ stationHouse();
  for(const [x,z] of trails)spruce(x,z,z<-3?.88:.73);
  spruce(8.42,-2.4,1.02);spruce(-9.25,3.20,.64);spruce(7.86,5.93,.72);
  house(.52,-5.50,4.07,2.39,1.14,'#858484',.47);
@@ -638,13 +725,15 @@ function baseWorld(){
  snowfieldFences();
 }
 baseWorld();
+const terrainFaces=faces.filter(f=>f.layer<=-3.28), sceneryFaces=faces.filter(f=>f.layer>-3.28);
+for(const f of sceneryFaces)if(f.layer===.25)f.layer=0;
 const canvas=$('#world'),stage=$('#stage'),ctx=canvas.getContext('2d',{alpha:false}), back=document.createElement('canvas'),paper=back.getContext('2d',{alpha:false});
 const front=document.createElement('canvas'),ground=front.getContext('2d',{alpha:true});
 let W=1,H=1,DPR=1, mobile=false, unit=1, ox=0,oy=0,cp=1,sp=0,cy=1,sy=0, nx=0,ny=0,nz=1;
 const viewpoints=[
  {x:0,y:1.10,z:.01,yaw:-.57,pitch:.53,zoom:1,label:'全景'},
- {x:-4.19,y:1.2,z:1.11,yaw:-.87,pitch:.43,zoom:1.60,label:'发条'},
- {x:.8,y:1.36,z:.35,yaw:-.29,pitch:.57,zoom:1.72,label:'针筒'}
+ {x:.25,y:2.08,z:1.49,yaw:-.35,pitch:.37,zoom:1.29,label:'站房'},
+ {x:-2.36,y:4.20,z:.72,yaw:-.19,pitch:.37,zoom:1.62,label:'钟楼'}
 ];
 let camera={...viewpoints[0]}, target={...camera}, view=0, free=false, staticDirty=true, geomCount=0;
 function precalc(){
@@ -709,12 +798,9 @@ function snowSky(){
  const field=paper.createLinearGradient(0,H*.55,0,H);field.addColorStop(0,daylight?'#b9c7dcb8':'#8f9eb88c');field.addColorStop(1,daylight?'#68839ee3':'#182844ee');
  paper.fillStyle=field;paper.fillRect(0,H*.55,W,H*.45);
  highlight(paper,W*.51,H*.70,Math.min(W,H)*.57,'123,163,191',.46);
- project(0,-1.64,0,A);
- const x=A.x,y=A.y;
- paper.save();paper.translate(x,y);paper.scale(1,.35);
- highlight(paper,0,0,unit*15,'8,15,32',.84);paper.restore();
+ renderFaces(paper,terrainFaces,true);
  ground.setTransform(1,0,0,1,0,0);ground.clearRect(0,0,front.width,front.height);ground.setTransform(DPR,0,0,DPR,0,0);
- renderFaces(ground,faces,true);
+ renderFaces(ground,sceneryFaces,true);
  for(const l of glowing){
   project(l.x,l.y,l.z,A);highlight(ground,A.x,A.y,Math.max(6,unit*.7*l.b),'236,171,93',.17*l.b);
  }
@@ -723,80 +809,6 @@ const dyn=[];
 function dface(v,color,dx,dy,dz){
  const m=[0,0,0];for(const p of v)for(let i=0;i<3;i++)m[i]+=p[i]/v.length;
  dyn.push({v,nx:dx,ny:dy,nz:dz,m,layer:0,fill:shade(color,dx,dy,dz)});
-}
-function seg(x,y,z,r,a){return [x,y+Math.cos(a)*r,z+Math.sin(a)*r]}
-function faceX(x,y,z,r1,r2,a,b,color,dir){
- dface([seg(x,y,z,r1,a),seg(x,y,z,r2,a),seg(x,y,z,r2,b),seg(x,y,z,r1,b)],color,dir,0,0);
-}
-function band(x1,x2,y,z,r,a,b,col){
- const mid=(a+b)/2;dface([seg(x1,y,z,r,a),seg(x2,y,z,r,a),seg(x2,y,z,r,b),seg(x1,y,z,r,b)],col,0,Math.cos(mid),Math.sin(mid));
-}
-function gear(g,theta){
- const [xl,xr]=[design.ax-.13,design.ax+.13], rib=g.r*.81, teeth=g.teeth, n=teeth*4;
- const {y,z,r}=g, radius=i=> i%4===0||i%4===3 ?rib:r;
- for(let j=0;j<n;j++){
-  const a=theta+j*TAU/n,b=a+TAU/n,p=radius(j),q=radius(j+1),m=(a+b)/2;
-  dface([seg(xl,y,z,p,a),seg(xr,y,z,p,a),seg(xr,y,z,q,b),seg(xl,y,z,q,b)],
-   j%4===1?'#e5b478':'#876349',0,Math.cos(m),Math.sin(m));
-  for(const sign of [-1,1]){
-   let x=sign<0?xl:xr;
-   dface([seg(x,y,z,p,a),seg(x,y,z,q,b),seg(x,y,z,rib*.70,b),seg(x,y,z,rib*.70,a)],
-    j%4===1?'#f2cd94':'#d8a875',sign,0,0);
-   if(j%(n/(teeth===20?5:2))<2)faceX(x,y,z,rib*.24,rib*.70,a,b,'#c99870',sign);
-   if(j%4===0)faceX(x,y,z,.025,rib*.24,a,b+TAU/n*3,'#94735e',sign);
-  }
- }
- for(let j=0;j<12;j++)band(xl-.20,xr+.13,y,z,r*.19,j*TAU/12,(j+1)*TAU/12,j%2?'#bdb8ad':'#827f80');
-}
-function rotor(t,keyExtra){
- dyn.length=0;
- const phase=Math.max(0,t)/score.length*TAU, {cy:y,cz:z,r}=design;
- for(let j=0;j<36;j++){
-  const a=phase+j*TAU/36,b=a+TAU/36;
-  band(-4.37,4.51,y,z,r,a,b,j%3===0?'#d4a36a':j%6===1?'#b78959':'#d9aa77');
-  band(-4.48,-4.17,y,z,r+.067,a,b,'#dfba8d');band(4.27,4.66,y,z,r+.066,a,b,'#d1a878');
-  if(j%3===0){faceX(-4.48,y,z,0,r+.064,a,b+TAU/36*2,'#9e795b',-1);faceX(4.66,y,z,0,r+.064,a,b+TAU/36*2,'#bd986e',1);}
- }
- design.gears.forEach((g,j)=>gear(g,phase*[1,-20/13,2][j]+[0,.18,.42][j]));
- const x0=-7.76,g=design.gears[2],angle=phase*2+keyExtra;
- for(let j=0;j<10;j++)band(x0+.12,design.ax-.08,g.y,g.z,.104,j*TAU/10,(j+1)*TAU/10,j%2?'#dec394':'#946e53');
- for(let j=0;j<2;j++){
-  const adj=angle+j*Math.PI;
-  const centerY=g.y+.48*Math.cos(adj),centerZ=g.z+.48*Math.sin(adj);
-  for(let q=0;q<14;q++){
-   const a=adj+q*TAU/14,b=a+TAU/14;
-   faceX(x0,centerY,centerZ,.268,.465,a,b,'#e0b78a',-1);
-   faceX(x0+.15,centerY,centerZ,.268,.465,a,b,'#b78967',1);
-   band(x0,x0+.15,centerY,centerZ,.465,a,b,'#ad815f');
-  }
- }
- for(let j=0;j<12;j++){
-  const a=angle+j*TAU/12,b=a+TAU/12;
-  faceX(x0,g.y,g.z,0,.26,a,b,'#e0b78a',-1);
- }
- for(const key of keys){
-  const dt=t-key.hit, shock=dt>=0&&dt<.42 ?Math.exp(-dt*9)*Math.cos(dt*114)*.073:0;
-  const x=key.x,rw=(7.82/(keys.length-1))*.32, far=3.03-key.n*.012;
-  const top=[[x-rw,slotY+shock,slotZ-.005],[x+rw,slotY+shock,slotZ-.005],[x+rw,2.12,far],[x-rw,2.12,far]];
-  dface(top,dt>=0&&dt<.21?'#fff3ba':key.n%2?'#a8b9cb':'#b6c5d1',0,1,0);
-  dface([top[1],[top[1][0],top[1][1]-.095,top[1][2]],[top[2][0],top[2][1]-.08,top[2][2]],top[2]],'#617781',1,0,0);
-  dface([top[0],top[1],[top[1][0],top[1][1]-.095,top[1][2]],[top[0][0],top[0][1]-.095,top[0][2]]],'#d4af88',0,0,-1);
- }
- renderFaces(ctx,dyn);geomCount=dyn.length;
- // Fixed score pins are physically attached to this roller; each passes
- // the comb at exactly its score-grid time.
- ctx.lineWidth=Math.max(1.2,unit*.048);ctx.lineCap='round';
- for(const pin of pins){
-  const a=phase+design.contact-pin.step/score.steps*TAU;
-  if(Math.cos(a)*ny+Math.sin(a)*nz<.13)continue;
-  const {x}=pin.key, v1=seg(x,y,z,r+.012,a),v2=seg(x,y,z,r+.118,a);
-  project(...v1,A);project(...v2,B);ctx.strokeStyle='#eac58f';
-  ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();
-  ctx.fillStyle='#fff2c0';ctx.fillRect(B.x-.8,B.y-.8,1.6,1.6);
- }
- for(const key of keys)if(t-key.hit>=0&&t-key.hit<.27){
-  project(key.x,slotY,slotZ,A);highlight(ctx,A.x,A.y,unit*.57,'255,218,151',.28*(1-(t-key.hit)/.27));
- }
 }
 const railTimes={enter:19.55,near:24.62,slow:28.25,out:34.85,chime:124};
 function railAt(t){
@@ -865,17 +877,6 @@ function train(t){
  ctx.restore();
 }
 
-const badges=[...document.querySelectorAll('[data-tag]')];
-let keyScreen={x:0,y:0};
-function markers(t,windFlash){
- sceneSlots.forEach((coords,i)=>{
-  const a=project(...coords),tag=badges[i];
-  if(i===0)keyScreen={x:a.x,y:a.y+10};
-  tag.hidden=a.x<24||a.x>W-59||a.y<60||a.y>H-117;
-  if(!tag.hidden)tag.style.transform='translate('+Math.round(a.x-7)+'px,'+Math.round(a.y-25)+'px)';
-  tag.classList.toggle('active',i===0?windFlash>0:i===2&&keys.some(k=>t-k.hit>=0&&t-k.hit<.18));
- });
-}
 /* Small diorama silhouettes, all anchored in the scene rather than in the page UI. */
 const ferris={x:8.05,y:3.58,z:-7.25,r:2.67};
 const crossing={x:2.66,z:trackCenter(2.66)+1.14,y:.04};
@@ -981,18 +982,121 @@ function sceneryMetrics(t){
   signal:{...passageSignal(t,reduced.matches),screen:q(crossing.x,crossing.y+2.1,crossing.z)}};
 }
 
-function paint(t,dt,windAngle,snowMotion,windGlow){
+/* Playback clock drives the dial and a soft, local shimmer in the actual glass. */
+const stationaryWindows=new Float64Array(7).fill(-200);
+let doorScreen={x:-1000,y:-1000}, visibleStationDial=0, pulseNow=0, smokeCount=0;
+const clockProgress=t=>{
+ const elapsed=Math.max(0,t);
+ return (elapsed%score.length)/score.length;
+};
+function drawStationGlazing(c,t){
+ let power=0;
+ const shade=toLight()?'#ffd391':'#ffc377';
+ c.save();c.lineJoin='round';
+ for(const p of warmPanes){
+  if(p.door||p.nx*nx+p.nz*nz<=.14)continue;
+  const age=t-stationaryWindows[p.group];
+  const pulse=age>=0&&age<.52?Math.exp(-5.4*age):0;
+  power=Math.max(power,pulse);
+  path(c,p.v);
+  c.fillStyle=shade;c.globalAlpha=.69+pulse*.23;c.fill();c.globalAlpha=.74;c.strokeStyle='#5e554d';c.lineWidth=Math.max(.56,unit*.016);c.stroke();
+  const a=project(...p.center,A),cx=a.x,cy=a.y;
+  c.globalAlpha=1;
+  highlight(c,cx,cy,Math.max(3,unit*.195),'255,170,75',.11+pulse*.11);
+  const [a0,a1,a2]=p.v;
+  const w=(p.axis==='z'? a1[0]-a0[0]:a1[2]-a0[2]);
+  const y=a0[1]+(a2[1]-a0[1])*.56;
+  const copy=(u,yy)=>p.axis==='z'?[a0[0]+u,yy,a0[2]]:[a0[0],yy,a0[2]+u];
+  bar3(c,copy(w*.12,y-.04),copy(w*.63,y+.11),'rgba(255,244,211,.62)',Math.max(.5,unit*.012));
+ }
+ pulseNow=power;
+ c.restore();
+}
+function drawStationSigns(c){
+ c.save();c.textAlign='center';c.textBaseline='middle';
+ for(const n of nameBoards){
+  if(n.sign*(n.axis==='z'?nz:nx)<.27)continue;
+  const point=(u,y)=>project(...planePoint(n.axis,n.fixed,n.u+u,n.y+y));
+  const su=n.axis==='z'?n.sign:-n.sign;
+  const p=point(0,0),a=point(su,0),b=point(0,-1);
+  c.save();
+  c.transform(a.x-p.x,a.y-p.y,b.x-p.x,b.y-p.y,p.x,p.y);
+  c.font='700 '+(n.w>2.2?.34:.27)+'px Georgia,"Songti SC",sans-serif';
+  c.fillStyle='#ffedcb';c.fillText('雪 線 駅',0,-.008);
+  c.restore();
+ }
+ c.restore();
+}
+function drawStationClock(c,t){
+ const f=clockProgress(t);
+ let count=0;
+ c.save();
+ for(const n of clockFaces){
+  if((n.axis==='z'?nz:nx)*n.sign<.12)continue;
+  const flip=n.axis==='z'?n.sign:-n.sign;
+  const coord=(r,a)=>planePoint(n.axis,n.fixed,n.u+flip*r*Math.sin(a),n.y+r*Math.cos(a));
+  for(const [rad,fill] of [[.64,'#3b4855'],[.602,'#9e7b5c'],[.553,'#eddbb6']]){
+   const ring=Array.from({length:28},(_,i)=>coord(rad,i*TAU/28));
+   path(c,ring);c.fillStyle=fill;c.fill();
+  }
+  for(let i=0;i<12;i++){
+   const a=i*TAU/12;
+   bar3(c,coord(i%3?.476:.429,a),coord(.504,a),'#596270',Math.max(.78,unit*(i%3?.016:.024)));
+  }
+  const short=-1.52+f*TAU/12,long=.09+f*TAU, center=coord(0,0);
+  bar3(c,coord(.066,short+Math.PI),coord(.30,short),'#384b5c',toWeight(3.2,.048));
+  bar3(c,coord(.085,long+Math.PI),coord(.418,long),'#263749',toWeight(2.6,.029));
+  project(...center,A);lampDot(c,A.x,A.y,Math.max(1.1,unit*.030),'#906343');
+  count++;
+ }
+ visibleStationDial=count;
+ c.restore();
+}
+function drawChimneySmoke(c,lessMotion){
+ const [x,y,z]=chimneyTop;
+ smokeCount=0;
+ for(let i=0;i<7;i++){
+  const a=(((lessMotion?1.6:ferrisAge)*.153)+i/7)%1;
+  const p=project(x+a*.46+.17*Math.sin(a*7+i),y+.14+a*1.98,z-a*.62-.15*Math.sin(a*3));
+  if(p.x< -20||p.x>W+20||p.y<45||p.y>H)continue;
+  const strength=Math.sin(a*Math.PI)*(.14+(1-a)*.12);
+  highlight(c,p.x,p.y,Math.max(5,unit*(.127+a*.34)),'218,226,235',strength);
+  smokeCount++;
+ }
+}
+const doorHint=document.querySelector('[data-station-hint]');
+function updateDoorHint(){
+ const p=project(...stationDoor);
+ const visible=nz>.22&&p.x>8&&p.x<W-8&&p.y>90&&p.y<H-145;
+ doorScreen=visible?p:{x:-1000,y:-1000};
+ if(doorHint){
+  doorHint.hidden=!visible||playing||paused||ever;
+  if(!doorHint.hidden)doorHint.style.transform='translate('+Math.round(p.x-28)+'px,'+Math.round(p.y+16)+'px)';
+ }
+}
+function stationMetrics(t){
+ const q=(p)=>{const a=project(...p);return [Math.round(a.x),Math.round(a.y)];};
+ return {glazedPanes:warmPanes.length,clockFaces:clockFaces.length,clockFacesVisible:visibleStationDial,
+  clockProgress:clockProgress(t),windowPulse:pulseNow,door:[Math.round(doorScreen.x),Math.round(doorScreen.y)],smokeCount,
+  clock:q(clockCenter),roof:q([.2,4.27,-.32]),trainLayerSeparate:true};
+}
+
+function paint(t,dt,snowMotion){
  if(!ctx||!paper||!ground)return;
  if(staticDirty){precalc();snowSky();staticDirty=false;}
  if(snowMotion&&!paused)ferrisAge+=dt;
  ctx.setTransform(DPR,0,0,DPR,0,0);
  ctx.drawImage(back,0,0,back.width,back.height,0,0,W,H);
  drawFerris(ctx);
+ const railInFront=nz>=0;
+ if(!railInFront){train(t);drawCrossing(ctx,t,!snowMotion);}
  ctx.drawImage(front,0,0,front.width,front.height,0,0,W,H);
- rotor(t,windAngle);
- train(t);
- drawCrossing(ctx,t,!snowMotion);
- markers(t,windGlow);
+ drawChimneySmoke(ctx,!snowMotion);
+ drawStationGlazing(ctx,t);
+ drawStationSigns(ctx);
+ drawStationClock(ctx,t);
+ if(railInFront){train(t);drawCrossing(ctx,t,!snowMotion);}
+ updateDoorHint();
  for(let j=0;j<(mobile?70:snow.length);j++){
   const q=snow[j];
   if(snowMotion){q.y=(q.y+dt*q.v)%1;q.x=(q.x+dt*(.016+q.r*.007))%1;q.p+=dt*.36;}
@@ -1001,13 +1105,13 @@ function paint(t,dt,windAngle,snowMotion,windGlow){
  }
 }
 
-/* Transport time drives notes, pinned cylinder, meshed gears and comb together. */
+/* Shared transport time drives the notes, tower dial and station lights. */
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const sound=$('#sound'),windButton=$('#wind'),pauseButton=$('#pause'),viewStatus=$('#view-status'), phaseLabel=$('#phase'), powerLabel=$('#power');
 let volume=.7, mainAudio=null, mute=false, audioClock=false, pending=false;
 let playing=false, paused=false,resumeTab=false, ever=false, held=0, anchor=0, chargeEnd=0, songStart=0;
 let nextAudio=0, nextVisual=0,lastPhase='', lastDraw=0,lastMotion=0, animation=0, timer=0;
-let windingAt=-1e6,windingFrom=0,windingTo=0,windCount=0;
+let windingAt=-1e6,windCount=0;
 let strikes=0,lastStroke=null,noteCount=0,drawCount=0,qaPeak=0,lastPower=-1;
 let chimeCount=0,wheelCount=0,lastRailStep=-1,trainAudio=null;
 const stationTones=[[0,69],[2,74]],wheelGrids=[];
@@ -1075,7 +1179,7 @@ async function activateAudio(){
    syncMaster();schedule();
   }
  }catch{
-  mute=true;syncSoundUI();$('#announce').textContent='声音无法开启，仍可看音乐盒运行。';
+  mute=true;syncSoundUI();$('#announce').textContent='声音无法开启，仍可观赏雪夜车站。';
  }finally{pending=false;}
 }
 function syncSoundUI(){
@@ -1083,12 +1187,8 @@ function syncSoundUI(){
  sound.setAttribute('aria-label',mute?'开启声音':'静音');
  sound.querySelector('span').textContent=mute?'声音关':'声音开';
 }
-function crankAngle(){
- const p=clamp((performance.now()-windingAt)/740,0,1);
- return mix(windingFrom,windingTo,1-(1-p)**3);
-}
 function powerUI(){
- const ratio=clamp((chargeEnd-Math.max(0,position()))/score.length,0,1), pc=Math.round(ratio*100);
+ const ratio=playing||paused?clockProgress(position()):ever?1:0, pc=Math.round(ratio*100);
  if(lastPower!==pc){
   lastPower=pc;powerLabel.textContent=pc+'%';
   const el=powerLabel.closest('.spring');el.style.setProperty('--reserve',ratio);
@@ -1096,26 +1196,26 @@ function powerUI(){
  }
 }
 function refreshPanel(){
- windButton.querySelector('strong').textContent=playing?'再上发条':'上弦播放';
+ windButton.querySelector('strong').textContent=playing?'加演半轮':paused?'继续夜曲':'点亮站房';
  pauseButton.textContent=paused?'继续':'暂停';
  pauseButton.disabled=!playing&&!paused;
  pauseButton.setAttribute('aria-pressed',String(paused));
  const sec=position(),step=Math.max(0,Math.floor(sec/score.step)),b=(score.wrap(step)>>4)+1;
- const msg=playing?score.phaseAt(step)+' · '+String(b).padStart(2,'0')+' / 16':paused?'发条已暂停':ever?'发条已走完':'等待上弦';
+ const msg=playing?score.phaseAt(step)+' · '+String(b).padStart(2,'0')+' / 16':paused?'夜曲已暂停':ever?'晚班已过':'等待点亮';
  if(msg!==lastPhase){lastPhase=msg;phaseLabel.textContent=msg;}
  powerUI();
 }
 function drive(reset=false){
  if(reset){
   held=-.13;chargeEnd=score.length;nextAudio=0;nextVisual=0;songStart=0;lastRailStep=-1;
-  for(const k of keys)k.hit=-200;
+  stationaryWindows.fill(-200);
  }
  anchor=stamp();playing=true;paused=false;ever=true;
  if(!timer)timer=setInterval(schedule,23);
  refreshPanel();requestFrame();schedule();
 }
 function wind(){
- const pos=position();windingFrom=crankAngle();windingAt=performance.now();windingTo=windingFrom+TAU*1.25;
+ const pos=position();windingAt=performance.now();
  windCount++;
  if(!playing&&!paused)drive(true);
  else{
@@ -1123,7 +1223,7 @@ function wind(){
   if(paused)drive();
  }
  if(!mute&&!audioClock)activateAudio();
- $('#announce').textContent='已上发条。钥匙带动齿轮，针筒开始转动。';requestFrame();
+ $('#announce').textContent='站房已点亮，夜曲开始。';requestFrame();
 }
 function halt(keepPower=false){
  if(!playing)return;
@@ -1133,8 +1233,8 @@ function halt(keepPower=false){
  clearInterval(timer);timer=0;refreshPanel();requestFrame();
 }
 function pauseOrStart(){
- if(playing){halt(true);$('#announce').textContent='音乐盒暂停。';}
- else if(paused&&held<chargeEnd){drive();$('#announce').textContent='音乐盒继续。';}
+ if(playing){halt(true);$('#announce').textContent='夜曲已暂停。';}
+ else if(paused&&held<chargeEnd){drive();$('#announce').textContent='夜曲已继续。';}
 
 }
 function schedule(){
@@ -1176,9 +1276,8 @@ function hitAt(t){
  while(nextVisual<=stop){
   const at=nextVisual*score.step;
   for(const evt of score.grid[score.wrap(nextVisual)])if(evt.k==='piano'||evt.k==='lead'){
-   const key=byPitch.get(evt.p);key.hit=at;strikes++;
-   const angle=design.contact+TAU*(at/score.length-score.wrap(nextVisual)/score.steps);
-   lastStroke={grid:nextVisual,midi:evt.p,t:at,atActual:t,phaseError:Math.abs(Math.atan2(Math.sin(angle-design.contact),Math.cos(angle-design.contact)))};
+   const group=(evt.p+7)%7;stationaryWindows[group]=at;strikes++;
+   lastStroke={grid:nextVisual,midi:evt.p,t:at,atActual:t,windowGroup:group};
    if(test&&tapPoints.length<20)tapPoints.push(lastStroke);
   }
   nextVisual++;
@@ -1190,14 +1289,12 @@ function report(t){
   mainAudio.monitor.getFloatTimeDomainData(samples);
   for(const s of samples){energy+=s*s;qaPeak=Math.max(qaPeak,Math.abs(s));}
  }
- const angle=Math.max(0,t)/score.length*TAU;
  diag.textContent=JSON.stringify({t,bpm:score.bpm,loop:score.length,playing,paused,mute,vol:volume,windCount,drawCount,
   sound:mainAudio?.ac.state||'not-created',clock:audioClock?'AudioContext':'visual',rms:Math.sqrt(energy/samples.length),peak:qaPeak,noteCount,
-  rotorAngle:angle,gearAngles:[angle,-angle*20/13,angle*2],windAngle:crankAngle(),chargeEnd,strikes,lastStroke,tapPoints,
-  comb:keys.length,pins:pins.length,geomCount,activeTongues:keys.filter(k=>t-k.hit>=0&&t-k.hit<.23).length,
+  chargeEnd,strikes,lastStroke,tapPoints,geomCount,station:stationMetrics(t),
   rail:{motion:railAt(t),chimeCount,wheelCount,wheelGrids,rms:rmsMeasure(trainAudio?.monitor),ambientGain:trainAudio?.gain||0},
   rawPianoRms:rmsMeasure(mainAudio?.pianoMeter),scene:sceneryMetrics(t),
-  canvas:[W,H,DPR],camera,view,free,keyScreen,external:performance.getEntriesByType('resource').map(e=>e.name)});
+  canvas:[W,H,DPR],camera,view,free,external:performance.getEntriesByType('resource').map(e=>e.name)});
 }
 function aim(i){
  view=i;free=false;const n=viewpoints[i], yaw=n.yaw+Math.round((camera.yaw-n.yaw)/TAU)*TAU;
@@ -1223,7 +1320,7 @@ function animate(now){
  }
  const moving=playing||!reduced.matches||turn||now-windingAt<741;
  if(staticDirty||now-lastDraw>=(mobile?38:30)){
-  paint(t,clamp((now-lastDraw)/1000,0,.08),crankAngle(),!reduced.matches,now-windingAt<741);
+  paint(t,clamp((now-lastDraw)/1000,0,.08),!reduced.matches);
   drawCount++;lastDraw=now;report(t);
  }
  if(moving&&!animation)requestFrame();
@@ -1249,7 +1346,7 @@ canvas.addEventListener('pointermove',e=>{
 function pointerEnd(e){
  if(e.type==='pointerup'&&active.size===1&&drag&&!drag.moved){
   const r=canvas.getBoundingClientRect();
-  if(Math.hypot(e.clientX-r.left-keyScreen.x,e.clientY-r.top-keyScreen.y)<Math.max(27,unit*1.15))wind();
+  if(Math.hypot(e.clientX-r.left-doorScreen.x,e.clientY-r.top-doorScreen.y)<Math.max(27,unit*1.15))wind();
  }
  active.delete(e.pointerId);if(active.size<2)pinch=0;if(!active.size)drag=null;
 }
