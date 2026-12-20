@@ -158,7 +158,10 @@ h1{font:600 clamp(41px,5.3vw,82px)/1.07 "Songti SC","STSong","Noto Serif CJK SC"
 .bar i b{height:100%;background:var(--button);display:block;width:var(--progress,0%)}
 .views{max-width:100%;pointer-events:auto;display:flex;gap:4px;align-items:center;padding:3px;background:var(--panel);border-radius:12px;border:1px solid var(--line)}
 .views button{border:0;background:transparent;padding:0 13px;border-radius:8px;min-width:52px;font-weight:650;font-size:14px;white-space:nowrap}
-.inside-tone{position:absolute;z-index:2;right:var(--gap,16px);bottom:125px;pointer-events:auto}
+.inside-tone{position:absolute;z-index:4;right:var(--gap,16px);bottom:125px;pointer-events:auto;display:flex;gap:3px;align-items:center}
+#answer-play{min-width:56px}
+#answer-play.responding,.tone-menu button[aria-pressed=true]{color:var(--btnink);background:var(--button);border-color:transparent}
+#tone-list summary{padding:0 8px;min-width:44px}
 .tone-menu{position:absolute;bottom:51px;right:0;background:var(--panel);padding:5px;border:1px solid var(--line);border-radius:9px;white-space:nowrap}
 .tone-menu button{display:block;width:100%;margin:2px 0;padding:0 11px;text-align:left;background:transparent;border-color:transparent}
 .context-help{position:absolute;z-index:2;inset:auto 0 180px;text-align:center;pointer-events:none;color:var(--foreground);font-weight:650}
@@ -204,7 +207,7 @@ h1{font:600 clamp(41px,5.3vw,82px)/1.07 "Songti SC","STSong","Noto Serif CJK SC"
 @media(max-width:600px){.header .right{position:absolute;top:0;right:0}.heading .en{margin-top:9px}#scene-control summary{width:44px;height:44px;padding:0}#scene-control .scene-wide{display:none}#scene-control summary .scene-tiny{display:inline}#scene-control .scene-current{font-size:11px}}
 #glass.wheelpane:before{border-width:7px 8px 11px;border-color:#26322788;box-shadow:inset 0 0 22px 4px #19263031;border-radius:20px}#glass.wheelpane:after{inset:10% 12%;filter:none}#wheel-fade{inset:0;position:absolute;z-index:2;background:#142131;pointer-events:none;opacity:0}.views{flex-wrap:wrap}.views button:nth-child(n+6){color:var(--ink)}.views button[aria-pressed=true]:nth-child(n+6){color:var(--btnink)}.heading .tagline{line-height:1.55}.wheel-indicator{font-size:.87em}
 @media(max-width:600px){.views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:2px}.views button{width:100%;padding:0 3px;font-size:12px}.heading .tagline{max-width:90%;font-size:11px}.inside-tone{bottom:170px}.context-help{bottom:212px}}
-@media(max-width:345px){.views button{font-size:11px}.heading .tagline{max-width:100%}}
+@media(max-width:345px){.views button{font-size:11px}.heading .tagline{max-width:100%}.inside-tone{bottom:194px}}
 </style></head>
 <body><main id="scene" class="scene" aria-label="雪线站冬夜">
 <svg class="illust" id="fallback-art" viewBox="0 0 800 590" preserveAspectRatio="xMidYMid slice" role="img" aria-label="雪线小夜曲 · 雪线站静景">
@@ -244,10 +247,13 @@ h1{font:600 clamp(41px,5.3vw,82px)/1.07 "Songti SC","STSong","Noto Serif CJK SC"
 </div></div>
 <p id="no-webgl" hidden>这台浏览器无法开启三维绘图，已切换为《雪线小夜曲》静景。夜曲和物件回声仍可播放。</p>
 <noscript><p id="no-js">开启 JavaScript 后可播放夜曲和观察晚班列车。</p></noscript>
-<details class="settings inside-tone" id="tone-list"><summary aria-label="物件答音">答音</summary><div class="tone-menu">
- <button data-note="0">窗灯</button><button data-note="1">钟楼</button><button data-note="2">摩天轮</button><button data-note="3">道口灯</button><button data-note="4">圣诞树</button>
-</div></details>
-<div class="footer"><div class="status"><span id="stage-name">等晚班列车</span><p id="hint">拖动转身，滚轮或双指拉近。点亮窗灯，会有一声回应。</p></div>
+<div class="inside-tone" aria-label="物件答音">
+ <button class="icon" id="answer-play" type="button" aria-label="播放窗灯答音" title="窗灯答音">答音</button>
+ <details class="settings" id="tone-list"><summary aria-label="选择答音物件">▾</summary><div class="tone-menu">
+  <button type="button" data-note="0" aria-pressed="true">窗灯</button><button type="button" data-note="1" aria-pressed="false">钟楼</button><button type="button" data-note="2" aria-pressed="false">摩天轮</button><button type="button" data-note="3" aria-pressed="false">道口灯</button><button type="button" data-note="4" aria-pressed="false">圣诞树</button>
+ </div></details>
+</div>
+<div class="footer"><div class="status"><span id="stage-name">等晚班列车</span><p id="hint">拖动转身，滚轮或双指拉近。点击物件或「答音」听回响。</p></div>
 <div class="player">
  <button class="transport primary" id="play" type="button" aria-label="开始播放雪线小夜曲">点亮雪线站</button>
  <button class="transport" id="guide" type="button" aria-pressed="false">自动导览</button>
@@ -307,19 +313,10 @@ const TIMES=Object.freeze({
  brake:23.077,stop:30.769,closeA:33.846,closeB:34.615,depart:36.923
 });
 const SPEED=6.5,QNOTE=60/78,EIGHT=QNOTE/2,LENGTH=16*4*QNOTE;
-const TRACK_URL='./snowfield-nocturne.mp3',TRACK_LENGTH=2*LENGTH;
-// The source theme is 78 BPM. Each two-beat harmony in the expanded recording
-// informs the answer notes and the window-light pulses in both scene cycles.
+const TRACK_URL='./snowfield-nocturne.mp3?v=1333794d46',TRACK_LENGTH=2*LENGTH;
+// Each 12.3077-second phrase retains the recording's complete harmonic
+// progression, including the borrowed minor iv and the B passing chord.
 const themeChords=['G','B7','Em','G','C','Cm','Am','D'];
-const phraseChords=[
- themeChords,themeChords,
- ['Em','B7','Em','G','C','Cm','Am','D'],
- ['G','D','Em','G','C','Cm','Am','D'],
- ['C','G','Em','B7','Em','Cm','Am','D'],
- themeChords,
- ['Em','B7','Em','G','C','Cm','Am','D'],
- themeChords
-];
 const LEFT=P.cross-P.road/2,RIGHT=P.cross+P.road/2,
  EDGE=-P.trainWidth/2-P.platformGap, EXIT=(P.carLen+P.carGap)/2+P.doorLocal,
  HEIGHT=P.railTop+P.platformStep,
@@ -379,8 +376,8 @@ function vehicle(s,offset=0){
 }
 const CHORDS=Object.freeze({G:[55,59,62,67],B7:[59,63,66,69],Em:[55,59,64,67],C:[55,60,64,67],Cm:[55,60,63,67],Am:[57,60,64,69],D:[57,62,66,69],B:[59,63,66,71]});
 function chordAt(t){
- const eighth=Math.floor((mod(Math.max(0,t),TRACK_LENGTH)+1e-6)/EIGHT)%256;
- const chord=phraseChords[Math.floor(eighth/32)][Math.floor((eighth%32)/4)];
+ const eighth=Math.floor((mod(Math.max(0,t),LENGTH)+1e-6)/EIGHT)%32;
+ const chord=themeChords[Math.floor(eighth/4)];
  return chord==='Cm'&&eighth%4===3?'B':chord;
 }
 const targets=['窗灯','钟楼','摩天轮','道口灯','圣诞树'];
@@ -676,6 +673,7 @@ function roadAndCrossing(world,B){
  B.box(sc,'snow',P.cross+3.45,.899,6.1,.81,.10,.65);
  B.box(sc,0xb26751,P.cross+3.45,.56,6.39,.26,.23,.025);
  world.hits[3]=[gateHardware('north').pole,2.39,gateHardware('north').poleZ,1.58];
+ const south=gateHardware('south');world.answerZones.push({kind:3,point:[south.pole,2.39,south.poleZ,1.58]});
 }
 function gable(world,g,x,y,z,w,depth,h,snow=true,a=0){
  const G=connectGroup(g);G.position.set(x,y,z);G.rotation.y=a;
@@ -781,7 +779,10 @@ function stationScene(world,B){
    snowContact(world,sc,wx,HEIGHT+.024,front+1.01,2.78,2.6,.02,true);
   }
  }
- openings.forEach((v,i)=>span(facade,v,3.15,front+.011,1.64,1.71,0,i,true));
+ openings.forEach((v,i)=>{
+  span(facade,v,3.15,front+.011,1.64,1.71,0,i,true);
+  world.answerZones.push({kind:0,point:[v,3.15,front+.13,1.12],windowIndex:i});
+ });
  for(const side of [-1,1]){
   span(base,x+side*(w/2+.02),3.1,z+.78,1.47,1.61,side*Math.PI/2,1,false);
   span(base,x+side*(w/2+.02),3.1,z-2.0,1.47,1.61,side*Math.PI/2,2,false);
@@ -1739,7 +1740,7 @@ function advanceFerris(w,now){
   o.last=r.theta;
  }
  const p=getLighting(lightValue),m=w.wheelParts;
- const response=lastAnswer?.kindIndex===2?.07*Math.exp(-Math.max(0,localTime()-lastAnswer.at)*6):0;
+ const response=lastAnswer?.kindIndex===2?.35*Math.exp(-answerAge()*4):0;
  const ratio=1+.025*Math.sin(tau*o.theta/FERRIS.omega/(16*QNOTE)),lit=world.grey?0:1;
  m.beads.material.uniforms.gain.value=(p.wheel*ratio+response)*lit;
  m.beads.material.uniforms.viewDPR.value=actualDPR;
@@ -2590,7 +2591,7 @@ function makeAlignmentRulers(world){
 function createWorld(isMobile,isGrey){
  const sc=new T.Scene(),depth=250;
  const world={sc,mobile:isMobile,grey:isGrey,
-  mats:makeMaterials(),batchCounts:{},panes:[],gates:[],windowPulse:[],cutGroups:[],gears:[],clocks:[],hits:[],stats:{},contact:new T.PlaneGeometry(1,1)};
+  mats:makeMaterials(),batchCounts:{},panes:[],gates:[],windowPulse:[],cutGroups:[],gears:[],clocks:[],hits:[],answerZones:[],stats:{},contact:new T.PlaneGeometry(1,1)};
  for(const [id,ink] of Object.entries({holidayGlow:0xead6ac,wheelGlow:0xdec89e,lighthouseGlow:0xffe6be,clockGlow:0xe9d296}))world.mats[id]=new T.MeshStandardMaterial({roughness:.65,emissive:ink,emissiveIntensity:0});
  world.mats.warm=radial(world,'light',.56,0xffcf82);
  world.mats.wall=new T.MeshStandardMaterial({roughness:.93,emissive:0x64666a,emissiveIntensity:0});
@@ -2808,9 +2809,11 @@ function updateLights(t,wx){
   }
   world.signalBatch.instanceColor.needsUpdate=true;
  }
+ const responseAge=answerAge();
  for(let i=0;i<world.windowValues.length;i++){
   const dwell=t-windowCycle[i],a=dwell<0?0:Math.exp(-dwell*8.15);
-  world.windowValues[i]=(.027+.057*getLighting(lightValue).power)+.25*a;
+  const echo=lastAnswer?.kindIndex===0&&(lastAnswer.windowIndex==null||lastAnswer.windowIndex===i)?.58*Math.exp(-responseAge*4):0;
+  world.windowValues[i]=(.027+.057*getLighting(lightValue).power)+.25*a+echo;
  }
  if(world.windowSpark)world.windowSpark.geometry.attributes.aGlow.needsUpdate=true;
  spinClockHands(world,t);
@@ -2819,11 +2822,10 @@ function updateLights(t,wx){
  if(world.hammer)world.hammer.rotation.z=.38*Math.exp(-Math.max(0,t-lastLightMoment)*20);
  const note=lastAnswer?.kindIndex;
  if(world.touchPulse){
-  const dt=t-(lastAnswer?.at??-30);
-  world.touchPulse.visible=!gray&&note!=null&&dt>=0&&dt<.59;
+  world.touchPulse.visible=!gray&&note!=null&&responseAge<.88;
   if(world.touchPulse.visible){
-   let [x,y,z,sz]=world.hits[note];if(note===2)sz=1.48;
-   world.touchPulse.position.set(x,y,z);world.touchPulse.scale.setScalar(sz*(.32+dt));world.touchPulse.material.opacity=.26*(1-dt/.59);
+   let [x,y,z,sz]=lastAnswer.position||world.hits[note];if(note===2)sz=2.4;
+   world.touchPulse.position.set(x,y,z);world.touchPulse.scale.setScalar(sz*(.42+responseAge));world.touchPulse.material.opacity=.48*(1-responseAge/.88);
   }
  }
 }
@@ -2873,8 +2875,9 @@ function paintVisual(t,now){
  const glass=$('#glass');glass.classList.toggle('active',currentView==='passenger'||currentView==='wheelcab');glass.classList.toggle('wheelpane',currentView==='wheelcab');
  if(currentView==='wheelcab')glass.style.setProperty('--ref','.056');
  if(currentView==='passenger')glass.style.setProperty('--ref',(.025+.18*Math.exp(-Math.abs(world.trainMotion?.s||100)*.108)).toFixed(3));
- if(world.updateT!==t||world.updateMode!==mode||world.updateTheme!==lightValue){
-  world.updateT=t;world.updateMode=mode;world.updateTheme=lightValue;
+ const answering=answerAge()<.95;
+ if(world.updateT!==t||world.updateMode!==mode||world.updateTheme!==lightValue||answering||world.answerAnimating){
+  world.updateT=t;world.updateMode=mode;world.updateTheme=lightValue;world.answerAnimating=answering;
   stockUpdate(world,t,mode);updateLights(t,wx);
  }
  refreshWorldLOD(world,c);updateStreetLights(world,c,t,now);updateBeacon(world,c,now,t);skyAndWeather(c,wx);
@@ -3464,12 +3467,13 @@ function drawCabinScene(c,w){
    recorded station cycles repeat together, using the AudioContext after unlock. */
 let engine=null,playing=false,offset=0,stamp0=0,sourceClock=false,isMuted=false,volume=.7,audioPending=false,audioFailed=false,playPending=false,wantsResume=false;
 let mode='through',queuedMode='through',frameTimer=0,playerTimer=0,started=false;
-let eventCounter=0,nextEvent=0,activeCycle=0,lastAnswer=null,pendingAnswer=null,answerBooked=-1;
+let eventCounter=0,nextEvent=0,activeCycle=0,lastAnswer=null,pendingAnswer=null,answerSelection=0,answerSoundUntil=0,lastAnswerAudioAt=-Infinity;
 const evLog=[],answerLog=[],schedulerMiss=[],audioNodes=new Set(),floatSamples=new Float32Array(2048),fmt=(x,n=4)=>Number(x.toFixed(n));
 let statsSound={master:0,piano:0,motion:0,station:0,response:0,wind:0,doppler:1,duck:1,peak:0,near:0};
 const eBeat=EIGHT;
 function wallClock(){return sourceClock?engine.ac.currentTime:performance.now()/1000;}
 function playhead(){return playing?offset+wallClock()-stamp0:offset;}
+function answerAge(){return lastAnswer?Math.max(0,(performance.now()-lastAnswer.startedAt)/1000):Infinity;}
 const hz=m=>440*2**((m-69)/12);
 function beatAttenuation(t){return Math.max(.69,1-.23*Math.exp(-mod(Math.max(0,t),eBeat)*12));}
 function timetable(which){
@@ -3503,11 +3507,11 @@ function makeAudio(){
  function gain(v){const c=ac.createGain();c.gain.value=v;return c;}
  function filter(k,h,Q=.65){const f=ac.createBiquadFilter();f.type=k;f.frequency.value=h;f.Q.value=Q;return f;}
  const meter=()=>{const a=ac.createAnalyser();a.fftSize=2048;return a;};
- const compressor=ac.createDynamicsCompressor();compressor.threshold.value=-10;compressor.knee.value=13;compressor.ratio.value=4;compressor.attack.value=.005;compressor.release.value=.21;
+ const compressor=ac.createDynamicsCompressor();compressor.threshold.value=-5;compressor.knee.value=9;compressor.ratio.value=2.6;compressor.attack.value=.005;compressor.release.value=.21;
  const limit=ac.createWaveShaper();limit.curve=Float32Array.from({length:1025},(_,i)=>{const a=i/512-1,x=Math.abs(a);return x<=.71?a:Math.sign(a)*(.71+.23*Math.tanh((x-.71)*4));});
  const master=gain(0),bus=gain(1),pianoMeter=meter(),monitor=meter(),railMeter=meter(),stationMeter=meter(),responseMeter=meter(),windMeter=meter();
- const train=gain(0),traction=gain(0),trackMix=gain(2.16),rolling=filter('lowpass',870),scoop=filter('peaking',1140,.82),
-       station=gain(.65),response=gain(.67),wind=gain(0), windLow=filter('lowpass',383,.68), windHigh=filter('highpass',73,.55);
+ const train=gain(0),traction=gain(0),trackMix=gain(1.35),rolling=filter('lowpass',870),scoop=filter('peaking',1140,.82),
+       station=gain(.42),response=gain(.90),wind=gain(0), windLow=filter('lowpass',383,.68), windHigh=filter('highpass',73,.55);
  const cap=()=>{let x=ac.createBufferSource();return x;};
  const rollingSrc=cap();rollingSrc.buffer=noise(ac,3.8,56631,.77);rollingSrc.loop=true;rollingSrc.connect(rolling).connect(scoop).connect(train).connect(pan).connect(trackMix).connect(railMeter).connect(compressor);rollingSrc.start();
  const motor=ac.createOscillator();motor.type='triangle';motor.frequency.value=43;motor.connect(traction).connect(train);motor.start();
@@ -3520,7 +3524,8 @@ function makeAudio(){
 function syncSound(){
  if(!engine)return;const {ac,master}=engine,o=ac.currentTime;
  master.gain.cancelScheduledValues(o);
- master.gain.setTargetAtTime(isMuted||document.hidden||!playing?0:.72*volume,o,.039);
+ const responding=o<answerSoundUntil;
+ master.gain.setTargetAtTime(isMuted||document.hidden||(!playing&&!responding)?0:.72*volume,o,.025);
 }
 function startRecording(){
  if(!playing||!sourceClock||!engine.buffer||engine.recording)return;
@@ -3552,7 +3557,8 @@ function cancelPitched(){
   g.gain.setTargetAtTime(.00001,o,.013);
   try{src.stop(o+.062);}catch{}
  }
- audioNodes.clear();
+ audioNodes.clear();answerSoundUntil=0;
+ engine.bus.gain.cancelScheduledValues(o);engine.bus.gain.setTargetAtTime(1,o,.035);
  engine.train.gain.setTargetAtTime(0,o,.045);engine.wind.gain.setTargetAtTime(0,o,.061);
 }
 async function startSound(){
@@ -3562,6 +3568,7 @@ async function startSound(){
   if(!engine)engine=makeAudio();
   if(engine.ac.state!=='running')await engine.ac.resume();
   if(engine.ac.state!=='running')throw Error('audio not running');
+  playPendingAnswer();
   if(!engine.buffer){
    const response=await fetch(TRACK_URL);
    if(!response.ok)throw Error('Piano recording: HTTP '+response.status);
@@ -3656,22 +3663,50 @@ function resetCursor(t){
  nextEvent=i<0?events.length:i;
  eventCounter=cycle;
 }
-function issueAnswer(k){
+function issueAnswer(k,position=null,windowIndex=null){
  k=Number(k);if(!Number.isInteger(k)||k<0||k>=targets.length)return;
+ answerSelection=k;
+ const r={kindIndex:k,kind:targets[k],at:localTime(),startedAt:performance.now(),position,windowIndex};
+ lastAnswer=r;pendingAnswer=isMuted||volume===0?null:r;
+ for(const b of document.querySelectorAll('[data-note]'))b.setAttribute('aria-pressed',String(Number(b.dataset.note)===k));
+ const play=$('#answer-play');play.title=targets[k]+'答音';play.setAttribute('aria-label','播放'+targets[k]+'答音');
+ $('#speak').textContent=targets[k]+(isMuted||volume===0?' · 已静音':' · 回响');
+ refreshUi(true);requestTick();
  if(!playing)wakePlay();
- const head=playhead(),r=answerQuant(head,k);
- if(r.beat===answerBooked)return;
- pendingAnswer={...r,kindIndex:k};answerBooked=r.beat;
- $('#speak').textContent=targets[k]+' · '+r.key+' 答音';
+ playPendingAnswer();
+}
+function playPendingAnswer(){
+ if(!pendingAnswer||!engine||engine.ac.state!=='running'||document.hidden)return;
+ const r=pendingAnswer;pendingAnswer=null;
+ if(isMuted||volume===0)return;
+ const {ac,bus,response}=engine,now=ac.currentTime+.008;
+ if(now-lastAnswerAudioAt<.065)return;
+ lastAnswerAudioAt=now;
+ const t=Math.max(0,playhead()),k=r.kindIndex,register=[76,67,79,74,81][k],key=chordAt(t),p=harmonicPitch(register,t);
+ const next=answerQuant(t,k),delay=Math.max(.13,next.at-t),q=harmonicPitch(register+(k===1?7:-3),t+delay);
+ const level=[.19,.21,.17,.19,.17][k];
+ // A clear first chime responds immediately. Its quieter second voice answers
+ // on the next eighth, with both notes drawn from the live harmony.
+ tappedTone(now,null,'sine',p,level,.68,'answer').connect(response);
+ tappedTone(now,null,'sine',p+12,level*.28,.49,'answer').connect(response);
+ tappedTone(now,null,'sine',p+19,level*.09,.31,'answer').connect(response);
+ tappedTone(now+delay,null,'sine',q,level*.46,.56,'answer').connect(response);
+ // Give the chime room in the mix, then restore the piano smoothly.
+ if(bus.gain.cancelAndHoldAtTime)bus.gain.cancelAndHoldAtTime(now);else bus.gain.cancelScheduledValues(now);
+ bus.gain.setTargetAtTime(.72,now,.022);bus.gain.setTargetAtTime(1,now+.30,.19);
+ answerSoundUntil=Math.max(answerSoundUntil,now+delay+.60);syncSound();
+ setTimeout(()=>syncSound(),Math.max(0,answerSoundUntil-ac.currentTime)*1000+40);
+ lastAnswer={...r,at:localTime(),key,note:p,echo:q,startedAt:performance.now()};
+ $('#speak').textContent=targets[k]+' · '+key+' 和弦回响';
+ if(qa&&answerLog.length<100)answerLog.push({...lastAnswer,audio:fmt(now,6),echoAudio:fmt(now+delay,6),transport:fmt(t,6)});
+ refreshUi(true);requestTick();
 }
 function tickAudio(){
  if(!playing||document.hidden)return;
  const t=playhead(),l=mod(Math.max(0,t),LENGTH),cycle=Math.floor(Math.max(0,t)/LENGTH);
  if(cycle!==activeCycle){activeCycle=cycle;mode=queuedMode;refreshMode();if(eventCounter!==cycle){nextEvent=0;eventCounter=cycle;}}
- if(!sourceClock||engine?.ac.state!=='running'){
-  if(pendingAnswer&&pendingAnswer.at<=t){lastAnswer={...pendingAnswer,at:mod(pendingAnswer.at,LENGTH)};pendingAnswer=null;}
-  return;
- }
+ playPendingAnswer();
+ if(!sourceClock||engine?.ac.state!=='running')return;
  const now=engine.ac.currentTime,until=t+.390;
  ambience(l,t);
  let list=tables[mode];
@@ -3680,14 +3715,7 @@ function tickAudio(){
   if(at>t-.018)playEvent(row,now+Math.max(.003,at-t),at,eventCounter);
   else if(qa&&schedulerMiss.length<70)schedulerMiss.push({kind:row.k,late:fmt(t-at,6),t:fmt(at,6)});
  }
- if(pendingAnswer&&pendingAnswer.at<=until){
-  const r=pendingAnswer,p=r.note,o=now+Math.max(.003,r.at-t);
-  const x=r.kindIndex===1?.036:r.kindIndex===2?.030:.034;
-  tappedTone(o,null,'sine',p,x,.246,'answer').connect(engine.response);
-  tappedTone(o,null,'sine',p+12,x*.19,.178,'answer').connect(engine.response);
-  if(qa&&answerLog.length<33)answerLog.push({...r,audio:fmt(o,6),phaseError:fmt(o-(stamp0+r.at-offset),8)});
-  lastAnswer={...r,at:mod(r.at,LENGTH)};pendingAnswer=null;
- }
+
 }
 async function wakePlay(){
  if(playing||playPending)return;
@@ -3706,7 +3734,7 @@ async function wakePlay(){
 }
 function pausePlay(){
  if(!playing)return;offset=playhead();playing=false;
- clearInterval(playerTimer);playerTimer=0;cancelPitched();syncSound();pendingAnswer=null;answerBooked=-1;
+ clearInterval(playerTimer);playerTimer=0;cancelPitched();syncSound();pendingAnswer=null;
  refreshUi(true);requestTick();setTimeout(()=>{if(!playing){lastStat=0;requestTick();}},575);
 }
 function refreshMode(){
@@ -3726,7 +3754,7 @@ let qaWheelAt=0,qaBeaconAt=null;
 let qaFrozen=Number.isFinite(qaTime), frozenAt=qaFrozen?range(qaTime,0,LENGTH-.03):0;
 if(qa&&['through','stop'].includes(qstr.get('mode')))mode=queuedMode=qstr.get('mode');
 if(qa&&Object.hasOwn(props,qstr.get('view')))direct=desired=qstr.get('view');
-const frameTimes=[],rawRAF=[],cpuTimes=[],qualityChanges=[],uiAudit={music:'snowfield-nocturne',version:'33bc085-yukisen-serenade-recording',faults:[]};
+const frameTimes=[],rawRAF=[],cpuTimes=[],qualityChanges=[],uiAudit={music:'snowfield-nocturne',version:'serenade-1333794d46',faults:[]};
 let lastFrame=0,lastPresented=0,lastQ=0,draws=0,visualNotes=0,lastVisualTime=-1,lastUiKey='',lastStat=0,rafID=0,msNow=0,orderSwitchAt=0,slowTime=0;
 const qaOutput=qa?document.createElement('output'):null;
 if(qaOutput){qaOutput.id='snowDiag';qaOutput.hidden=true;document.body.append(qaOutput);}
@@ -3745,7 +3773,8 @@ function applyView(v,byHand=true){
 function refreshUi(force=false){
  const t=localTime(),trackTime=qaFrozen?t:mod(Math.max(0,playhead()),TRACK_LENGTH),whole=Math.floor(trackTime),pct=Math.floor(100*trackTime/TRACK_LENGTH);
  const process=playPending?'载入音乐…':playing?'暂停夜曲':started?'继续夜曲':'点亮雪线站';
- const k=[whole,pct,currentView,desired,guided,process,isMuted,audioPending,audioFailed,getTheme()].join('|');
+ const feedback=answerAge()<1.35?lastAnswer.kind+(isMuted||volume===0?' · 已静音':' · 回响'):'';
+ const k=[whole,pct,currentView,desired,guided,process,isMuted,audioPending,audioFailed,feedback,getTheme()].join('|');
  if(force||k!==lastUiKey){
   lastUiKey=k;
   playButton.textContent=process;playButton.disabled=playPending;
@@ -3760,7 +3789,8 @@ function refreshUi(force=false){
   $('#progress').style.setProperty('--progress',pct+'%');
   $('#progress').setAttribute('aria-valuenow',String(pct));$('#progress').setAttribute('aria-valuetext',clock);
   const tail=barriers(t,mode);
-  status.textContent=audioPending?'正在载入钢琴夜曲…':audioFailed&&!isMuted?'音乐载入失败 · 暂停后重试':backend==='static'?'雪线站静景':guided?'导览 · '+(props[currentView]||'雪线站'):desired==='free'?'自由拖转':desired==='wide'?(t>0&&tail.red?'晚班接近 · 道口警戒':'雪线站全景'):(props[desired]||'雪线站全景');
+  $('#answer-play').classList.toggle('responding',!!feedback);
+  status.textContent=feedback|| (audioPending?'正在载入钢琴夜曲…':audioFailed&&!isMuted?'音乐载入失败 · 暂停后重试':backend==='static'?'雪线站静景':guided?'导览 · '+(props[currentView]||'雪线站'):desired==='free'?'自由拖转':desired==='wide'?(t>0&&tail.red?'晚班接近 · 道口警戒':'雪线站全景'):(props[desired]||'雪线站全景'));
  }
 }
 function ring(a,x,n=160){a.push(x);if(a.length>n)a.shift();}
@@ -3833,7 +3863,7 @@ function sequenceFrame(now){
   lastPresented=now;draws++;ring(cpuTimes,performance.now()-begun);governor(now);
  }else draws++;
  if(qaFrozen||now-lastStat>=135||!lastStat){stats(now,t);lastStat=now;refreshUi();}
- if(playing||timeChange||(!qaFrozen&&backend!=='static'&&!reduce.matches)||cut>0.001&&cut<.995)requestTick();
+ if(playing||timeChange||answerAge()<1.5||(!qaFrozen&&backend!=='static'&&!reduce.matches)||cut>0.001&&cut<.995)requestTick();
 }
 function requestTick(){if(!rafID&&!document.hidden)rafID=requestAnimationFrame(sequenceFrame);}
 playButton.addEventListener('click',()=>{shutHint();playing?pausePlay():wakePlay();});
@@ -3852,8 +3882,9 @@ for(const k of ['through','stop'])document.getElementById(k).addEventListener('c
  queuedMode=k;if(!playing&&offset<=0)mode=queuedMode;refreshMode();requestTick();
 });
 for(const b of viewButtons)b.addEventListener('click',()=>{shutHint();applyView(b.dataset.view);});
+$('#answer-play').addEventListener('click',()=>{issueAnswer(answerSelection);shutHint();});
 for(const b of document.querySelectorAll('[data-note]'))b.addEventListener('click',()=>{
- issueAnswer(b.dataset.note);$('#tone-list').open=false;shutHint();
+ issueAnswer(b.dataset.note);$('#tone-list').open=false;shutHint();$('#answer-play').focus();
 });
 document.addEventListener('visibilitychange',()=>{
  if(world?.coast)world.coast.clock.last=0;
@@ -3891,18 +3922,23 @@ function touchObject(x,y){
  if(!world||!activeCamera)return;
  const rect=surface.getBoundingClientRect();p2.set((x-rect.left)/rect.width*2-1,1-(y-rect.top)/rect.height*2);
  ray.setFromCamera(p2,activeCamera);
- let min=Infinity,idx=-1;
- for(let i=0;i<world.hits.length;i++){
-  const h=world.hits[i];if(!h)continue;
-  sphere.center.set(h[0],h[1],h[2]);sphere.radius=h[3];
-  const hit=ray.ray.intersectSphere(sphere,hitMemo);if(!hit)continue;
-  const d=hit.distanceTo(activeCamera.position);
-  if(d<min){min=d;idx=i;}
+ let nearest=null,distance=Infinity,nearScreen=null,screenDistance=19;
+ const zones=[...world.answerZones,...world.hits.map((point,kind)=>({kind,point})).filter(z=>z.kind!==0&&z.point)];
+ for(const zone of zones){
+  if(zone.kind===0&&(activeCamera.position.z<P.stationFront||cut>.36))continue;
+  const h=zone.point;sphere.center.set(h[0],h[1],h[2]);sphere.radius=h[3];
+  const hit=ray.ray.intersectSphere(sphere,hitMemo);
+  if(hit){const d=hit.distanceTo(activeCamera.position);if(d<distance){distance=d;nearest=zone;}}
+  // Distant objects can be only a few pixels wide on a phone. Also accept
+  // a nearby screen-space tap whose center is in the visible frustum.
+  hitMemo.copy(sphere.center).project(activeCamera);
+  if(hitMemo.z>=-1&&hitMemo.z<=1){
+   const d=Math.hypot((hitMemo.x-p2.x)*rect.width/2,(hitMemo.y-p2.y)*rect.height/2);
+   if(d<screenDistance){screenDistance=d;nearScreen=zone;}
+  }
  }
- // A rear view cannot ring windows through an opaque station; the accessible
- // answer menu is still available regardless of camera.
- if(idx===0&&activeCamera.position.z<P.stationFront)idx=-1;
- if(idx>=0)issueAnswer(idx);
+ const picked=nearest||nearScreen;
+ if(picked)issueAnswer(picked.kind,picked.point,picked.windowIndex);
 }
 surface.addEventListener('pointerdown',e=>{
  if(e.button!==0&&e.pointerType==='mouse')return;
