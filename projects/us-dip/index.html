@@ -22,6 +22,16 @@ button,input,select{font:inherit;color:inherit;background:var(--surface);border:
 canvas{display:block;width:100%;height:145px;margin:10px 0}.mini{height:65px}.empty{display:grid;place-items:center;min-height:80px;color:var(--muted);background:var(--bg);margin:10px 0}
 .scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.9rem;white-space:nowrap}th,td{text-align:right;padding:8px;border-bottom:1px solid var(--edge)}th:first-child,td:first-child{text-align:left}th{color:var(--muted)}.condition{padding:7px 0;border-bottom:1px solid var(--edge)}.condition input[type=number]{width:82px}.error{color:var(--risk)}[hidden]{display:none!important}
 @media(max-width:720px){main{padding-top:18px}.quotes{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:12px}.grid,.quotes{gap:8px}.tabs button{padding-inline:9px}}
+
+#quad{margin-top:30px}.quad-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.quad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#quad .actions [aria-pressed=true]{color:var(--surface);background:var(--cool)}
+.quad-controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.quad-grid article{overflow-wrap:anywhere}.quad-grid h3{font-size:1.12rem}.quad-grid h4{margin:14px 0 2px}
+.qplot{position:relative;margin:8px 0}.qplot canvas{margin:0;height:124px}.qplot.candles canvas{height:225px}
+.qplot[data-cursor]::after{content:"";position:absolute;top:3px;bottom:18px;left:var(--cursor);border-left:1px dashed var(--text);pointer-events:none}
+.qread{font:500 .82rem/1.6 system-ui;color:var(--text);margin:5px 0}.qlegend{display:flex;gap:4px 12px;flex-wrap:wrap}.qlegend span::before{content:"";display:inline-block;width:14px;margin-right:4px;vertical-align:middle;border-top:2px solid var(--ink)}
+.qlegend span.dashed::before{border-top-style:dashed}
 </style>
 </head>
 <body>
@@ -32,6 +42,17 @@ canvas{display:block;width:100%;height:145px;margin:10px 0}.mini{height:65px}.em
 <div id="status" class="band" role="status"></div>
 <div id="signalBar" class="band"></div>
 <h2>指数回撤速览</h2><div class="quotes" id="quotes"></div>
+<section id="quad" aria-labelledby="quadTitle">
+<h2 id="quadTitle">四屏对照</h2>
+<p class="hint">四屏仅供对照，不参与出手信号计算。</p>
+<div class="quad-controls space"><div class="actions" aria-label="四屏视图"><button data-quad="market" aria-pressed="true">市场四屏</button><button data-quad="macro" aria-pressed="false">宏观四屏</button></div>
+<div class="actions" aria-label="四屏时间范围"><button data-months="3">3M</button><button data-months="6" aria-pressed="true">6M</button><button data-months="12">1Y</button><button data-months="24">2Y</button></div></div>
+<p class="band alert" id="qDemo" hidden>演示模式 · 四屏暂无演示数据</p>
+<div class="row split band"><div><strong id="qDate"></strong><div class="hint" id="qWindow"></div></div><button id="qClear">清除锁定</button></div>
+<p class="qread" id="qSummary"></p>
+<div class="quad-grid" id="qGrid"></div>
+<p class="meta">Yahoo Finance 非官方日线，可能延迟。美国财政部官方收益率通常滞后 1–2 个交易日。连续期货拼接与换月口径未独立核实，可能出现换月跳空，与现货或 ETF 有基差。<span id="qUpdated"></span></p>
+</section>
 <nav class="tabs" aria-label="分析模块"><button data-tab="mood" aria-pressed="true">恐惧贪婪</button><button data-tab="macro">宏观洞察</button><button data-tab="plan">回调加仓</button><button data-tab="signal">出手信号</button></nav>
 <section id="mood"></section><section id="macro" hidden></section>
 <section id="plan" hidden><h2>回调加仓计划</h2><div class="card"><div class="form" id="inputs"></div><p class="hint" id="basis"></p><p class="hint">每档间隔按同一参考高点的回撤百分点计算。金额单位为美元。</p><div class="actions"><button id="save">保存计划</button><button id="clear">清空计划</button><button id="share">分享参数</button><span id="notice" role="status"></span></div></div><div id="output"></div></section>
@@ -126,6 +147,50 @@ function signalBacktest(closes,flags,horizons=[21,63,126,252]) {
   });
 }
 window.__usDip={ema,rsi,drawdown,percentile,planWeights,buildPlan,stressTest,signalBacktest};
+function volumeProfile(ohlcv,bins=24){
+  const valid=ohlcv.filter(([, ,high,low, ,volume])=>
+    finite(high)&&finite(low)&&high>=low&&finite(volume)&&volume>0);
+  const coverage=ohlcv.length?valid.length/ohlcv.length:0;
+  let edges=bins;
+  if(!Array.isArray(bins)){
+    if(!valid.length||!Number.isInteger(bins)||bins<1) return null;
+    const min=Math.min(...valid.map(r=>r[3])),max=Math.max(...valid.map(r=>r[2]));
+    const pad=max===min?Math.max(.01,Math.abs(min)*.0001):0;
+    edges=Array.from({length:bins+1},(_,i)=>min-pad+(max-min+2*pad)*i/bins);
+    edges[bins]=max+pad;
+  }
+  if(edges.length<2||!edges.every((v,i)=>finite(v)&&(!i||v>edges[i-1]))) return null;
+  const volumes=edges.slice(1).map(()=>0);
+  for(const [, ,high,low, ,volume] of valid){
+    if(low<edges[0]||high>last(edges)) return null;
+    if(high===low){
+      const upper=edges.findIndex(v=>v>low);
+      volumes[upper<0?volumes.length-1:upper-1]+=volume;
+    }else{
+      volumes.forEach((_,i)=>{
+        const overlap=Math.min(edges[i+1],high)-Math.max(edges[i],low);
+        if(overlap>0) volumes[i]+=volume*overlap/(high-low);
+      });
+    }
+  }
+  const total=volumes.reduce((a,b)=>a+b,0);
+  if(!total) return null;
+  const peak=volumes.indexOf(Math.max(...volumes));
+  let left=peak,right=peak,sum=volumes[peak];
+  while(sum<.7*total && (left>0||right<volumes.length-1)){
+    if((volumes[left-1]??-1)>=(volumes[right+1]??-1)) sum+=volumes[--left];
+    else sum+=volumes[++right];
+  }
+  return {edges,volumes,poc:(edges[peak]+edges[peak+1])/2,val:edges[left],vah:edges[right+1],valueCoverage:sum/total,coverage};
+}
+// Inputs and output are [ISO date, value] pairs. Preserve dates with one missing leg.
+function spreadSeries(a,b){
+  const near=new Map(a),far=new Map(b);
+  return [...new Set([...near.keys(),...far.keys()])].sort().map(d=>
+    [d,finite(near.get(d))&&finite(far.get(d))?near.get(d)-far.get(d):null]);
+}
+Object.assign(window.__usDip,{volumeProfile,spreadSeries});
+
 
 </script>
 <script>
@@ -163,7 +228,7 @@ function install(payload,demo=false){
   const fg=payload?.cnn_fear_greed;
   if(!payload||!finite(stamp)||(!valid.length&&!finite(fg?.score))) mode='缺失';
   else if(demo) mode='演示';
-  else if(age>26*3600000||payload.stale||symbols.some(s=>s?.stale)||fg?.stale) mode='过期';
+  else if(age>26*3600000||payload.stale||symbols.some(s=>s?.stale&&[...tickers,...vol,'^TNX','^IRX','DX-Y.NYB','CL=F','HYG','LQD','RSP'].includes(s.symbol))||fg?.stale) mode='过期';
   else mode=age>=2*3600000||age<0||latest==='—'||Date.now()-Date.parse(latest)>4*day?'延迟':'正常';
   if(['正常','延迟','演示'].includes(mode)){
     for(const s of valid) market[s.symbol]=prepare(s);
@@ -445,7 +510,7 @@ function render(){
   $('status').className='band'+(blocked||mode==='延迟'?' alert':'');
   $('status').innerHTML='<strong>数据'+mode+'</strong>　'+(blocked?'暂无可用行情，图表暂停；可手动输入价格计算。':mode==='演示'?'示例序列仅用于体验。':'日线报价可能延迟，交易时段内当日收盘价仍可能变化。')+
     '<div class="meta">'+(mode==='演示'?'本地生成示例':'Yahoo Finance / CNN 非官方接口')+' · 生成时间 '+generated+' · 最新行情日期 '+latest+'</div>';
-  quoteCards();signalSummary();renderTab();
+  quoteCards();signalSummary();renderTab();renderQuad();
 }
 let livePlan=null;
 $('demo').onclick=()=>{
@@ -516,6 +581,222 @@ setInterval(()=>{
   const age=Date.now()-Date.parse(loadedPayload.generated_at);
   if(age>26*3600000||(mode==='正常'&&age>=2*3600000)) install(loadedPayload);
 },60000);
+const quadMarkets=[
+  ['GC=F','COMEX 黄金期货连续','非 XAUUSD 现货'],
+  ['ES=F','CME 标普 500 E-mini 连续','标普 500 指数期货'],
+  ['YM=F','CBOT 道指 E-mini 连续','非 YMZ2026 单月合约'],
+  ['NQ=F','CME 纳指 100 E-mini 连续','纳斯达克 100 指数期货']
+];
+const qColors=['var(--cool)','var(--accent)','var(--risk)','#8885cc'];
+let qView='market',qMonths=6,qDates=[],qCursor='',qLocked=false,qPlots=[],qSource,qSymbols,qProblem;
+function qPoints(sym){
+  const s=qSymbols.get(sym);
+  if(!s||s.stale||!Array.isArray(s.dates)||!Array.isArray(s.closes)) return [];
+  return s.dates.flatMap((d,i)=>dateOnly(d)!=='—'&&finite(s.closes[i])?[[d,s.closes[i]]]:[]);
+}
+function qLine(name,points){return {name,values:new Map(points)}}
+function qEMA(points,n){
+  const values=ema(points.map(p=>p[1]),n);
+  return qLine('EMA'+n,points.map(([d],i)=>[d,values[i]]));
+}
+function qMissing(sym){
+  return qProblem||(qSymbols.get(sym)?.stale?'采集失败，缓存已过期':'暂无可用数据');
+}
+function qPlot(title,lines,options={}){
+  const id=qPlots.length,keys=options.keys||qDates;
+  const plot={title,lines,keys,...options};
+  qPlots.push(plot);
+  const legend=lines.map((l,i)=>'<span class="'+(l.dashed?'dashed':'')+'" style="--ink:'+qColors[i]+'">'+l.name+'</span>').join('');
+  return '<h4>'+title+'</h4><div class="qlegend hint">'+legend+'</div><div class="qplot '+(plot.bars?'candles':'')+'" data-plot="'+id+'"><canvas aria-label="'+title+'" role="img"></canvas></div><div class="qread" data-read="'+id+'"></div>';
+}
+function qMarketCard([sym,title,note]){
+  const head='<article class="card"><span class="ticker">'+sym+'</span><h3>'+title+'</h3><strong>'+note+'</strong>';
+  const s=qSymbols.get(sym),points=qPoints(sym);
+  const rows=(Array.isArray(s?.ohlcv)?s.ohlcv:[]).filter(r=>Array.isArray(r)&&dateOnly(r[0])!=='—');
+  const byDate=new Map(rows.map(r=>[r[0],r])),visible=qDates.map(d=>byDate.get(d)).filter(Boolean);
+  if(!points.length||!visible.some(r=>r.slice(1,5).length===4&&r.slice(1,5).every(finite)))
+    return head+'<p class="empty">'+qMissing(sym)+' · 日线 OHLCV</p></article>';
+  const bars=new Map(visible.map(r=>[r[0],r])),[date,price]=last(points);
+  const averages=[20,50,200].map(n=>qEMA(points,n));
+  const [a,b,c]=averages.map(l=>l.values.get(date));
+  const trend=![a,b,c].every(finite)?'不可判定':a>b&&b>c?'偏强':a<b&&b<c?'偏弱':'混合';
+  const peak=visible.reduce((best,row)=>row[4]>best[4]?row:best);
+  const vp=volumeProfile(visible),show=vp?.coverage>=.9;
+  return head+'<div class="value">'+fmt(price)+'</div><p>日涨跌 '+signed(diff(price,points.at(-2)?.[1]))+'（'+signed(pct(price,points.at(-2)?.[1]))+'%） · '+date+'</p>'+
+    qPlot('日 K 线 · EMA 本页参数，非视频原图',averages,{bars,symbol:sym,profile:show?vp:null})+
+    '<p>均线排列 '+trend+'（非预测） · 距窗口收盘高点 '+signed(pct(last(visible)[4],peak[4]))+'%（'+peak[0]+'）</p>'+
+    '<p class="hint">灰柱为日成交量。'+(show?'青色分布 · 近似 POC '+fmt(vp.poc)+' · VAL '+fmt(vp.val)+' / VAH '+fmt(vp.vah)+' · 实际覆盖 '+fmt(100*vp.valueCoverage,1)+'%':'有效成交量覆盖 '+fmt(100*(vp?.coverage||0),1)+'%，不足 90%，隐藏分布')+'。日线OHLCV近似，非逐价成交/筹码成本，非TradingView原版。</p></article>';
+}
+const qTenors=['1M','3M','6M','1Y','2Y','3Y','5Y','7Y','10Y','20Y','30Y'];
+function qMacroCards(pair,third,treasury){
+  const line=s=>qLine(s,qPoints(s));
+  const panel=(name,body)=>'<article class="card"><h3>'+name+'</h3>'+body+'</article>';
+  const sp=qPoints('^GSPC'),vols=['^VIX9D','^VIX','^VIX3M','^VIX6M','^VIX1Y'];
+  const spread=(a,b)=>qLine(a+' − '+b,spreadSeries(qPoints(a),qPoints(b)));
+  const hist=Array.isArray(treasury?.history)?treasury.history.filter(r=>dateOnly(r?.date)!=='—'):[],curve=treasury?.latest;
+  const strip=['CL=F',...pair,...(third?[third]:[])].map(line);
+  strip[0].dashed=true;
+  const absent=syms=>syms.filter(s=>!qPoints(s).length).map(s=>s+' '+qMissing(s)).join(' · ');
+  return panel('标普 500 与 Put/Call',qPlot('标普 500 收盘 · 指数点',[line('^GSPC'),qEMA(sp,20)])+
+      '<small>EMA20 为本页参数。'+absent(['^GSPC'])+'</small><p class="band">Cboe 股票+指数 Put/Call：暂缺稳定历史源，本页不计算、不代填</p>')+
+    panel('波动率与原油价差',qPlot('隐含波动率指数期限差 VIX−VIX3M（波动率点）',[spread('^VIX','^VIX3M')],{zero:true,extra:vols.map(line)})+
+      '<strong>指数期限差，非 VX1!-VX2! 期货价差</strong><p class="hint">'+absent(vols)+'</p>'+
+      qPlot('WTI 固定两腿价差 · 美元/桶',pair.length?[spread(...pair)]:[])+
+      '<small>固定两腿历史，非连续CL1!-CL2!滚动价差，换月后腿变更。'+(pair.length?absent(pair):'固定两腿资料缺失')+'</small>')+
+    panel('美债利率与美元',qPlot('10Y−2Y 利差（bp）',[qLine('10Y−2Y',hist.map(r=>[r.date,finite(r['10Y'])&&finite(r['2Y'])?100*(r['10Y']-r['2Y']):null]))])+
+      '<small>财政部累积档案 · '+(hist.length?dateOnly(hist[0].date)+' 至 '+dateOnly(last(hist).date):qProblem||(qSource?.treasury_yield?.stale?'财政部缓存已过期':'暂无财政部档案'))+'</small>'+
+      qPlot('美元指数 DX-Y.NYB',[line('DX-Y.NYB')])+'<small>'+absent(['DX-Y.NYB'])+'</small>'+
+      qPlot('美债收益率曲线 · %',[qLine('财政部 '+dateOnly(curve?.date),qTenors.map(k=>[k,curve?.[k]]))],{keys:qTenors,tenors:true})+
+      '<small>最新财政部日期 '+dateOnly(curve?.date)+'，通常滞后 1–2 个交易日。</small>')+
+    panel('WTI 多合约对照',qPlot('同日收盘 · 美元/桶',strip)+
+      '<small>虚线为 CL=F 连续合约，实线为具体交割月份。'+(pair.length?'固定两腿截至 '+dateOnly(qSource.cl_pair.as_of)+'。':'固定两腿资料缺失。')+(third?'':'下一月份合约缺失。')+absent(strip.map(l=>l.name))+'</small>');
+}
+function renderQuad(){
+  qSource=loadedPayload;
+  const stamp=Date.parse(qSource?.generated_at);
+  qProblem=mode==='演示'?'暂无演示数据':!finite(stamp)?'数据文件缺失':qSource.stale||Date.now()-stamp>26*3600000?'数据文件已过期':'';
+  const symbols=!qProblem&&Array.isArray(qSource?.symbols)?qSource.symbols:[];
+  qSymbols=new Map(symbols.filter(s=>s?.symbol).map(s=>[s.symbol,s]));
+  const validCL=s=>/^CL[FGHJKMNQUVXZ]\d{2}\.NYM$/.test(s);
+  const pair=[qSource?.cl_pair?.near,qSource?.cl_pair?.far].filter(validCL);
+  if(pair.length!==2) pair.length=0;
+  let third;
+  if(pair.length){
+    const months='FGHJKMNQUVXZ',far=pair[1],idx=months.indexOf(far[2]);
+    third='CL'+months[(idx+1)%12]+String((Number(far.slice(3,5))+(idx===11?1:0))%100).padStart(2,'0')+'.NYM';
+  }
+  const treasury=qProblem||qSource?.treasury_yield?.stale?null:qSource?.treasury_yield;
+  const syms=[...quadMarkets.map(r=>r[0]),'^GSPC','^VIX9D','^VIX','^VIX3M','^VIX6M','^VIX1Y','DX-Y.NYB','CL=F',...pair,third];
+  const dates=new Set(syms.flatMap(s=>qPoints(s).map(p=>p[0])));
+  if(Array.isArray(treasury?.history)) for(const r of treasury.history) if(dateOnly(r?.date)!=='—') dates.add(r.date);
+  const sorted=[...dates].sort(),end=last(sorted);
+  let start='';
+  if(end){
+    const t=new Date(end),n=t.getUTCDate();
+    t.setUTCDate(1);t.setUTCMonth(t.getUTCMonth()-qMonths+1);t.setUTCDate(0);
+    t.setUTCDate(Math.min(n,t.getUTCDate()));start=t.toISOString().slice(0,10);
+  }
+  qDates=sorted.filter(d=>d>=start);
+  qCursor='';qLocked=false;qPlots=[];
+  $('qGrid').innerHTML=qView==='market'?quadMarkets.map(qMarketCard).join(''):qMacroCards(pair,third,treasury);
+  $('qUpdated').textContent=' 文件生成时间 '+generated+'。';
+  $('qDemo').hidden=mode!=='演示';
+  $('qWindow').textContent=(end?start+' 至 '+end+' · ':'')+'悬停同步，轻点锁定，Esc 清除';
+  for(const b of $('quad').querySelectorAll('[data-quad],[data-months]'))
+    b.setAttribute('aria-pressed',String(b.dataset.quad===qView||Number(b.dataset.months)===qMonths));
+  drawQuad();qRead();
+}
+const qPad=48,qRight=7;
+function drawQuad(){
+  const css=getComputedStyle(document.documentElement);
+  const ink=k=>css.getPropertyValue(k).trim();
+  const palette=[ink('--cool'),ink('--accent'),ink('--risk'),qColors[3]];
+  for(const [i,p] of qPlots.entries()){
+    const el=$('qGrid').querySelector('[data-plot="'+i+'"] canvas'),w=el.clientWidth,h=el.clientHeight;
+    if(!w) continue;
+    const ctx=el.getContext('2d'),scale=devicePixelRatio||1;
+    el.width=Math.round(w*scale);el.height=Math.round(h*scale);ctx.scale(scale,scale);
+    const {keys,bars,profile}=p,base=h-(bars?47:23),width=w-qPad-qRight;
+    const x=i=>qPad+(i+.5)*width/keys.length;
+    const vals=p.lines.flatMap(l=>keys.map(k=>l.values.get(k))).filter(finite);
+    if(bars) for(const r of bars.values()) vals.push(...r.slice(1,5).filter(finite));
+    const top=Math.max(...vals,p.zero?0:-Infinity),low=Math.min(...vals,p.zero?0:Infinity);
+    const y=v=>base-(top===low?.5:(v-low)/(top-low))*(base-9);
+    ctx.font='10px system-ui';ctx.fillStyle=ink('--muted');
+    if(!vals.length){ctx.fillText(qProblem||'所选窗口暂无有效观测',8,h/2);continue}
+    for(const v of new Set([top,low])){
+      ctx.fillText(fmt(v,Math.abs(v)>=1000?0:2),1,y(v)+3);
+      ctx.strokeStyle=ink('--muted');ctx.globalAlpha=.22;ctx.beginPath();
+      ctx.moveTo(qPad,y(v));ctx.lineTo(w-qRight,y(v));ctx.stroke();ctx.globalAlpha=1;
+    }
+    if(p.zero){
+      ctx.strokeStyle=ink('--muted');ctx.setLineDash([3,3]);ctx.beginPath();
+      ctx.moveTo(qPad,y(0));ctx.lineTo(w-qRight,y(0));ctx.stroke();ctx.setLineDash([]);
+    }
+    if(profile){
+      const max=Math.max(...profile.volumes);
+      ctx.fillStyle=palette[0];ctx.globalAlpha=.26;
+      profile.volumes.forEach((v,j)=>ctx.fillRect(qPad,y(profile.edges[j+1]),width*.24*v/max,Math.max(1,y(profile.edges[j])-y(profile.edges[j+1]))));
+      ctx.globalAlpha=1;
+    }
+    if(bars){
+      const max=Math.max(1,...[...bars.values()].map(r=>finite(r[5])?r[5]:0));
+      const size=Math.max(.6,Math.min(8,width/keys.length*.68));
+      keys.forEach((k,j)=>{
+        const r=bars.get(k);
+        if(!r)return;
+        const [,o,hi,lo,c,v]=r;
+        if([o,hi,lo,c].every(finite)){
+          ctx.strokeStyle=ctx.fillStyle=c>=o?palette[0]:palette[2];
+          ctx.beginPath();ctx.moveTo(x(j),y(hi));ctx.lineTo(x(j),y(lo));ctx.stroke();
+          ctx.fillRect(x(j)-size/2,Math.min(y(o),y(c)),size,Math.max(1,Math.abs(y(c)-y(o))));
+        }
+        ctx.fillStyle='#888';if(v>0) ctx.fillRect(x(j)-size/2,h-17,size,-23*v/max);
+      });
+    }
+    p.lines.forEach((l,j)=>{
+      ctx.strokeStyle=ctx.fillStyle=palette[j];ctx.lineWidth=1.5;ctx.setLineDash(l.dashed?[4,3]:[]);
+      let open=false;ctx.beginPath();
+      keys.forEach((k,n)=>{
+        const v=l.values.get(k);
+        if(!finite(v)){open=false;return}
+        if(open) ctx.lineTo(x(n),y(v));else ctx.moveTo(x(n),y(v));
+        open=true;
+        if(p.tenors||(!finite(l.values.get(keys[n-1]))&&!finite(l.values.get(keys[n+1]))))
+          ctx.fillRect(x(n)-1.5,y(v)-1.5,3,3);
+      });ctx.stroke();ctx.setLineDash([]);
+    });
+    ctx.fillStyle=ink('--muted');
+    if(p.tenors){
+      ctx.textAlign='center';keys.forEach((k,j)=>ctx.fillText(k,x(j),h-3));
+    }else{
+      ctx.fillText(keys[0],qPad,h-3);ctx.textAlign='right';ctx.fillText(last(keys),w-qRight,h-3);
+    }
+  }
+}
+function qRead(){
+  const d=qCursor||last(qDates);
+  $('qDate').textContent=(qLocked?'已锁定':qCursor?'同步日期':'窗口末日')+' · '+(d||'暂无日期');
+  $('qClear').disabled=!qCursor;
+  const readings=qView==='market'?quadMarkets.map(([sym])=>{
+    const plot=qPlots.find(p=>p.symbol===sym);
+    return [sym,plot?.bars.get(d)?.[4]];
+  }):qPlots.filter(p=>!p.tenors).flatMap(p=>p.lines.slice(0,1).map(l=>[l.name,l.values.get(d)]));
+  $('qSummary').textContent=d?readings.map(([label,v])=>label+' '+(finite(v)?fmt(v):'该日无数据')).join('　'):'';
+
+  qPlots.forEach((p,i)=>{
+    const el=$('qGrid').querySelector('[data-plot="'+i+'"]');
+    el.toggleAttribute('data-cursor',!!qCursor&&!p.tenors);
+    if(qCursor&&!p.tenors) el.style.setProperty('--cursor',(qPad+(qDates.indexOf(d)+.5)*(el.clientWidth-qPad-qRight)/qDates.length)+'px');
+    const value=v=>finite(v)?fmt(v):'该日无数据';
+    const bar=p.bars?.get(d);
+    const labels=p.tenors?p.keys.map(k=>k+' '+(finite(p.lines[0].values.get(k))?fmt(p.lines[0].values.get(k))+'%':'缺项')):
+      [...p.lines,...(p.extra||[])].map(l=>l.name+' '+value(l.values.get(d)));
+    if(p.bars) labels.unshift(bar?['开','高','低','收','量'].map((l,j)=>l+' '+(finite(bar[j+1])?fmt(bar[j+1],j===4?0:2):'缺项')).join(' / '):'该日无数据');
+    $('qGrid').querySelector('[data-read="'+i+'"]').textContent=(p.tenors?'最新截面':d||'—')+' · '+(labels.join('　')||'该日无数据');
+  });
+}
+function qPick(e,lock){
+  const el=e.target.closest('[data-plot]');
+  if(!el||!qDates.length||(!lock&&qLocked)||qPlots[Number(el.dataset.plot)].tenors) return;
+  const rect=el.getBoundingClientRect();
+  const index=Math.floor((e.clientX-rect.left-qPad)/(rect.width-qPad-qRight)*qDates.length);
+  qCursor=qDates[Math.max(0,Math.min(qDates.length-1,index))];qLocked=lock;qRead();
+}
+$('qGrid').onpointermove=e=>{if(e.pointerType!=='touch') qPick(e,false)};
+$('qGrid').onclick=e=>qPick(e,true);
+function clearQuad(){qCursor='';qLocked=false;qRead()}
+$('qClear').onclick=clearQuad;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&qCursor) clearQuad()});
+$('quad').addEventListener('click',e=>{
+  if(e.target.dataset.quad) qView=e.target.dataset.quad;
+  else if(e.target.dataset.months) qMonths=Number(e.target.dataset.months);
+  else return;
+  renderQuad();
+});
+new MutationObserver(drawQuad).observe(document.documentElement,{attributes:true,attributeFilter:['data-agw-theme']});
+window.addEventListener('resize',()=>{drawQuad();qRead()});
+
 restore();render();refresh();
 
 </script>

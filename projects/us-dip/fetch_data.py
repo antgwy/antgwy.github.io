@@ -21,7 +21,15 @@ SYMBOLS = [
     ("CL=F", "WTI 原油期货", "macro"), ("HYG", "高收益债 ETF (HYG)", "macro"),
     ("LQD", "投资级债 ETF (LQD)", "macro"), ("RSP", "标普等权 ETF (RSP)", "breadth"),
     ("^IRX", "13周国债收益率", "macro"),
+    ("GC=F", "COMEX 黄金期货连续 (GC=F)", "quad"), ("ES=F", "CME 标普500 E-mini 期货连续 (ES=F)", "quad"),
+    ("YM=F", "CBOT 道指 E-mini 期货连续 (YM=F)", "quad"), ("NQ=F", "CME 纳指100 E-mini 期货连续 (NQ=F)", "quad"),
+    ("^GSPC", "标普500指数 (^GSPC)", "quad"),
+    ("^VIX9D", "VIX9D 波动率指数", "vol"), ("^VIX3M", "VIX3M 波动率指数", "vol"),
+    ("^VIX6M", "VIX6M 波动率指数", "vol"), ("^FVX", "5年期美债收益率", "macro"),
+    ("^TYX", "30年期美债收益率", "macro"),
 ]
+OHLCV_SYMBOLS = {"GC=F", "ES=F", "YM=F", "NQ=F", "^GSPC", "CL=F"}  # last 756 bars
+CL_MONTH_CODES = "FGHJKMNQUVXZ"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
 def get_json(url, headers=None, timeout=20):
@@ -39,10 +47,20 @@ def fetch_symbol(sym):
     meta, ts = res["meta"], res.get("timestamp") or []
     q = (res.get("indicators", {}).get("quote") or [{}])[0]
     closes, dates = [], []
-    for t, c in zip(ts, q.get("close") or []):
+    ohlcv = []
+    for i, t in enumerate(ts):
+        c = (q.get("close") or [None] * len(ts))[i]
         if c is None: continue
-        dates.append(datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d"))
+        dstr = datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d")
+        dates.append(dstr)
         closes.append(round(float(c), 4))
+        if sym in OHLCV_SYMBOLS:
+            def _v(k):
+                arr = q.get(k) or []
+                v = arr[i] if i < len(arr) else None
+                return round(float(v), 4) if v is not None else None
+            ohlcv.append([dstr, _v("open"), _v("high"), _v("low"), round(float(c), 4),
+                          int(q["volume"][i]) if q.get("volume") and q["volume"][i] else 0])
     if len(closes) < 60:
         raise ValueError(f"too few bars: {len(closes)}")
     return {
@@ -50,6 +68,7 @@ def fetch_symbol(sym):
         "market_time": meta.get("regularMarketTime"),
         "exchange_tz": meta.get("exchangeTimezoneName"),
         "dates": dates, "closes": closes, "stale": False,
+        **({"ohlcv": ohlcv[-756:]} if ohlcv else {}),
     }
 
 def fetch_cnn():
@@ -78,6 +97,48 @@ def fetch_cnn():
         "history": pts, "stale": False,
     }
 
+def cl_strip_symbols(now=None):
+    """Next 8 WTI contract months from current month, e.g. CLG27.NYM."""
+    now = now or datetime.now(timezone.utc)
+    y, m = now.year, now.month
+    out = []
+    for k in range(1, 9):
+        mm = m + k; yy = y + (mm - 1) // 12; mm = (mm - 1) % 12 + 1
+        out.append(f"CL{CL_MONTH_CODES[mm-1]}{yy % 100:02d}.NYM")
+    return out
+
+def fetch_treasury(prev):
+    """US Treasury daily par yield curve (current month XML), accumulated into prev history."""
+    import re as _re
+    req = urllib.request.Request(
+        "https://home.treasury.gov/sites/default/files/interest-rates/yield.xml",
+        headers={"User-Agent": UA})
+    xml = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "replace")
+    hist = {row["date"]: row for row in (prev or {}).get("history", [])}
+    for block in _re.findall(r"<G_NEW_DATE>(.*?)</G_NEW_DATE>", xml, _re.S):
+        dm = _re.search(r"<BID_CURVE_DATE>([^<]+)</BID_CURVE_DATE>", block)
+        if not dm: continue
+        try:
+            date = datetime.strptime(dm.group(1).strip(), "%d-%b-%y").strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+        row = {"date": date}
+        for tag, key in [("BC_1MONTH","1M"),("BC_3MONTH","3M"),("BC_6MONTH","6M"),
+                         ("BC_1YEAR","1Y"),("BC_2YEAR","2Y"),("BC_3YEAR","3Y"),
+                         ("BC_5YEAR","5Y"),("BC_7YEAR","7Y"),("BC_10YEAR","10Y"),
+                         ("BC_20YEAR","20Y"),("BC_30YEAR","30Y")]:
+            vm = _re.search(rf"<{tag}>([^<]+)</{tag}>", block)
+            if vm:
+                try: row[key] = float(vm.group(1))
+                except ValueError: pass
+        if "2Y" in row and "10Y" in row:
+            hist[date] = row
+    rows = [hist[d] for d in sorted(hist)][-756:]
+    if not rows:
+        raise ValueError("no treasury rows parsed")
+    return {"history": rows, "latest": rows[-1], "stale": False,
+            "source": "U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates"}
+
 def main():
     prev = {}
     if os.path.exists(OUT):
@@ -85,7 +146,8 @@ def main():
         except Exception: prev = {}
     prev_syms = {s["symbol"]: s for s in prev.get("symbols", [])}
     out_syms, errors = [], {}
-    for sym, name, group in SYMBOLS:
+    all_symbols = SYMBOLS + [(s, f"NYMEX WTI 原油期货 {s}", "cl_strip") for s in cl_strip_symbols()]
+    for sym, name, group in all_symbols:
         try:
             e = fetch_symbol(sym); e["name"] = name; e["group"] = group
             out_syms.append(e)
@@ -105,20 +167,39 @@ def main():
     if not fresh and not (cnn and not cnn.get("stale")):
         print("ALL SOURCES FAILED, keeping previous data.json", errors, cnn_err, file=sys.stderr)
         return 1
+    treasury, treasury_err = None, None
+    try:
+        treasury = fetch_treasury(prev.get("treasury_yield"))
+    except Exception as ex:
+        treasury_err = f"{type(ex).__name__}: {ex}"[:200]
+        if prev.get("treasury_yield"):
+            treasury = dict(prev["treasury_yield"]); treasury["stale"] = True
+    # CL fixed pair: first two strip contracts still trading on the latest strip date
+    strip = [e for e in out_syms if e.get("group") == "cl_strip" and e.get("dates")]
+    cl_pair = None
+    if strip:
+        latest = max(e["dates"][-1] for e in strip)
+        active = [e for e in strip if e["dates"][-1] == latest]
+        if len(active) >= 2:
+            cl_pair = {"near": active[0]["symbol"], "far": active[1]["symbol"],
+                       "as_of": latest,
+                       "rule": "固定两腿：采集时仍在交易的最近两个具体月份合约；非连续 CL1!-CL2! 滚动价差，换月后腿会变更"}
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "sources": [
             {"name": "Yahoo Finance chart API（非官方接口，日线，可能延迟）", "url": "https://finance.yahoo.com/"},
             {"name": "CNN Fear & Greed Index（非官方接口）", "url": "https://www.cnn.com/markets/fear-and-greed"},
+            {"name": "U.S. Treasury Daily Par Yield Curve Rates（财政部官方，每日更新有滞后）", "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates"},
         ],
         "symbols": out_syms, "cnn_fear_greed": cnn,
+        "treasury_yield": treasury, "treasury_error": treasury_err, "cl_pair": cl_pair,
         "errors": errors, "cnn_error": cnn_err,
     }
     tmp = OUT + ".tmp"
     with open(tmp, "w") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, OUT)
-    print(f"ok fresh={len(fresh)}/{len(SYMBOLS)} cnn={'ok' if cnn and not cnn.get('stale') else 'stale/none'} errors={list(errors)}")
+    print(f"ok fresh={len(fresh)}/{len(all_symbols)} cnn={'ok' if cnn and not cnn.get('stale') else 'stale/none'} errors={list(errors)}")
     return 0
 
 if __name__ == "__main__":
