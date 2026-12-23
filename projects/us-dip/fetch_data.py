@@ -141,7 +141,7 @@ def fetch_treasury(prev):
             headers={"User-Agent": UA})
         import subprocess
         csv_text = subprocess.run(
-            ["curl", "-s", "--max-time", "60", "-A", UA,
+            ["curl", "-s", "--max-time", "60",
              "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2,DGS10&cosd=2021-12-01"],
             capture_output=True, text=True, timeout=70, check=True).stdout
         if "DGS2" not in csv_text[:100]:
