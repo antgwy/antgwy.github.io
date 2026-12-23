@@ -139,7 +139,13 @@ def fetch_treasury(prev):
         req2 = urllib.request.Request(
             "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2,DGS10&cosd=2021-12-01",
             headers={"User-Agent": UA})
-        csv_text = urllib.request.urlopen(req2, timeout=25).read().decode("utf-8", "replace")
+        csv_text = None
+        for _try in range(3):
+            try:
+                csv_text = urllib.request.urlopen(req2, timeout=45).read(); break
+            except Exception:
+                if _try == 2: raise
+                time.sleep(3).decode("utf-8", "replace")
         for line in csv_text.splitlines()[1:]:
             parts = line.split(",")
             if len(parts) != 3: continue
