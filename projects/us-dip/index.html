@@ -32,12 +32,13 @@ canvas{display:block;width:100%;height:145px;margin:10px 0}.mini{height:65px}.em
 .qplot[data-cursor]::after{content:"";position:absolute;top:3px;bottom:18px;left:var(--cursor);border-left:1px dashed var(--text);pointer-events:none}
 .qread{font:500 .82rem/1.6 system-ui;color:var(--text);margin:5px 0}.qlegend{display:flex;gap:4px 12px;flex-wrap:wrap}.qlegend span::before{content:"";display:inline-block;width:14px;margin-right:4px;vertical-align:middle;border-top:2px solid var(--ink)}
 .qlegend span.dashed::before{border-top-style:dashed}
+.field-error{display:block;color:var(--risk);font-size:.84rem}[aria-invalid=true]{border-color:var(--risk)}.quotes .value{overflow-wrap:anywhere}.quotes{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <!--agw:top--><nav class="agw" translate="no" aria-label="全站导航"><a class="agw-brand" translate="no" href="/">antgwy.top</a><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/" aria-current="page">项目</a><a href="/gallery/">图库</a><button type="button" class="agw-theme-toggle" aria-label="深色模式" aria-pressed="false"><span class="agw-theme-icon" aria-hidden="true"></span><span>深色模式</span></button></nav><!--/agw:top-->
 <main>
-<header class="mast row split"><h1>美股回调助手</h1><div class="actions"><button id="refresh">刷新数据</button></div></header>
+<header class="mast row split"><h1>美股回调助手</h1><div class="actions"><button id="refresh">刷新数据</button><small id="refreshStatus" role="status"></small></div></header>
 <div id="status" class="band" role="status"></div>
 <div id="signalBar" class="band"></div>
 <h2>指数回撤速览</h2><div class="quotes" id="quotes"></div>
@@ -88,20 +89,23 @@ function percentile(values,period=756) {
   return window.length<period?null:100*window.filter(x=>x<=last(window)).length/period;
 }
 function planWeights(n,mode='equal',factor=1.5,increment=1) {
-  if(!Number.isInteger(n)||n<1||n>12||!['equal','linear','geometric'].includes(mode)||
-    (mode==='geometric'&&(!finite(factor)||factor<1||factor>2))||
-    (mode==='linear'&&(!finite(increment)||increment<=0))) throw Error('请检查批数、等差增量或等比倍率。');
+  if(!Number.isInteger(n)||n<1||n>12) failField('n','批数须为 1–12 的整数');
+  if(!['equal','linear','geometric'].includes(mode)) failField('mode','请选择分配方式');
+  if(mode==='geometric'&&(!finite(factor)||factor<1||factor>2)) failField('factor','等比倍率须为 1–2');
+  if(mode==='linear'&&(!finite(increment)||increment<=0)) failField('increment','等差增量须大于 0');
   const raw=Array.from({length:n},(_,i)=>mode==='linear'?1+i*increment:mode==='geometric'?factor**i:1);
   const sum=raw.reduce((a,b)=>a+b,0);
   return raw.map(v=>v/sum);
 }
+function failField(field,message){throw Object.assign(new Error(message),{field})}
 function buildPlan({total,n,mode,factor,increment,first,step,reserve,high,current}) {
-  if(![total,first,step,high,current].every(v=>finite(v)&&v>0)||!finite(reserve)||reserve<0||reserve>=100)
-    throw Error('请输入正数金额、回撤、间隔和价格，预留比例须在 0 至 100% 之间（不含 100%）。');
+  for(const [k,v,label] of [['total',total,'总金额'],['first',first,'首档回撤'],['step',step,'每档间隔'],['high',high,'参考高点'],['current',current,'现价']])
+    if(!finite(v)||v<=0) failField(k,label+'须大于 0');
+  if(!finite(reserve)||reserve<0||reserve>=100) failField('reserve','预留比例须 ≥0% 且 <100%');
   const weights=planWeights(n,mode,factor,increment);
-  if(first+(n-1)*step>90) throw Error('最深档回撤不能超过 90%。');
+  if(first+(n-1)*step>90) failField(first>90?'first':n>1?'step':'first','末档回撤须 ≤90%，请降低首档、批数或间隔');
   const cents=Math.round(total*100*(1-reserve/100));
-  if(!Number.isSafeInteger(cents)||cents<n) throw Error('请检查可用资金，每档至少需分配 0.01 美元。');
+  if(!Number.isSafeInteger(cents)||cents<n) failField('total','可用金额超限或不足：每档至少 0.01 美元');
   let used=0,shares=0,weight=0;
   const rows=weights.map((w,i)=>{
     weight+=w;
@@ -109,7 +113,8 @@ function buildPlan({total,n,mode,factor,increment,first,step,reserve,high,curren
     const price=Math.floor(raw+Number.EPSILON*raw)/100;
     const end=i===n-1?cents:Math.round(weight*cents);
     const amount=(end-used)/100;
-    if(!finite(price)||price<=0||amount<=0) throw Error('触发价或分档金额不足一美分。');
+    if(!finite(price)||price<=0) failField('high','参考高点过低：触发价至少 0.01 美元');
+    if(amount<=0) failField('total','分档金额不足：每档至少 0.01 美元');
     used=end;
     const qty=amount/price;
     shares+=qty;
@@ -128,19 +133,27 @@ function stressTest(plan,drops=[25,35,50]) {
   });
 }
 function signalBacktest(closes,flags,horizons=[21,63,126,252]) {
-  const events=[];
-  for(let i=0;i<closes.length;i++)
+  const events=[],eligible=[];
+  for(let i=0;i<closes.length;i++){
+    if(typeof flags[i]==='boolean') eligible.push(i);
     if(flags[i]===true && (i===0||flags[i-1]===false)) events.push(i);
+  }
+  function summarize(samples){
+    const sorted=samples.slice().sort((a,b)=>a.value-b.value), n=sorted.length;
+    return {n,upCount:sorted.filter(x=>x.value>0).length,
+      median:n?(sorted[Math.floor(n/2)].value+sorted[(n-1)>>1].value)/2:null,worst:sorted[0]??null};
+  }
   return horizons.map(days=>{
-    const samples=[];
-    for(const i of events){
+    const collect=indices=>indices.flatMap(i=>{
       const entry=i+1,exit=entry+days;
-      if(exit<closes.length) samples.push({i,value:100*(closes[exit]/closes[entry]-1)});
-    }
-    samples.sort((a,b)=>a.value-b.value);
-    const n=samples.length,m=Math.floor(n/2);
-    return {days,n,excluded:events.length-n,median:n?(samples[m].value+samples[(n-1)>>1].value)/2:null,
-      up:n?100*samples.filter(x=>x.value>0).length/n:null,worst:samples[0]??null};
+      return exit<closes.length&&finite(closes[entry])&&closes[entry]>0&&finite(closes[exit])?
+        [{i,entry,exit,value:100*(closes[exit]/closes[entry]-1)}]:[];
+    });
+    const samples=collect(events), result=summarize(samples), baseline=summarize(collect(eligible));
+    let end=-1,nonOverlapN=0;
+    for(const x of samples) if(x.entry>end){end=x.exit;nonOverlapN++}
+    return {days,...result,excluded:events.filter(i=>i+1+days>=closes.length).length,missing:events.length-result.n-events.filter(i=>i+1+days>=closes.length).length,
+      up:result.n?100*result.upCount/result.n:null,nonOverlapN,baseline};
   });
 }
 window.__usDip={ema,rsi,drawdown,percentile,planWeights,buildPlan,stressTest,signalBacktest};
@@ -213,20 +226,36 @@ function prepare(s){
     rank:vol.includes(s.symbol)?closes.map((v,i)=>i<755?null:percentile(closes.slice(i-755,i+1))):[],
     pos:new Map(dates.map((d,i)=>[d,i]))};
 }
+const validSeries=s=>Array.isArray(s?.dates)&&Array.isArray(s.closes)&&s.closes.length&&
+    s.dates.length===s.closes.length&&s.dates.every((d,i)=>dateOnly(d)!=='—'&&(!i||d>s.dates[i-1]))&&s.closes.every(finite);
+const coreCodes=[...tickers,...vol,'^TNX','^IRX','DX-Y.NYB','CL=F','HYG','LQD','RSP'];
+const quadCodes=['GC=F','ES=F','YM=F','NQ=F','^GSPC','^VIX9D','^VIX3M','^VIX6M','^VIX1Y'];
+const treasuryPairs=t=>Array.isArray(t?.history)?t.history.filter(r=>dateOnly(r?.date)!=='—'&&finite(r['2Y'])&&finite(r['10Y'])).slice().sort((a,b)=>a.date.localeCompare(b.date)):[];
+const clockText=p=>finite(Date.parse(p?.generated_at))?new Date(p.generated_at).toLocaleTimeString('zh-CN',{hour12:false}):'—';
+let missingCodes=[];
 function install(payload){
   loadedPayload=payload;
   market={};cnn=null;history=new Map();latest=generated='—';
   const symbols=Array.isArray(payload?.symbols)?payload.symbols:[];
-  const valid=symbols.filter(s=>Array.isArray(s?.dates)&&Array.isArray(s.closes)&&s.closes.length&&
-    s.dates.length===s.closes.length&&s.dates.every((d,i)=>dateOnly(d)!=='—'&&(!i||d>s.dates[i-1]))&&s.closes.every(finite));
+  const valid=symbols.filter(validSeries),byCode=new Map(valid.map(x=>[x.symbol,x]));
   const stamp=Date.parse(payload?.generated_at),age=Date.now()-stamp;
   if(finite(stamp)) generated=new Date(stamp).toLocaleString('zh-CN',{hour12:false})+'（本地时间）';
   latest=last(valid.filter(s=>tickers.includes(s.symbol)).map(s=>last(s.dates)).sort())||'—';
   const fg=payload?.cnn_fear_greed;
+  const staleCore=symbols.some(s=>s?.stale&&coreCodes.includes(s.symbol))||fg?.stale;
+  missingCodes=[...new Set([...coreCodes,...quadCodes])].filter(code=>{
+    const x=byCode.get(code);return !x||x.stale||(quadCodes.includes(code)&&x.dates.length<200)||
+      (quadCodes.indexOf(code)>=0&&quadCodes.indexOf(code)<4&&(!Array.isArray(x.ohlcv)||x.ohlcv.filter(b=>Array.isArray(b)&&b.slice(1,5).length===4&&b.slice(1,5).every(finite)).length<200));
+  });
+  const treasury=payload?.treasury_yield, pairs=treasuryPairs(treasury);
+  if(!treasury||treasury.stale||pairs.length<200||!treasury.latest?.date||!['5Y','30Y'].every(k=>finite(treasury.latest[k]))) missingCodes.push('美债');
+  if(!finite(fg?.score)) missingCodes.push('CNN');
+  const cl=[payload?.cl_pair?.near,payload?.cl_pair?.far];
+  if(cl.some(code=>!byCode.has(code)||byCode.get(code).stale)) missingCodes.push('WTI月差');
   if(!payload||!finite(stamp)||(!valid.length&&!finite(fg?.score))) mode='缺失';
-  else if(age>26*3600000||payload.stale||symbols.some(s=>s?.stale&&[...tickers,...vol,'^TNX','^IRX','DX-Y.NYB','CL=F','HYG','LQD','RSP'].includes(s.symbol))||fg?.stale) mode='过期';
-  else mode=age>=2*3600000||age<0||latest==='—'||Date.now()-Date.parse(latest)>4*day?'延迟':'正常';
-  if(['正常','延迟'].includes(mode)){
+  else if(age>26*3600000||payload.stale||staleCore) mode='过期';
+  else mode=missingCodes.length||age<0?'部分':'正常';
+  if(['正常','部分'].includes(mode)){
     for(const s of valid) market[s.symbol]=prepare(s);
     if(finite(fg?.score)){
       cnn=fg;
@@ -235,14 +264,23 @@ function install(payload){
   }
   render();
 }
-async function refresh(){
-  const request=++token;
-  let payload;
+async function refresh(announce=true){
+  if($('refresh').disabled) return;
+  const btn=$('refresh'),note=$('refreshStatus');
+  btn.disabled=true;btn.textContent='刷新中…';note.textContent='';
   try{
     const response=await fetch('./data.json',{cache:'no-store'});
-    if(response.ok) payload=await response.json();
-  }catch{}
-  if(request===token) install(payload);
+    if(!response.ok) throw Error('HTTP');
+    const payload=await response.json();
+    if(!finite(Date.parse(payload?.generated_at))||!Array.isArray(payload?.symbols)||
+      (!payload.symbols.some(validSeries)&&!finite(payload?.cnn_fear_greed?.score))) throw Error('data');
+    const changed=loadedPayload?.generated_at!==payload.generated_at;
+    install(payload);
+    if(announce) note.textContent=(changed?'已更新 · ':'已是最新 · 生成 ')+clockText(payload);
+  }catch{
+    if(loadedPayload){const previous=loadedPayload;install(previous);note.textContent='刷新失败，已保留 '+clockText(previous)+' 数据'}
+    else{install(undefined);note.textContent='刷新失败 · 暂无数据'}
+  }finally{btn.disabled=false;btn.textContent='刷新数据'}
 }
 const charts=new Map();
 let chartId=0;
@@ -266,7 +304,7 @@ function paint(){
     const vals=c.lines.flat().concat(c.levels.map(l=>l[0]),c.range).filter(finite);
     const lo=Math.min(...vals),hi=Math.max(...vals),pad=c.mini?1:44;
     const bottom=h-(c.mini?3:18),y=v=>bottom-(v-lo)/(hi-lo||1)*(bottom-9);
-    ctx.font='10px sans-serif';ctx.fillStyle=color('--muted');
+    ctx.font='11px sans-serif';ctx.fillStyle=color('--text');
     if(!c.mini){
       ctx.fillText(fmt(hi,1),1,12);ctx.fillText(fmt(lo,1),1,bottom);
       if(c.dates.length){ctx.fillText(c.dates[0],pad,h-2);ctx.textAlign='right';ctx.fillText(last(c.dates),w,h-2);ctx.textAlign='left'}
@@ -402,13 +440,20 @@ function planOutput(){
   $('p-factor').parentElement.hidden=params.mode!=='geometric';
   $('p-increment').parentElement.hidden=params.mode!=='linear';
   $('basis').textContent='参考高点 '+(p.high>0?fmt(p.high):'—')+'（'+p.date+'） · 现价日期 '+(p.autoC?last(p.s.dates):'手动输入');
+  document.querySelectorAll('#inputs .field-error').forEach(el=>el.remove());
+  document.querySelectorAll('#inputs [aria-invalid]').forEach(el=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')});
   try{
     const options={...params,high:p.high,current:p.current};
     for(const k of ['total','n','factor','increment','first','step','reserve']) options[k]=params[k]===''?NaN:Number(params[k]);
     plan=buildPlan(options);
   }catch(e){
     plan=null;$('output').innerHTML='<p class="band alert" role="status"></p><h2>近一年价格与档位</h2>'+chart([p.s.closes.slice(-252)],{dates:p.s.dates.slice(-252)});
-    $('output').firstChild.textContent=e.message;return;
+    const field=$('p-'+e.field);
+    if(field){
+      const error=document.createElement('small');error.className='field-error';error.id=field.id+'-error';error.textContent=e.message;
+      field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby',error.id);field.after(error);
+    }
+    $('output').firstChild.textContent=field?'请修正表单标记项':e.message;return;
   }
   const invested=plan.rows.reduce((a,r,i)=>a+(checked.includes(i)?r.amount:0),0);
   const reached=plan.rows.flatMap((r,i)=>!checked.includes(i)&&p.current<=r.price?['第'+(i+1)+'档 '+fmt(r.price)]:[]);
@@ -419,7 +464,7 @@ function planOutput(){
   const reachedNote=reached.length?'<p>已达到未记录：'+reached.join('、')+'</p>':'';
   const rows=plan.rows.map((r,i)=>[i+1,fmt(r.dd)+'%',fmt(r.price),fmt(r.amount),fmt(r.qty,4),fmt(r.invested),fmt(r.shares,4),
     checked.includes(i)?'用户勾选已记录':p.current<=r.price?'价格条件已达到':'尚未达到','<label><input type="checkbox" aria-label="记录第 '+(i+1)+' 档" data-fill="'+i+'" '+(checked.includes(i)?'checked':'')+'></label>']);
-  $('output').innerHTML='<h2>分档明细</h2><article class="card">'+table(['档','回撤','触发价','本档金额','约可买股数','累计投入','累计股数','状态','已记录'],rows)+'<p class="hint">允许碎股，各档按触发价估算。</p></article><div class="grid space"><article class="card"><h3>计划进度</h3><p>已投入 '+fmt(invested)+' · 剩余资金 '+fmt(plan.total-invested)+'（含预留）</p><p>可用资金 '+fmt(plan.available)+'</p>'+reachedNote+'<p>'+progress+'</p></article><article class="card"><h3>回到参考高点</h3><p>全部成交均价 '+fmt(plan.average)+'</p><div class="value">'+signed(plan.peakGain)+' 美元</div><small>假设各档全部成交后回到高点，未计税费、分红及持有时间。</small></article></div><article class="card wide"><h3>下行压力测试</h3><p>可用资金耗尽点：距参考高点 −'+fmt(last(plan.rows).dd)+'%（'+fmt(last(plan.rows).price)+' 美元）。</p>'+
+  $('output').innerHTML='<h2>分档明细</h2><article class="card">'+table(['档','回撤','触发价','本档金额','约可买股数','累计投入','累计股数','状态','已记录'],rows)+'<p class="hint">股数 = 金额 ÷ 触发价；碎股估算，未计费用。</p></article><div class="grid space"><article class="card"><h3>计划进度</h3><p>已投入 '+fmt(invested)+' · 剩余资金 '+fmt(plan.total-invested)+'（含预留）</p><p>可用资金 '+fmt(plan.available)+'</p>'+reachedNote+'<p>'+progress+'</p></article><article class="card"><h3>回到参考高点</h3><p>全部成交均价 '+fmt(plan.average)+'</p><div class="value">'+signed(plan.peakGain)+' 美元</div><small>假设各档全部成交后回到高点，未计税费、分红及持有时间。</small></article></div><article class="card wide"><h3>下行压力测试</h3><p>可用资金耗尽点：距参考高点 −'+fmt(last(plan.rows).dd)+'%（'+fmt(last(plan.rows).price)+' 美元）。</p>'+
     table(['情景回撤','情景价','累计投入','浮动盈亏（美元）','剩余可用资金'],stressTest(plan).map(r=>['−'+r.dd+'%',fmt(r.price),fmt(r.invested),signed(r.pnl),fmt(r.remaining)]))+'<small>假设从高点逐档成交，保留未触发档资金，未计税费。</small></article><h2>近一年价格与档位</h2><article class="card">'+chart([p.s.closes.slice(-252)],{levels:[[p.current,'--accent'],...plan.rows.map(r=>[r.price,'--risk'])],dates:p.s.dates.slice(-252)})+'<small>青色为收盘价，金色虚线为现价，红色虚线为触发价。</small>'+datesNote(last(p.s.dates))+'</article>';
 }
 const rules=[
@@ -474,11 +519,14 @@ function study(){
     const valid=flags.filter(v=>v!==null).length;
     if(valid){
       const results=signalBacktest(s.closes,flags);
-      content=table(['持有期','完整样本','未完成排除','收益中位','上涨比例','最差收益','最差信号日'],results.map((r,i)=>[[1,3,6,12][i]+' 月',r.n,r.excluded,fmt(r.median)+'%',fmt(r.up)+'%',fmt(r.worst?.value)+'%',r.worst?s.dates[r.worst.i]:'—']))+
+      const score=x=>x?.n?x.upCount+'/'+x.n:'—';
+      content=table(['持有期','完整样本','未完成','上涨分数','收益中位','非重叠事件','基准上涨分数','基准收益中位','最差收益','最差信号日'],results.map(r=>[
+        r.days+' 日',r.n,r.excluded,score(r)+(r.n<20?' <strong class="error">样本不足</strong>':''),finite(r.median)?fmt(r.median)+'%':'—',r.nonOverlapN,score(r.baseline),
+        finite(r.baseline.median)?fmt(r.baseline.median)+'%':'—',r.worst?fmt(r.worst.value)+'%':'—',r.worst?s.dates[r.worst.i]:'—']))+
         '<p>历史区间 '+s.dates[0]+' 至 '+last(s.dates)+'，'+valid+' 个交易日可判断，'+(flags.length-valid)+' 日条件数据不足。</p>';
     }
   }
-  $('study').innerHTML='<h2>历史验证</h2><article class="card"><h3>'+ (tickers.includes(params.symbol)?params.symbol:'自定义标的')+' · 条件事件研究</h3>'+content+'<p class="hint">连续满足仅记首次，数据中断后的首次满足须先观察到未满足日。信号日收盘后，以下一交易日收盘为起点，持有 21 / 63 / 126 / 252 个交易日。未完成持有期按期限分别排除。</p><small>探索性结果，条件与样本选择会影响统计，历史表现无法预测未来。收益按收盘价计算，未计分红、税费。</small></article>';
+  $('study').innerHTML='<h2>历史验证</h2><article class="card"><h3>'+ (tickers.includes(params.symbol)?params.symbol:'自定义标的')+' · 条件事件研究</h3>'+content+'<p class="hint">连续满足仅记首次，数据中断后的首次满足须先观察到未满足日。信号日收盘后，以下一交易日收盘为起点，持有 21 / 63 / 126 / 252 个交易日。未完成持有期按期限分别排除。</p><small>探索性，非样本外；事件可重叠。基准：所有可判断日，同持有期。未计分红、税费。</small></article>';
 }
 function renderTab(){
   for(const name of ['mood','macro','plan','signal']) $(name).hidden=name!==active;
@@ -491,12 +539,12 @@ function renderTab(){
 }
 function render(){
   const blocked=['缺失','过期'].includes(mode);
-  $('status').className='band'+(blocked||mode==='延迟'?' alert':'');
-  $('status').innerHTML='<strong>数据'+mode+'</strong>　'+(blocked?'暂无可用行情，图表暂停；可手动输入价格计算。':'日线报价可能延迟，交易时段内当日收盘价仍可能变化。')+
-    '<div class="meta">Yahoo Finance / CNN 非官方接口 · 生成时间 '+generated+' · 最新行情日期 '+latest+'</div>';
+  $('status').className='band'+(blocked||mode==='部分'?' alert':'');
+  $('status').textContent='数据'+mode+' · Yahoo Finance / CNN · 生成 '+generated+' · 行情 '+latest+
+    (mode==='部分'?' · 缺 '+missingCodes.slice(0,6).join(' / ')+(missingCodes.length>6?' 等 '+missingCodes.length+' 项':''):'');
   quoteCards();signalSummary();renderTab();renderQuad();
 }
-$('refresh').onclick=refresh;
+$('refresh').onclick=()=>refresh();
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b) return;
@@ -580,7 +628,7 @@ function qPlot(title,lines,options={}){
   const plot={title,lines,keys,...options};
   qPlots.push(plot);
   const legend=lines.map((l,i)=>'<span class="'+(l.dashed?'dashed':'')+'" style="--ink:'+qColors[i]+'">'+l.name+'</span>').join('');
-  return '<h4>'+title+'</h4><div class="qlegend hint">'+legend+'</div><div class="qplot '+(plot.bars?'candles':'')+'" data-plot="'+id+'"><canvas aria-label="'+title+'" role="img"></canvas></div><div class="qread" data-read="'+id+'"></div>';
+  return '<h4>'+title+'</h4><div class="qlegend hint">'+legend+'</div><div class="qplot '+(plot.bars?'candles':'')+'" data-plot="'+id+'" '+(plot.tenors?'':'tabindex="0" aria-label="'+title+'；左右键选择日期，Esc 清除"')+'><canvas aria-label="'+title+'" role="img"></canvas></div><div class="qread" data-read="'+id+'"></div>';
 }
 function qMarketCard([sym,title,note]){
   const head='<article class="card"><span class="ticker">'+sym+'</span><h3>'+title+'</h3>'+(note?'<strong>'+note+'</strong>':'');
@@ -595,8 +643,8 @@ function qMarketCard([sym,title,note]){
   const trend=![a,b,c].every(finite)?'不可判定':a>b&&b>c?'偏强':a<b&&b<c?'偏弱':'混合';
   const peak=visible.reduce((best,row)=>row[4]>best[4]?row:best);
   const vp=volumeProfile(visible),show=vp?.coverage>=.9;
-  return head+'<div class="value">'+fmt(price)+'</div><p>日涨跌 '+signed(diff(price,points.at(-2)?.[1]))+'（'+signed(pct(price,points.at(-2)?.[1]))+'%） · '+date+'</p>'+
-    qPlot('日 K 线',averages,{bars,symbol:sym,profile:show?vp:null})+
+  return head+'<small>最新 '+date.slice(5)+'</small><div class="value">'+fmt(price)+'</div><p>日涨跌 '+signed(diff(price,points.at(-2)?.[1]))+'（'+signed(pct(price,points.at(-2)?.[1]))+'%） · '+date+'</p>'+
+    qPlot('日 K 线',averages,{bars,symbol:sym,latestDate:date,profile:show?vp:null})+
     '<p>均线排列 '+trend+'（非预测） · 距窗口收盘高点 '+signed(pct(last(visible)[4],peak[4]))+'%（'+peak[0]+'）</p>'+
     '<p class="hint">'+(show?'POC '+fmt(vp.poc)+' · VAL '+fmt(vp.val)+' / VAH '+fmt(vp.vah)+' · 覆盖 '+fmt(100*vp.valueCoverage,1)+'%':'有效成交量覆盖 '+fmt(100*(vp?.coverage||0),1)+'%，不足 90%，隐藏分布')+'</p></article>';
 }
@@ -606,7 +654,8 @@ function qMacroCards(pair,third,treasury){
   const panel=(name,body)=>'<article class="card"><h3>'+name+'</h3>'+body+'</article>';
   const sp=qPoints('^GSPC'),vols=['^VIX9D','^VIX','^VIX3M','^VIX6M','^VIX1Y'];
   const spread=(a,b)=>qLine(a+' − '+b,spreadSeries(qPoints(a),qPoints(b)));
-  const hist=Array.isArray(treasury?.history)?treasury.history.filter(r=>dateOnly(r?.date)!=='—'):[],curve=treasury?.latest;
+  const hist=treasuryPairs(treasury),curve=Array.isArray(treasury?.history)?treasury.history.filter(r=>dateOnly(r?.date)!=='—'&&['5Y','30Y'].every(k=>finite(r[k]))).slice().sort((a,b)=>a.date.localeCompare(b.date)).at(-1):null;
+  const spreadSource=[hist.some(r=>r.src==='FRED DGS2/DGS10')?'FRED':null,hist.some(r=>r.src!=='FRED DGS2/DGS10')?'财政部':null].filter(Boolean).join(' / ');
   const strip=['CL=F',...pair,...(third?[third]:[])].map(line);
   strip[0].dashed=true;
   const absent=syms=>syms.filter(s=>!qPoints(s).length).map(s=>s+' '+qMissing(s)).join(' · ');
@@ -617,7 +666,7 @@ function qMacroCards(pair,third,treasury){
       qPlot('WTI 固定两腿价差 · 美元/桶',pair.length?[spread(...pair)]:[])+
       '<small>'+(pair.length?absent(pair):'固定两腿资料缺失')+'</small>')+
     panel('美债利率与美元',qPlot('10Y−2Y 利差（bp）',[qLine('10Y−2Y',hist.map(r=>[r.date,finite(r['10Y'])&&finite(r['2Y'])?100*(r['10Y']-r['2Y']):null]))])+
-      '<small>财政部累积档案 · '+(hist.length?dateOnly(hist[0].date)+' 至 '+dateOnly(last(hist).date):qProblem||(qSource?.treasury_yield?.stale?'财政部缓存已过期':'暂无财政部档案'))+'</small>'+
+      '<small>'+(hist.length?dateOnly(hist[0].date)+'—'+dateOnly(last(hist).date)+' · '+spreadSource:qProblem||(qSource?.treasury_yield?.stale?'美债缓存已过期':'美债 —'))+'</small>'+
       qPlot('美元指数 DX-Y.NYB',[line('DX-Y.NYB')])+'<small>'+absent(['DX-Y.NYB'])+'</small>'+
       qPlot('美债收益率曲线 · %',[qLine('财政部 '+dateOnly(curve?.date),qTenors.map(k=>[k,curve?.[k]]))],{keys:qTenors,tenors:true})+
       '<small>最新财政部日期 '+dateOnly(curve?.date)+'，通常滞后 1–2 个交易日。</small>')+
@@ -650,7 +699,7 @@ function renderQuad(){
     t.setUTCDate(Math.min(n,t.getUTCDate()));start=t.toISOString().slice(0,10);
   }
   qDates=sorted.filter(d=>d>=start);
-  qCursor='';qLocked=false;qPlots=[];
+  if(!qLocked||!qDates.includes(qCursor)){qCursor='';qLocked=false}qPlots=[];
   $('qGrid').innerHTML=qView==='market'?quadMarkets.map(qMarketCard).join(''):qMacroCards(pair,third,treasury);
   $('qUpdated').textContent=' 文件生成时间 '+generated+'。';
   $('qWindow').textContent=(end?start+' 至 '+end+' · ':'')+'悬停同步，轻点锁定，Esc 清除';
@@ -674,7 +723,7 @@ function drawQuad(){
     if(bars) for(const r of bars.values()) vals.push(...r.slice(1,5).filter(finite));
     const top=Math.max(...vals,p.zero?0:-Infinity),low=Math.min(...vals,p.zero?0:Infinity);
     const y=v=>base-(top===low?.5:(v-low)/(top-low))*(base-9);
-    ctx.font='10px system-ui';ctx.fillStyle=ink('--muted');
+    ctx.font='11px system-ui';ctx.fillStyle=ink('--text');
     if(!vals.length){ctx.fillText(qProblem||'所选窗口暂无有效观测',8,h/2);continue}
     for(const v of new Set([top,low])){
       ctx.fillText(fmt(v,Math.abs(v)>=1000?0:2),1,y(v)+3);
@@ -718,7 +767,7 @@ function drawQuad(){
           ctx.fillRect(x(n)-1.5,y(v)-1.5,3,3);
       });ctx.stroke();ctx.setLineDash([]);
     });
-    ctx.fillStyle=ink('--muted');
+    ctx.fillStyle=ink('--text');
     if(p.tenors){
       ctx.textAlign='center';keys.forEach((k,j)=>ctx.fillText(k,x(j),h-3));
     }else{
@@ -740,12 +789,12 @@ function qRead(){
     const el=$('qGrid').querySelector('[data-plot="'+i+'"]');
     el.toggleAttribute('data-cursor',!!qCursor&&!p.tenors);
     if(qCursor&&!p.tenors) el.style.setProperty('--cursor',(qPad+(qDates.indexOf(d)+.5)*(el.clientWidth-qPad-qRight)/qDates.length)+'px');
-    const value=v=>finite(v)?fmt(v):'该日无数据';
-    const bar=p.bars?.get(d);
+    const value=v=>finite(v)?fmt(v):'—';
+    const readingDate=qCursor||p.latestDate||d,bar=p.bars?.get(readingDate);
     const labels=p.tenors?p.keys.map(k=>k+' '+(finite(p.lines[0].values.get(k))?fmt(p.lines[0].values.get(k))+'%':'缺项')):
-      [...p.lines,...(p.extra||[])].map(l=>l.name+' '+value(l.values.get(d)));
-    if(p.bars) labels.unshift(bar?['开','高','低','收','量'].map((l,j)=>l+' '+(finite(bar[j+1])?fmt(bar[j+1],j===4?0:2):'缺项')).join(' / '):'该日无数据');
-    $('qGrid').querySelector('[data-read="'+i+'"]').textContent=(p.tenors?'最新截面':d||'—')+' · '+(labels.join('　')||'该日无数据');
+      [...p.lines,...(p.extra||[])].map(l=>l.name+' '+value(l.values.get(readingDate)));
+    if(p.bars) labels.unshift(bar?['开','高','低','收','量'].map((l,j)=>l+' '+(finite(bar[j+1])?fmt(bar[j+1],j===4?0:2):'缺项')).join(' / '):'—');
+    $('qGrid').querySelector('[data-read="'+i+'"]').textContent=(p.tenors?'最新截面':(qCursor?'选中 ':'最新 ')+(readingDate||'—'))+' · '+(labels.join('　')||'该日无数据');
   });
 }
 function qPick(e,lock){
@@ -759,6 +808,12 @@ $('qGrid').onpointermove=e=>{if(e.pointerType!=='touch') qPick(e,false)};
 $('qGrid').onclick=e=>qPick(e,true);
 function clearQuad(){qCursor='';qLocked=false;qRead()}
 $('qClear').onclick=clearQuad;
+$('quad').addEventListener('keydown',e=>{
+  if(!e.target.matches('[data-plot]')||!qDates.length||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();const i=qCursor?qDates.indexOf(qCursor):qDates.length-1;
+  qCursor=qDates[Math.max(0,Math.min(qDates.length-1,i+(e.key==='ArrowLeft'?-1:1)))];qLocked=true;qRead();
+});
+$('qGrid').addEventListener('pointerleave',()=>{if(!qLocked&&qCursor) clearQuad()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&qCursor) clearQuad()});
 $('quad').addEventListener('click',e=>{
   if(e.target.dataset.quad) qView=e.target.dataset.quad;
@@ -769,7 +824,7 @@ $('quad').addEventListener('click',e=>{
 new MutationObserver(drawQuad).observe(document.documentElement,{attributes:true,attributeFilter:['data-agw-theme']});
 window.addEventListener('resize',()=>{drawQuad();qRead()});
 
-restore();render();refresh();
+restore();render();refresh(false);
 
 </script>
 </body></html>

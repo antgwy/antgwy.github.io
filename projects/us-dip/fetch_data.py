@@ -25,7 +25,7 @@ SYMBOLS = [
     ("YM=F", "CBOT 道指 E-mini 期货连续 (YM=F)", "quad"), ("NQ=F", "CME 纳指100 E-mini 期货连续 (NQ=F)", "quad"),
     ("^GSPC", "标普500指数 (^GSPC)", "quad"),
     ("^VIX9D", "VIX9D 波动率指数", "vol"), ("^VIX3M", "VIX3M 波动率指数", "vol"),
-    ("^VIX6M", "VIX6M 波动率指数", "vol"), ("^FVX", "5年期美债收益率", "macro"),
+    ("^VIX6M", "VIX6M 波动率指数", "vol"), ("^VIX1Y", "VIX1Y 波动率指数", "vol"), ("^FVX", "5年期美债收益率", "macro"),
     ("^TYX", "30年期美债收益率", "macro"),
 ]
 OHLCV_SYMBOLS = {"GC=F", "ES=F", "YM=F", "NQ=F", "^GSPC", "CL=F"}  # last 756 bars
@@ -133,11 +133,30 @@ def fetch_treasury(prev):
                 except ValueError: pass
         if "2Y" in row and "10Y" in row:
             hist[date] = row
+    fred_error = None
+    # FRED DGS2/DGS10 (H.15 par yields) backfill for spread history; Treasury XML rows keep full curve
+    try:
+        req2 = urllib.request.Request(
+            "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2,DGS10&cosd=2021-12-01",
+            headers={"User-Agent": UA})
+        csv_text = urllib.request.urlopen(req2, timeout=25).read().decode("utf-8", "replace")
+        for line in csv_text.splitlines()[1:]:
+            parts = line.split(",")
+            if len(parts) != 3: continue
+            date, v2, v10 = parts
+            try:
+                row = hist.setdefault(date, {"date": date})
+                row.setdefault("2Y", float(v2)); row.setdefault("10Y", float(v10))
+                row.setdefault("src", "FRED DGS2/DGS10")
+            except ValueError:
+                continue
+    except Exception as ex:
+        fred_error = f'{type(ex).__name__}: {ex}'[:160]
     rows = [hist[d] for d in sorted(hist)][-756:]
     if not rows:
         raise ValueError("no treasury rows parsed")
-    return {"history": rows, "latest": rows[-1], "stale": False,
-            "source": "U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates"}
+    return {"history": rows, "latest": rows[-1], "stale": False, "fred_error": fred_error,
+            "source": "U.S. Treasury Daily Par Yield Curve (curve/latest) + FRED DGS2/DGS10 (spread history backfill)"}
 
 def main():
     prev = {}
