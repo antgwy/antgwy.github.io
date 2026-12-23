@@ -158,7 +158,7 @@ function install(payload,demo=false){
   const valid=symbols.filter(s=>Array.isArray(s?.dates)&&Array.isArray(s.closes)&&s.closes.length&&
     s.dates.length===s.closes.length&&s.dates.every((d,i)=>dateOnly(d)!=='—'&&(!i||d>s.dates[i-1]))&&s.closes.every(finite));
   const stamp=Date.parse(payload?.generated_at),age=Date.now()-stamp;
-  if(finite(stamp)) generated=new Date(stamp).toLocaleString('zh-CN',{hour12:false});
+  if(finite(stamp)) generated=new Date(stamp).toLocaleString('zh-CN',{hour12:false})+'（本地时间）';
   latest=last(valid.filter(s=>tickers.includes(s.symbol)).map(s=>last(s.dates)).sort())||'—';
   const fg=payload?.cnn_fear_greed;
   if(!payload||!finite(stamp)||(!valid.length&&!finite(fg?.score))) mode='缺失';
@@ -361,10 +361,15 @@ function planOutput(){
     $('output').firstChild.textContent=e.message;return;
   }
   const invested=plan.rows.reduce((a,r,i)=>a+(checked.includes(i)?r.amount:0),0);
-  const next=plan.rows.find((_,i)=>!checked.includes(i));
+  const reached=plan.rows.flatMap((r,i)=>!checked.includes(i)&&p.current<=r.price?['第'+(i+1)+'档 '+fmt(r.price)]:[]);
+  const next=plan.rows.find((r,i)=>!checked.includes(i)&&p.current>r.price);
+  let progress='全部已记录';
+  if(next) progress='下一档 '+fmt(next.price)+' · 距现价还需跌 '+fmt(100*(1-next.price/p.current))+'%';
+  else if(reached.length) progress=plan.rows.every(r=>p.current<=r.price)?'全部档位价格条件已达到':'剩余未记录档位的价格条件均已达到';
+  const reachedNote=reached.length?'<p>已达到未记录：'+reached.join('、')+'</p>':'';
   const rows=plan.rows.map((r,i)=>[i+1,fmt(r.dd)+'%',fmt(r.price),fmt(r.amount),fmt(r.qty,4),fmt(r.invested),fmt(r.shares,4),
     checked.includes(i)?'用户勾选已记录':p.current<=r.price?'价格条件已达到':'尚未达到','<label><input type="checkbox" aria-label="记录第 '+(i+1)+' 档" data-fill="'+i+'" '+(checked.includes(i)?'checked':'')+'></label>']);
-  $('output').innerHTML='<h2>分档明细</h2><article class="card">'+table(['档','回撤','触发价','本档金额','约可买股数','累计投入','累计股数','状态','已记录'],rows)+'<p class="hint">允许碎股，各档按触发价估算。</p></article><div class="grid space"><article class="card"><h3>计划进度</h3><p>已投入 '+fmt(invested)+' · 剩余资金 '+fmt(plan.total-invested)+'（含预留）</p><p>可用资金 '+fmt(plan.available)+'</p><p>下一档 '+(next?fmt(next.price)+' · 距现价还需跌 '+fmt(Math.max(0,100*(1-next.price/p.current)))+'%':'全部已记录')+'</p></article><article class="card"><h3>回到参考高点</h3><p>全部成交均价 '+fmt(plan.average)+'</p><div class="value">'+signed(plan.peakGain)+' 美元</div><small>假设各档全部成交后回到高点，未计税费、分红及持有时间。</small></article></div><article class="card wide"><h3>下行压力测试</h3><p>可用资金耗尽点：距参考高点 −'+fmt(last(plan.rows).dd)+'%（'+fmt(last(plan.rows).price)+' 美元）。</p>'+
+  $('output').innerHTML='<h2>分档明细</h2><article class="card">'+table(['档','回撤','触发价','本档金额','约可买股数','累计投入','累计股数','状态','已记录'],rows)+'<p class="hint">允许碎股，各档按触发价估算。</p></article><div class="grid space"><article class="card"><h3>计划进度</h3><p>已投入 '+fmt(invested)+' · 剩余资金 '+fmt(plan.total-invested)+'（含预留）</p><p>可用资金 '+fmt(plan.available)+'</p>'+reachedNote+'<p>'+progress+'</p></article><article class="card"><h3>回到参考高点</h3><p>全部成交均价 '+fmt(plan.average)+'</p><div class="value">'+signed(plan.peakGain)+' 美元</div><small>假设各档全部成交后回到高点，未计税费、分红及持有时间。</small></article></div><article class="card wide"><h3>下行压力测试</h3><p>可用资金耗尽点：距参考高点 −'+fmt(last(plan.rows).dd)+'%（'+fmt(last(plan.rows).price)+' 美元）。</p>'+
     table(['情景回撤','情景价','累计投入','浮动盈亏（美元）','剩余可用资金'],stressTest(plan).map(r=>['−'+r.dd+'%',fmt(r.price),fmt(r.invested),signed(r.pnl),fmt(r.remaining)]))+'<small>假设从高点逐档成交，保留未触发档资金，未计税费。</small></article><h2>近一年价格与档位</h2><article class="card">'+chart([p.s.closes.slice(-252)],{levels:[[p.current,'--accent'],...plan.rows.map(r=>[r.price,'--risk'])],dates:p.s.dates.slice(-252)})+'<small>青色为收盘价，金色虚线为现价，红色虚线为触发价。</small>'+datesNote(last(p.s.dates))+'</article>';
 }
 const rules=[
