@@ -142,10 +142,10 @@ def fetch_treasury(prev):
         csv_text = None
         for _try in range(3):
             try:
-                csv_text = urllib.request.urlopen(req2, timeout=45).read(); break
+                csv_text = urllib.request.urlopen(req2, timeout=45).read().decode("utf-8", "replace"); break
             except Exception:
                 if _try == 2: raise
-                time.sleep(3).decode("utf-8", "replace")
+                time.sleep(3)
         for line in csv_text.splitlines()[1:]:
             parts = line.split(",")
             if len(parts) != 3: continue
