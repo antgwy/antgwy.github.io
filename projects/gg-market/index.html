@@ -86,7 +86,13 @@ html[data-agw-theme=light] .range button[aria-pressed=true]{color:#fff}
 .infogrid .k{color:var(--muted);font-size:12px}
 .infogrid .v{font-weight:700;font-variant-numeric:tabular-nums}
 .infobox .note{color:var(--muted);font-size:12px;margin-top:10px}
-canvas.chart{width:100%;height:430px;display:block}
+canvas.chart{width:100%;height:430px;display:block;touch-action:pan-y pinch-zoom;cursor:crosshair}
+.chartwrap{position:relative}
+canvas.overlay{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.readbar{min-height:46px;display:flex;flex-wrap:wrap;gap:2px 14px;align-content:center;padding:7px 10px;margin-bottom:6px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.readbar .d{font-weight:750}
+.readbar .k{color:var(--muted);margin-right:4px}
+.readbar .blue{color:var(--blue);font-weight:700}
 .stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;text-align:center}
 .stat4 .k{color:var(--muted);font-size:12px}
 .stat4 .v{font-weight:750;font-variant-numeric:tabular-nums}
@@ -395,7 +401,11 @@ async function renderDetail() {
     </div>
     <div class="note">蓝点标出日线蓝底 · 周线含本周已收盘数据</div>
    </div>
-   <canvas class="chart" id="chart" aria-label="${esc(row.s)} K线、成交量与日 GG 图"></canvas>
+   <div class="readbar" id="readbar" aria-hidden="true"></div>
+   <div class="chartwrap">
+    <canvas class="chart" id="chart" tabindex="0" role="img" aria-label="${esc(row.s)} K线、成交量与日 GG 图，悬停或左右方向键逐日查看"></canvas>
+    <canvas class="overlay" id="chartOverlay" aria-hidden="true"></canvas>
+   </div>
    <div class="stat4">
     <div><div class="k">昨日 GG</div><div class="v">${fmt2(row.prevGG)}</div></div>
     <div><div class="k">GG 变化</div><div class="v ${pctCls(row.ggDelta)}">${row.ggDelta == null ? "—" : (row.ggDelta >= 0 ? "+" : "") + row.ggDelta.toFixed(2)}</div></div>
@@ -407,11 +417,19 @@ async function renderDetail() {
   try {
     const detail = await loadDetail(row.s);
     if (selected !== row.s) return;
-    if (detail && detail.bars && detail.bars.length) drawChart(detail.bars.slice(-rangeDays));
+    if (detail && detail.bars && detail.bars.length) {
+      const view = detail.bars.slice(-rangeDays);
+      drawChart(view, detail.bars, detail.bars.length - view.length, row.s);
+    }
   } catch (e) { /* keep info box; chart area stays blank */ }
 }
 
-function drawChart(bars) {
+let crossLocked = null; // {sym, date} 触摸/键盘锁定，按日期保留
+const fmtVol = v => v == null || !isFinite(v) ? "—" :
+  v >= 1e8 ? (v / 1e8).toFixed(2) + "亿" :
+  v >= 1e4 ? (v / 1e4).toFixed(2) + "万" : String(Math.round(v));
+
+function drawChart(bars, allBars, offset, sym) {
   const cv = $("chart");
   if (!cv) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -496,7 +514,169 @@ function drawChart(bars) {
     ctx.fillText(bars[i][0].slice(5), Math.min(x(i) - 14, W - 70), H - 4);
   }
   cv.setAttribute("aria-label",
-    `${bars[0][0]} 至 ${bars[n-1][0]}，收盘 ${fmt2(bars[n-1][4])}，日 GG ${lastGG ? fmt2(lastGG[6]) : "—"}`);
+    `${bars[0][0]} 至 ${bars[n-1][0]}，收盘 ${fmt2(bars[n-1][4])}，日 GG ${lastGG ? fmt2(lastGG[6]) : "—"}。悬停或左右方向键逐日查看`);
+  setupCrosshair({cv, bars, allBars, offset, sym, W, H, dpr, padL, padR, step, bw,
+    x, pT, pB, vT, vB, gT, gB, hi, lo, py, gy, cBlue, cMint});
+}
+
+/* ---------- crosshair: overlay canvas + fixed readbar ---------- */
+function setupCrosshair(g) {
+  const ov = $("chartOverlay"), rb = $("readbar");
+  if (!ov || !rb) return;
+  ov.width = g.W * g.dpr; ov.height = g.H * g.dpr;
+  const octx = ov.getContext("2d");
+  const light = document.documentElement.dataset.agwTheme === "light";
+  const cLineX = light ? "rgba(71,85,105,.72)" : "rgba(203,213,225,.72)";
+  const cBand = light ? "rgba(71,85,105,.07)" : "rgba(148,163,184,.10)";
+  const cTagBg = light ? "#334155" : "#CBD5E1";
+  const cTagFg = light ? "#FFFFFF" : "#0F172A";
+  const n = g.bars.length, plotR = g.W - g.padR;
+  const prevClose = i => {
+    const j = g.offset + i - 1;
+    return j >= 0 && g.allBars[j] ? g.allBars[j][4] : null;
+  };
+  function readbar(i) {
+    const b = g.bars[i], pc = prevClose(i);
+    const chg = pc ? b[4] / pc - 1 : null;
+    const dev = b[7] ? b[4] / b[7] - 1 : null;
+    const blue = b[8] === true ? `<span class="blue">蓝底</span>` :
+      b[8] === false ? "未蓝" : "未知";
+    rb.innerHTML =
+      `<span class="d">${esc(b[0])}</span><span>${blue}</span>` +
+      `<span><span class="k">开</span>${fmt2(b[1])}</span>` +
+      `<span><span class="k">高</span>${fmt2(b[2])}</span>` +
+      `<span><span class="k">低</span>${fmt2(b[3])}</span>` +
+      `<span><span class="k">收</span><b>${fmt2(b[4])}</b> ` +
+      `<span class="${pctCls(chg)}">${fmtPct(chg)}</span></span>` +
+      `<span><span class="k">量</span>${fmtVol(b[5])}</span>` +
+      `<span><span class="k">GG</span>${fmt2(b[6])}</span>` +
+      `<span><span class="k">MA271</span>${fmt2(b[7])}</span>` +
+      `<span><span class="k">偏离</span><span class="${pctCls(dev)}">${fmtPct(dev)}</span></span>`;
+  }
+  function drawCross(i, rawY, locked) {
+    octx.setTransform(1, 0, 0, 1, 0, 0);
+    octx.clearRect(0, 0, ov.width, ov.height);
+    octx.setTransform(g.dpr, 0, 0, g.dpr, 0, 0);
+    const b = g.bars[i], cx = g.x(i);
+    octx.fillStyle = cBand;
+    const bandW = Math.min(Math.max(g.step * 0.68, 2), 18);
+    octx.fillRect(cx - bandW / 2, g.pT, bandW, g.gB - g.pT);
+    octx.strokeStyle = cLineX; octx.lineWidth = 1;
+    octx.setLineDash([4, 3]);
+    octx.beginPath(); octx.moveTo(cx, g.pT); octx.lineTo(cx, g.gB); octx.stroke();
+    // horizontal: mouse free Y in price segment; locked snaps to close
+    let hy = null, tag = null;
+    if (locked) { hy = g.py(b[4]); tag = "收 " + fmt2(b[4]); }
+    else if (rawY != null && rawY >= g.pT && rawY <= g.pB) {
+      hy = rawY;
+      tag = fmt2(g.lo + (g.pB - rawY) / (g.pB - g.pT) * (g.hi - g.lo));
+    }
+    if (hy != null && hy >= g.pT - 1 && hy <= g.pB + 1) {
+      octx.setLineDash([3, 3]);
+      octx.beginPath(); octx.moveTo(g.padL, hy); octx.lineTo(plotR, hy); octx.stroke();
+      octx.setLineDash([]);
+      octx.font = "11px system-ui";
+      const tw = Math.min(g.padR - 2, octx.measureText(tag).width + 8);
+      const ty = Math.max(g.pT, Math.min(g.pB - 18, hy - 9));
+      octx.fillStyle = cTagBg; octx.fillRect(plotR + 1, ty, tw, 18);
+      octx.fillStyle = cTagFg; octx.fillText(tag, plotR + 5, ty + 13);
+    }
+    octx.setLineDash([]);
+    // close dot + GG ring highlight
+    octx.strokeStyle = cTagBg; octx.lineWidth = 1.6;
+    octx.beginPath(); octx.arc(cx, g.py(b[4]), 3.4, 0, Math.PI * 2); octx.stroke();
+    if (b[6] != null) {
+      octx.beginPath(); octx.arc(cx, g.gy(b[6]), 5, 0, Math.PI * 2); octx.stroke();
+    }
+    readbar(i);
+  }
+  function clearCross() {
+    octx.setTransform(1, 0, 0, 1, 0, 0);
+    octx.clearRect(0, 0, ov.width, ov.height);
+    readbar(n - 1); // default: latest day
+  }
+  const lockedIdx = () => {
+    if (!crossLocked || crossLocked.sym !== g.sym) return -1;
+    return g.bars.findIndex(b => b[0] === crossLocked.date);
+  };
+  function restore() {
+    const li = lockedIdx();
+    if (li >= 0) drawCross(li, null, true); else clearCross();
+  }
+  function hit(e) {
+    const r = g.cv.getBoundingClientRect();
+    const px = (e.clientX - r.left) * g.W / r.width;
+    const pyv = (e.clientY - r.top) * g.H / r.height;
+    if (px < g.padL || px >= plotR || pyv < g.pT || pyv >= g.gB) return null;
+    const i = Math.max(0, Math.min(n - 1, Math.floor((px - g.padL) / g.step)));
+    return {i, y: pyv, px};
+  }
+  let gesture = null;
+  g.cv.addEventListener("pointermove", e => {
+    if (e.pointerType === "mouse" || (e.pointerType === "pen" && !gesture)) {
+      if (e.buttons) return;
+      const h = hit(e);
+      if (h) drawCross(h.i, h.y, false); else restore();
+      return;
+    }
+    if (!gesture || e.pointerId !== gesture.id) return;
+    const dx = e.clientX - gesture.x0, dy = e.clientY - gesture.y0;
+    if (gesture.phase === "pending") {
+      if (Math.abs(dx) >= 8 && Math.abs(dx) >= 1.35 * Math.abs(dy)) {
+        gesture.phase = "drag";
+        try { g.cv.setPointerCapture(e.pointerId); } catch (err) {}
+      } else if (Math.abs(dy) >= 8 && Math.abs(dy) >= Math.abs(dx)) {
+        gesture.phase = "scroll"; return;
+      } else return;
+    }
+    if (gesture.phase === "drag") {
+      const h = hit(e);
+      if (h) { gesture.last = h.i; drawCross(h.i, null, true); }
+    }
+  });
+  g.cv.addEventListener("pointerleave", e => {
+    if (e.pointerType === "mouse") restore();
+  });
+  g.cv.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse") return;
+    if (gesture) { gesture.phase = "cancel"; return; } // second finger: pinch
+    const h = hit(e);
+    if (!h) return;
+    gesture = {id: e.pointerId, phase: "pending", x0: e.clientX, y0: e.clientY,
+      t0: Date.now(), last: h.i, prior: crossLocked};
+  });
+  const endGesture = (e, cancelled) => {
+    if (!gesture || e.pointerId !== gesture.id) return;
+    const gst = gesture; gesture = null;
+    if (cancelled || gst.phase === "scroll" || gst.phase === "cancel") {
+      crossLocked = gst.prior; restore(); return;
+    }
+    const h = hit(e);
+    const i = h ? h.i : gst.last;
+    const tap = gst.phase === "pending" && Date.now() - gst.t0 <= 350;
+    if (tap && crossLocked && crossLocked.sym === g.sym &&
+        crossLocked.date === g.bars[i][0]) {
+      crossLocked = null; clearCross(); return; // tap same day clears
+    }
+    crossLocked = {sym: g.sym, date: g.bars[i][0]};
+    drawCross(i, null, true);
+  };
+  g.cv.addEventListener("pointerup", e => endGesture(e, false));
+  g.cv.addEventListener("pointercancel", e => endGesture(e, true));
+  g.cv.addEventListener("keydown", e => {
+    const li = lockedIdx();
+    let i = null;
+    if (e.key === "ArrowLeft") i = li < 0 ? n - 1 : Math.max(0, li - 1);
+    else if (e.key === "ArrowRight") i = li < 0 ? n - 1 : Math.min(n - 1, li + 1);
+    else if (e.key === "Home") i = 0;
+    else if (e.key === "End") i = n - 1;
+    else if (e.key === "Escape") { crossLocked = null; clearCross(); e.preventDefault(); return; }
+    else return;
+    e.preventDefault();
+    crossLocked = {sym: g.sym, date: g.bars[i][0]};
+    drawCross(i, null, true);
+  });
+  restore();
 }
 
 function selectSymbol(sym, scroll) {
