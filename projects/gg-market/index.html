@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><!--agw:theme--><script data-agw-area="projects" src="/agw/theme.js?v=20261219b"></script><link rel="stylesheet" href="/agw/theme.css?v=20261219b"><!--/agw:theme-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title translate="no">Top 500 · 美股选股器</title>
+<meta name="description" content="市值前 500 美股选股工作台：日/周 GG、底部变蓝、MA271 筛选与详情图。">
+<link rel="canonical" href="https://antgwy.top/projects/gg-market/">
+<meta name="color-scheme" content="dark light">
+<!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261219b"><!--/agw:css-->
+<style>
+:root{--bg:#050b14;--panel:#0b1624;--panel2:#0e1b2e;--line:#1c2b3d;--text:#e8eef5;--muted:#8fa3b8;--mint:#3ee6b0;--blue:#6cb6ff;--purple:#c792ea;--red:#ff6b6b;--green:#3ee6b0;--amber:#f2c66d;--sel:#0d2b26;--chip:#122236}
+html[data-agw-theme=light]{--bg:#eef2f6;--panel:#ffffff;--panel2:#f4f8fb;--line:#d3dee8;--text:#16222e;--muted:#5a6d7f;--mint:#0a9d74;--blue:#1c6fd9;--purple:#8b46c7;--red:#d63a3a;--green:#0a9d74;--amber:#9a6a00;--sel:#dcf3ea;--chip:#e6eef5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;min-height:100dvh}
+main{flex:1 0 auto;width:min(1440px,100%);margin-inline:auto;padding:0 24px 28px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.brandbar{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--mint);display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px}
+.brandbar .t1{font-size:20px;font-weight:750}
+.brandbar .sep{width:1px;height:22px;background:var(--line)}
+.brandbar .t2{color:var(--muted)}
+.brandbar .sp{flex:1}
+.btn{border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--panel);min-height:40px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--mint);color:#04241a;font-weight:700;border-color:transparent}
+html[data-agw-theme=light] .btn.primary{color:#fff}
+.titlerow{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:20px 0 14px}
+h1{font-size:30px;margin:0;line-height:1.15}
+.sub{color:var(--muted);margin-top:6px;font-size:13px}
+.sub b{color:var(--text);font-weight:600}
+.titlerow .sp{flex:1}
+select,input[type=search],input[type=text]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:42px;font:inherit}
+.watchrow{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.watchrow.on{display:flex}
+.watchrow input{flex:1;min-width:240px}
+.watchrow .note{color:var(--amber);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;text-align:left;position:relative;overflow:hidden;min-height:104px}
+.card:hover{border-color:var(--muted)}
+.card .lab{color:var(--muted)}
+.card .num{font-size:30px;font-weight:750;margin-top:8px;font-variant-numeric:tabular-nums}
+.card .bars{position:absolute;right:16px;bottom:14px;display:flex;align-items:flex-end;gap:3px;height:30px}
+.card .bars i{width:4px;border-radius:2px;background:currentColor;opacity:.85}
+.grid{display:grid;grid-template-columns:minmax(0,62fr) minmax(340px,38fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panelhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.panelhead h2{font-size:17px;margin:0}
+.panelhead .cnt{color:var(--muted)}
+.panelhead .sp{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{background:var(--chip);border:1px solid transparent;border-radius:8px;padding:7px 12px;color:var(--muted);min-height:36px}
+.chip .n{font-size:12px;margin-left:5px;opacity:.85}
+.chip[aria-pressed=true]{background:var(--mint);color:#04241a;font-weight:650}
+html[data-agw-theme=light] .chip[aria-pressed=true]{color:#fff}
+.tablewrap{overflow:auto;max-height:min(64vh,680px);border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:820px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-size:12px;font-weight:600;z-index:1}
+th button{color:inherit;font:inherit;padding:2px}
+th:first-child,td:first-child{text-align:left}
+td.sym{font-weight:700}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel2)}
+tbody tr.sel{background:var(--sel)}
+.pos{color:var(--green)} .neg{color:var(--red)}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px}
+.badge.blue{background:rgba(80,140,255,.18);color:var(--blue)}
+.badge.grey{color:var(--muted)}
+.empty{padding:36px 0;text-align:center;color:var(--muted)}
+.detailhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.detailhead .sym{font-size:22px;font-weight:800}
+.detailhead .tag{color:var(--muted);font-size:13px}
+.detailhead .sp{flex:1}
+.range button{padding:6px 10px;border-radius:7px;color:var(--muted);min-height:36px}
+.range button[aria-pressed=true]{background:var(--mint);color:#04241a;font-weight:700}
+html[data-agw-theme=light] .range button[aria-pressed=true]{color:#fff}
+.bigprice{font-size:30px;font-weight:800;margin-top:8px;font-variant-numeric:tabular-nums}
+.bigchg{font-weight:650}
+.infobox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0}
+.infobox .state{font-size:15px;margin-bottom:10px}
+.infobox .state b{color:var(--blue)}
+.infogrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.infogrid .k{color:var(--muted);font-size:12px}
+.infogrid .v{font-weight:700;font-variant-numeric:tabular-nums}
+.infobox .note{color:var(--muted);font-size:12px;margin-top:10px}
+canvas.chart{width:100%;height:430px;display:block}
+.stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;text-align:center}
+.stat4 .k{color:var(--muted);font-size:12px}
+.stat4 .v{font-weight:750;font-variant-numeric:tabular-nums}
+.foot{color:var(--muted);font-size:12px;margin-top:16px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;max-width:min(640px,92vw);padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{margin-top:0}
+dialog li{margin:7px 0}
+dialog .close{width:100%;margin-top:14px}
+@media(max-width:1119px){.grid{grid-template-columns:1fr}}
+@media(max-width:720px){
+ main{padding:0 12px 22px}
+ .cards{grid-template-columns:1fr 1fr;gap:10px}
+ .card{min-height:92px;padding:13px 14px}
+ .brandbar .t2{display:none}
+ h1{font-size:24px}
+ canvas.chart{height:380px}
+ .stat4{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<!--agw:top--><nav class="agw" translate="no" aria-label="全站导航"><a class="agw-brand" translate="no" href="/">antgwy.top</a><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/" aria-current="page">项目</a><a href="/gallery/">图库</a><button type="button" class="agw-theme-toggle" aria-label="深色模式" aria-pressed="false"><span class="agw-theme-icon" aria-hidden="true"></span><span>深色模式</span></button></nav><!--/agw:top-->
+<main>
+ <div class="brandbar">
+  <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="11" width="3.4" height="8" rx="1" fill="#04241a"/><rect x="10.3" y="6" width="3.4" height="13" rx="1" fill="#04241a"/><rect x="16.6" y="3" width="3.4" height="16" rx="1" fill="#04241a"/></svg></span>
+  <span class="t1" translate="no">Top 500</span><span class="sep"></span><span class="t2">美股选股器</span>
+  <span class="sp"></span>
+  <button class="btn" id="helpBtn" type="button">ⓘ 指标说明</button>
+  <button class="btn" id="importBtn" type="button">导入日线</button>
+  <input type="file" id="importFile" accept=".csv" hidden>
+ </div>
+
+ <div class="titlerow">
+  <div>
+   <h1>选股工作台</h1>
+   <div class="sub" id="statusLine">载入中…</div>
+  </div>
+  <span class="sp"></span>
+  <label class="sub" for="scopeSel">扫描范围</label>
+  <select id="scopeSel">
+   <option value="market">市值前 500</option>
+   <option value="watch">自选股票</option>
+   <option value="import" id="importOpt" disabled>本地导入</option>
+  </select>
+  <button class="btn primary" id="refreshBtn" type="button">刷新数据</button>
+ </div>
+
+ <div class="watchrow" id="watchRow">
+  <input type="text" id="watchInput" value="NVDA, AMAT, GOOG, LRCX, AMD, TSLA, AVGO" aria-label="自选代码，逗号分隔">
+  <button class="btn" id="watchApply" type="button">应用自选</button>
+  <span class="note" id="watchNote"></span>
+ </div>
+
+ <div class="cards" id="cards"></div>
+
+ <div class="grid">
+  <section class="panel" aria-label="筛选结果">
+   <div class="panelhead">
+    <h2>筛选结果</h2><span class="cnt" id="resultCnt"></span>
+    <span class="sp"></span>
+    <input type="search" id="search" placeholder="搜索代码" aria-label="搜索代码">
+    <button class="btn" id="exportBtn" type="button">↓ 导出</button>
+   </div>
+   <div class="chips" id="chips"></div>
+   <div class="tablewrap" id="tableWrap" tabindex="0" aria-label="股票表格，可滚动">
+    <table id="tbl">
+     <thead><tr id="theadRow"></tr></thead>
+     <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="emptyState" hidden>没有匹配股票</div>
+   </div>
+  </section>
+
+  <section class="panel" id="detailPanel" aria-label="股票详情">
+   <div id="detailBody"><div class="empty">暂无可展示的日线</div></div>
+  </section>
+ </div>
+
+ <p class="foot" id="footLine"></p>
+</main>
+<footer>
+<!--agw:foot--><nav class="agw agw-foot" translate="no" aria-label="全站导航（页脚）"><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a><a href="/projects/" aria-current="page">项目</a><a href="/gallery/">图库</a></nav><!--/agw:foot-->
+</footer>
+
+<dialog id="helpDlg" aria-label="指标说明">
+ <h2>指标说明</h2>
+ <ul>
+  <li>数据为近 2 年已收盘日线，美元计价，指标用复权日线；收盘取最近已结束常规时段。</li>
+  <li>日 GG / 周 GG：按 55 周期高低区间计算收盘位置 RSV = (收盘 − 55 日最低) / (55 日最高 − 55 日最低) × 100，再平滑 K（α=0.2）、D（α=1/3）、J = 3K − 2D、GG（α=0.5），种子取首个 RSV。周线按自然周聚合（含本周已收盘交易日），不足 56 周显示横线。</li>
+  <li>底部变蓝：日 GG &lt; 10 且收盘高于 MA271（271 日收盘均线）；前一交易日未蓝、当日变蓝为「新变蓝」，其余蓝底为「持续蓝」；历史不足记「不足」，不算未蓝。判定用未四舍五入值。</li>
+  <li>近 3/5/10 日新蓝含当日，期间退蓝仍计入；连续蓝从当日向前计数，≥ 表示更早未知；偏离率 = 收盘 / MA271 − 1。</li>
+  <li>JJMM 信号：蓝底且 GG 较昨日回升记「初反」，蓝底其余记「蓝底」。</li>
+  <li>市值榜优先 Nasdaq 市值排序，备用 Stock Analysis 超大盘 + 大盘合并；当前来源与覆盖计数见标题行。</li>
+  <li>导入日线 CSV 表头：代码,日期,开盘,最高,最低,收盘,成交量,复权收盘；每只至少 56 日，日期 YYYY-MM-DD，复权收盘可省略（按原价），以文件最新日期为准。导入只在本机计算。</li>
+  <li>自选股票在市值前 500 快照内筛选；不在名单的代码可通过导入日线查看。</li>
+ </ul>
+ <button class="btn primary close" id="helpClose" type="button">知道了</button>
+</dialog>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt2 = v => v == null || !isFinite(v) ? "—" : v.toFixed(2);
+const fmtPct = v => v == null || !isFinite(v) ? "—" : (v >= 0 ? "+" : "") + (v * 100).toFixed(2) + "%";
+const pctCls = v => v == null ? "" : (v >= 0 ? "pos" : "neg");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const CHIPS = [
+ ["all", "全部", r => true],
+ ["gg10", "GG < 10", r => r.gg != null && r.gg < 10],
+ ["blue", "底部变蓝", r => r.status === "新变蓝" || r.status === "持续蓝"],
+ ["fresh", "新变蓝", r => r.status === "新变蓝"],
+ ["wgg10", "周 GG < 10", r => r.wgg != null && r.wgg < 10],
+ ["r3", "近3日新蓝", r => r.r3],
+ ["r5", "近5日新蓝", r => r.r5],
+ ["r10", "近10日新蓝", r => r.r10],
+ ["streak2", "连续蓝 ≥2日", r => (r.streak || 0) >= 2],
+];
+const COLS = [
+ ["s", "代码"], ["close", "收盘价"], ["chg", "涨跌幅"], ["gg", "日 GG"],
+ ["wgg", "周 GG"], ["status", "日线蓝底"], ["ma", "MA271"], ["dev", "偏离率"],
+ ["streak", "连蓝天数"], ["recent10", "近10日新蓝日期"],
+];
+
+let snapshot = null;          // market data.json payload
+let importRows = null, importDetails = {};
+let mode = "market";          // market | watch | import
+let chip = "all", search = "", sortKey = "gg", sortDir = 1;
+let selected = null, rangeDays = 60;
+let detailCache = {};
+let watchSet = null;
+
+function scopedRows() {
+  if (mode === "import") return importRows || [];
+  const rows = snapshot ? snapshot.rows : [];
+  if (mode === "watch" && watchSet) return rows.filter(r => watchSet.has(r.s));
+  return rows;
+}
+function searchedRows() {
+  const rows = scopedRows();
+  if (!search) return rows;
+  const q = search.toUpperCase();
+  return rows.filter(r => r.s.toUpperCase().includes(q));
+}
+function statusRank(r) {
+  return {"新变蓝": 0, "持续蓝": 1, "未蓝": 2, "不足": 3}[r.status] ?? 3;
+}
+function visibleRows() {
+  const pred = CHIPS.find(c => c[0] === chip)[2];
+  const rows = searchedRows().filter(pred);
+  const key = sortKey;
+  rows.sort((a, b) => {
+    let va, vb;
+    if (key === "status") { va = statusRank(a); vb = statusRank(b); }
+    else if (key === "recent10") { va = a.recent10[0] || null; vb = b.recent10[0] || null; }
+    else if (key === "s") { va = a.s; vb = b.s; }
+    else { va = a[key]; vb = b[key]; }
+    if (va == null && vb == null) return (a.rank || 9999) - (b.rank || 9999);
+    if (va == null) return 1;
+    if (vb == null) return -1;
+    const cmp = typeof va === "string" ? va.localeCompare(vb) : va - vb;
+    return cmp * sortDir || (a.rank || 9999) - (b.rank || 9999);
+  });
+  return rows;
+}
+
+function renderStatus(extra) {
+  const el = $("statusLine");
+  if (mode === "import") {
+    const d = importRows && importRows.length ? importRows.map(r => r.date).sort().pop() : "—";
+    el.innerHTML = `CSV 导入 · 交易日 <b>${esc(d)}</b>（文件） · ${importRows ? importRows.length : 0} 只`;
+  } else if (snapshot) {
+    const c = snapshot.counts;
+    const partial = c.valid < c.listed ? ` · <b>部分</b>` : "";
+    el.innerHTML = `市值榜 · 交易日 <b>${esc(snapshot.targetSession)}</b>（美东）${partial} · 名单 ${c.listed} · 有效 ${c.valid} · 日 GG ${c.dayGG} · 周 GG ${c.weekGG} · 跳过 ${c.skipped}`;
+    $("footLine").textContent =
+      `近 2 年日线 · 股票池 ${snapshot.universeSource}（${snapshot.universeAsOf}） · 行情 ${snapshot.barsSource} · 美元计价 · 周线含本周已收盘交易日 · 快照生成 ${snapshot.generatedAt.replace("T", " ").replace("Z", " UTC")}`;
+  }
+  if (extra) el.innerHTML += ` · <b>${esc(extra)}</b>`;
+}
+
+function renderCards() {
+  const rows = scopedRows();
+  const defs = [
+    ["已载入股票", rows.filter(r => r.close != null).length, "var(--blue)", "all"],
+    ["日 GG < 10", rows.filter(r => r.gg != null && r.gg < 10).length, "var(--mint)", "gg10"],
+    ["底部变蓝", rows.filter(r => r.status === "新变蓝" || r.status === "持续蓝").length, "var(--blue)", "blue"],
+    ["新变蓝", rows.filter(r => r.status === "新变蓝").length, "var(--purple)", "fresh"],
+  ];
+  $("cards").innerHTML = defs.map(([lab, n, color, ck]) => {
+    const bars = Array.from({length: 12}, (_, i) =>
+      `<i style="height:${4 + i * 2.2}px;opacity:${0.25 + i * 0.06}"></i>`).join("");
+    return `<button type="button" class="card" data-chip="${ck}" style="color:${color}">
+      <span class="lab">${lab}</span><div class="num">${n}</div>
+      <span class="bars" aria-hidden="true">${bars}</span></button>`;
+  }).join("");
+  document.querySelectorAll(".card").forEach(el => el.addEventListener("click", () => {
+    search = ""; $("search").value = "";
+    setChip(el.dataset.chip);
+  }));
+}
+
+function renderChips() {
+  const rows = searchedRows();
+  $("chips").innerHTML = CHIPS.map(([k, lab, pred]) =>
+    `<button type="button" class="chip" data-chip="${k}" aria-pressed="${chip === k}">${lab}<span class="n">${rows.filter(pred).length}</span></button>`
+  ).join("");
+  document.querySelectorAll(".chip").forEach(el =>
+    el.addEventListener("click", () => setChip(el.dataset.chip)));
+}
+function setChip(k) { chip = k; renderAll(); }
+
+function renderHead() {
+  $("theadRow").innerHTML = COLS.map(([k, lab]) => {
+    const arrow = sortKey === k ? (sortDir === 1 ? " ↑" : " ↓") : "";
+    const aria = sortKey === k ? ` aria-sort="${sortDir === 1 ? "ascending" : "descending"}"` : "";
+    return `<th${aria}><button type="button" data-sort="${k}">${lab}${arrow}</button></th>`;
+  }).join("");
+  document.querySelectorAll("[data-sort]").forEach(el =>
+    el.addEventListener("click", () => {
+      const k = el.dataset.sort;
+      if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = 1; }
+      renderAll();
+    }));
+}
+
+function badge(r) {
+  if (r.status === "新变蓝" || r.status === "持续蓝")
+    return `<span class="badge blue">${r.status}</span>`;
+  return `<span class="badge grey">${r.status}</span>`;
+}
+
+function renderTable() {
+  const rows = visibleRows();
+  $("resultCnt").textContent = `${rows.length} 只`;
+  $("emptyState").hidden = rows.length > 0;
+  $("tbody").innerHTML = rows.map(r => `<tr data-sym="${esc(r.s)}" class="${r.s === selected ? "sel" : ""}" tabindex="0">
+    <td class="sym">${esc(r.s)}</td>
+    <td>${fmt2(r.close)}</td>
+    <td class="${pctCls(r.chg)}">${fmtPct(r.chg)}</td>
+    <td class="${r.gg != null && r.gg < 10 ? "pos" : ""}">${fmt2(r.gg)}</td>
+    <td>${fmt2(r.wgg)}</td>
+    <td style="text-align:center">${badge(r)}</td>
+    <td>${fmt2(r.ma)}</td>
+    <td class="${pctCls(r.dev)}">${fmtPct(r.dev)}</td>
+    <td>${r.streak == null ? "—" : (r.streakLB ? "≥" : "") + r.streak}</td>
+    <td>${r.recent10.length ? esc(r.recent10[0]) : "—"}</td></tr>`).join("");
+  document.querySelectorAll("#tbody tr").forEach(tr => {
+    const pick = () => selectSymbol(tr.dataset.sym, true);
+    tr.addEventListener("click", pick);
+    tr.addEventListener("keydown", e => { if (e.key === "Enter") pick(); });
+  });
+  return rows;
+}
+
+async function loadDetail(sym) {
+  if (mode === "import") return importDetails[sym] || null;
+  if (detailCache[sym]) return detailCache[sym];
+  const file = sym.replace(/\./g, "-") + ".json";
+  const r = await fetch("detail/" + file, {cache: "no-cache"});
+  if (!r.ok) throw new Error("detail " + r.status);
+  const d = await r.json();
+  detailCache[sym] = d;
+  return d;
+}
+
+function stateSentence(r) {
+  if (r.status === "新变蓝") return `<b>新变蓝</b> 日 GG 低于 10，收盘高于 271 日均线`;
+  if (r.status === "持续蓝") return `<b>持续蓝</b> 日 GG 低于 10，收盘高于 271 日均线`;
+  if (r.status === "未蓝") return `<b>未蓝</b> ${r.gg != null && r.gg < 10 ? "日 GG 低于 10，收盘未高于 271 日均线" : "日 GG 未低于 10"}`;
+  return `<b>不足</b> 历史数据不足以判定蓝底`;
+}
+
+async function renderDetail() {
+  const body = $("detailBody");
+  const row = scopedRows().find(r => r.s === selected);
+  if (!row) { body.innerHTML = `<div class="empty">暂无可展示的日线</div>`; return; }
+  const tag = mode === "import" ? "导入" : "日线";
+  body.innerHTML = `
+   <div class="detailhead"><span class="sym">${esc(row.s)}</span><span class="tag">${tag}</span>
+    <span class="sp"></span>
+    <span class="range">${[20, 40, 60].map(n =>
+      `<button type="button" data-range="${n}" aria-pressed="${rangeDays === n}">${n}日</button>`).join("")}</span>
+   </div>
+   <div class="bigprice">$${fmt2(row.close)}</div>
+   <div class="bigchg ${pctCls(row.chg)}">${fmtPct(row.chg)}</div>
+   <div class="infobox">
+    <div class="state">${stateSentence(row)}</div>
+    <div class="infogrid">
+     <div><div class="k">271 日均线</div><div class="v">${fmt2(row.ma)}</div></div>
+     <div><div class="k">偏离率</div><div class="v ${pctCls(row.dev)}">${fmtPct(row.dev)}</div></div>
+     <div><div class="k">连续蓝底</div><div class="v">${row.streak == null ? "—" : (row.streakLB ? "≥" : "") + row.streak + " 天"}</div></div>
+     <div><div class="k">近10日新蓝日期</div><div class="v">${row.recent10.length ? esc(row.recent10.join("、")) : "—"}</div></div>
+     <div><div class="k">日 GG</div><div class="v">${fmt2(row.gg)}</div></div>
+     <div><div class="k">周 GG</div><div class="v">${fmt2(row.wgg)}</div></div>
+    </div>
+    <div class="note">蓝点标出日线蓝底 · 周线含本周已收盘数据</div>
+   </div>
+   <canvas class="chart" id="chart" aria-label="${esc(row.s)} K线、成交量与日 GG 图"></canvas>
+   <div class="stat4">
+    <div><div class="k">昨日 GG</div><div class="v">${fmt2(row.prevGG)}</div></div>
+    <div><div class="k">GG 变化</div><div class="v ${pctCls(row.ggDelta)}">${row.ggDelta == null ? "—" : (row.ggDelta >= 0 ? "+" : "") + row.ggDelta.toFixed(2)}</div></div>
+    <div><div class="k">底部状态</div><div class="v">${row.status}</div></div>
+    <div><div class="k">JJMM 信号</div><div class="v">${row.signal}</div></div>
+   </div>`;
+  body.querySelectorAll("[data-range]").forEach(el =>
+    el.addEventListener("click", () => { rangeDays = +el.dataset.range; renderDetail(); }));
+  try {
+    const detail = await loadDetail(row.s);
+    if (selected !== row.s) return;
+    if (detail && detail.bars && detail.bars.length) drawChart(detail.bars.slice(-rangeDays));
+  } catch (e) { /* keep info box; chart area stays blank */ }
+}
+
+function drawChart(bars) {
+  const cv = $("chart");
+  if (!cv) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const cs = getComputedStyle(document.documentElement);
+  const col = n => cs.getPropertyValue(n).trim();
+  const [cText, cMuted, cLine, cGreen, cRed, cBlue, cMint] =
+    ["--text", "--muted", "--line", "--green", "--red", "--blue", "--mint"].map(col);
+  const padR = 52, padL = 6, plotW = W - padL - padR;
+  const n = bars.length, step = plotW / n, bw = Math.max(2, step * 0.62);
+  const x = i => padL + step * (i + 0.5);
+  // segments: price 0..46%, volume 50..64%, GG 68..94%, dates bottom
+  const seg = (a, b) => [H * a, H * b];
+  const [pT, pB] = seg(0.02, 0.46), [vT, vB] = seg(0.52, 0.64), [gT, gB] = seg(0.70, 0.93);
+  let hi = -Infinity, lo = Infinity, vmax = 0;
+  bars.forEach(b => { hi = Math.max(hi, b[2]); lo = Math.min(lo, b[3]); vmax = Math.max(vmax, b[5] || 0); });
+  const pad = (hi - lo) * 0.06 || 1; hi += pad; lo -= pad;
+  const py = v => pT + (hi - v) / (hi - lo) * (pB - pT);
+  ctx.font = "11px system-ui"; ctx.fillStyle = cMuted; ctx.strokeStyle = cLine;
+  for (let i = 0; i <= 4; i++) {
+    const v = lo + (hi - lo) * i / 4, y = py(v);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    ctx.fillText(v.toFixed(2), padL + plotW + 6, y + 4);
+  }
+  // MA271 line
+  ctx.strokeStyle = cBlue; ctx.lineWidth = 1.2; ctx.beginPath();
+  let started = false;
+  bars.forEach((b, i) => {
+    if (b[7] == null) { started = false; return; }
+    const y = py(b[7]);
+    if (!started) { ctx.moveTo(x(i), y); started = true; } else ctx.lineTo(x(i), y);
+  });
+  ctx.stroke(); ctx.lineWidth = 1;
+  // candles + volume
+  bars.forEach((b, i) => {
+    const up = b[4] >= b[1], c = up ? cGreen : cRed;
+    ctx.strokeStyle = c; ctx.fillStyle = c;
+    ctx.beginPath(); ctx.moveTo(x(i), py(b[2])); ctx.lineTo(x(i), py(b[3])); ctx.stroke();
+    const y1 = py(Math.max(b[1], b[4])), y2 = py(Math.min(b[1], b[4]));
+    ctx.fillRect(x(i) - bw / 2, y1, bw, Math.max(1, y2 - y1));
+    if (vmax > 0) {
+      const vh = (b[5] || 0) / vmax * (vB - vT);
+      ctx.globalAlpha = 0.75;
+      ctx.fillRect(x(i) - bw / 2, vB - vh, bw, vh);
+      ctx.globalAlpha = 1;
+    }
+  });
+  ctx.fillStyle = cMuted; ctx.fillText("成交量", padL + 2, vT + 12);
+  // GG segment
+  const gy = v => gT + (100 - Math.max(0, Math.min(100, v))) / 100 * (gB - gT);
+  [10, 50, 90].forEach(v => {
+    ctx.strokeStyle = cLine; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, gy(v)); ctx.lineTo(padL + plotW, gy(v)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = cMuted; ctx.fillText(String(v), padL + plotW + 6, gy(v) + 4);
+  });
+  const lastGG = [...bars].reverse().find(b => b[6] != null);
+  ctx.fillStyle = cMuted;
+  ctx.fillText("日 GG" + (lastGG ? " " + lastGG[6].toFixed(2) : ""), padL + 2, gT + 12);
+  ctx.strokeStyle = cMint; ctx.lineWidth = 1.6; ctx.beginPath();
+  started = false;
+  bars.forEach((b, i) => {
+    if (b[6] == null) { started = false; return; }
+    if (!started) { ctx.moveTo(x(i), gy(b[6])); started = true; }
+    else ctx.lineTo(x(i), gy(b[6]));
+  });
+  ctx.stroke(); ctx.lineWidth = 1;
+  ctx.fillStyle = cBlue;
+  bars.forEach((b, i) => {
+    if (b[8] && b[6] != null) {
+      ctx.beginPath(); ctx.arc(x(i), gy(b[6]), 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  // date labels
+  ctx.fillStyle = cMuted;
+  const ticks = Math.min(5, n);
+  for (let t = 0; t < ticks; t++) {
+    const i = Math.round(t * (n - 1) / Math.max(1, ticks - 1));
+    ctx.fillText(bars[i][0].slice(5), Math.min(x(i) - 14, W - 70), H - 4);
+  }
+  cv.setAttribute("aria-label",
+    `${bars[0][0]} 至 ${bars[n-1][0]}，收盘 ${fmt2(bars[n-1][4])}，日 GG ${lastGG ? fmt2(lastGG[6]) : "—"}`);
+}
+
+function selectSymbol(sym, scroll) {
+  selected = sym;
+  document.querySelectorAll("#tbody tr").forEach(tr =>
+    tr.classList.toggle("sel", tr.dataset.sym === sym));
+  renderDetail();
+  if (scroll && window.innerWidth < 1120)
+    $("detailPanel").scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+function renderAll() {
+  renderStatus();
+  renderCards();
+  renderChips();
+  renderHead();
+  const rows = renderTable();
+  if (!rows.some(r => r.s === selected)) {
+    selected = rows.length ? rows[0].s : null;
+  }
+  renderDetail();
+}
+
+/* ---------- import CSV (local compute, mirrors collect.py) ---------- */
+function ggSeries(bars) { // bars [date,o,h,l,c,v]
+  const out = new Array(bars.length).fill(null);
+  if (bars.length < 55) return out;
+  let k = null, d = null, g = null;
+  for (let i = 54; i < bars.length; i++) {
+    let hh = -Infinity, ll = Infinity;
+    for (let j = i - 54; j <= i; j++) {
+      hh = Math.max(hh, bars[j][2]); ll = Math.min(ll, bars[j][3]);
+    }
+    const rsv = hh === ll ? 50 : (bars[i][4] - ll) / (hh - ll) * 100;
+    if (k === null) { k = rsv; d = k; g = 3 * k - 2 * d; }
+    else { k += 0.2 * (rsv - k); d += (k - d) / 3; g += 0.5 * ((3 * k - 2 * d) - g); }
+    out[i] = g;
+  }
+  return out;
+}
+function analyzeImport(sym, raw) { // raw [date,o,h,l,c,adj,v] sorted
+  const last = raw[raw.length - 1];
+  const anchor = last[4] ? last[5] / last[4] : 1;
+  const bars = raw.map(b => {
+    const f = b[4] ? (b[5] / b[4]) / anchor : 1;
+    return [b[0], b[1] * f, b[2] * f, b[3] * f, b[4] * f, b[6]];
+  });
+  const closes = bars.map(b => b[4]);
+  const gg = ggSeries(bars);
+  const ma = closes.map((_, i) => i >= 270
+    ? closes.slice(i - 270, i + 1).reduce((a, b) => a + b, 0) / 271 : null);
+  const blue = bars.map((_, i) =>
+    gg[i] != null && ma[i] != null ? (gg[i] < 10 && closes[i] > ma[i]) : null);
+  // weekly
+  const weeks = new Map();
+  bars.forEach(b => {
+    const d = new Date(b[0] + "T00:00:00Z");
+    const monday = new Date(d - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+    if (!weeks.has(monday)) weeks.set(monday, [...b]);
+    else {
+      const w = weeks.get(monday);
+      w[0] = b[0]; w[2] = Math.max(w[2], b[2]); w[3] = Math.min(w[3], b[3]);
+      w[4] = b[4]; w[5] += b[5];
+    }
+  });
+  const wk = [...weeks.entries()].sort().map(e => e[1]);
+  const wgg = wk.length >= 56 ? ggSeries(wk).pop() : null;
+  const i = bars.length - 1;
+  const row = {s: sym, name: sym, rank: null, cap: null, date: last[0],
+    bars: bars.length, close: last[4],
+    chg: raw.length > 1 && raw[i - 1][5] ? last[5] / raw[i - 1][5] - 1 : null,
+    gg: gg[i], wgg, ma: ma[i],
+    dev: ma[i] ? closes[i] / ma[i] - 1 : null,
+    prevGG: i >= 1 ? gg[i - 1] : null,
+    ggDelta: gg[i] != null && gg[i - 1] != null ? gg[i] - gg[i - 1] : null,
+    status: "不足", streak: null, streakLB: false,
+    recent10: [], r3: false, r5: false, r10: false, signal: "不足"};
+  if (blue[i] === false) { row.status = "未蓝"; row.streak = 0; row.signal = "未蓝"; }
+  else if (blue[i]) {
+    row.status = blue[i - 1] === false ? "新变蓝" : "持续蓝";
+    let s = 0, j = i;
+    while (j >= 0 && blue[j]) { s++; j--; }
+    row.streak = s; row.streakLB = j < 0 || blue[j] === null;
+    row.signal = row.ggDelta > 0 ? "初反" : "蓝底";
+  }
+  const fresh = [];
+  for (let j = 1; j < bars.length; j++)
+    if (blue[j] && blue[j - 1] === false) fresh.push(j);
+  row.r3 = fresh.some(j => j > i - 3);
+  row.r5 = fresh.some(j => j > i - 5);
+  row.r10 = fresh.some(j => j > i - 10);
+  row.recent10 = fresh.filter(j => j > i - 10).map(j => bars[j][0]).reverse();
+  const detail = {s: sym, date: last[0], bars: bars.slice(-60).map((b, k) => {
+    const j = bars.length - Math.min(60, bars.length) + k;
+    return [b[0], b[1], b[2], b[3], b[4], b[5], gg[j], ma[j], blue[j]];
+  })};
+  return [row, detail];
+}
+
+function parseImport(text) {
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim());
+  if (!lines.length) throw new Error("空文件");
+  const head = lines[0].split(",").map(s => s.trim());
+  const idx = name => head.indexOf(name);
+  const ci = idx("代码"), di = idx("日期"), oi = idx("开盘"), hi = idx("最高"),
+        li = idx("最低"), cli = idx("收盘"), vi = idx("成交量"), ai = idx("复权收盘");
+  if ([ci, di, oi, hi, li, cli].some(x => x < 0))
+    throw new Error("表头须含 代码,日期,开盘,最高,最低,收盘");
+  const bySym = new Map();
+  for (const line of lines.slice(1)) {
+    const c = line.split(",").map(s => s.trim());
+    const sym = (c[ci] || "").toUpperCase();
+    const close = parseFloat(c[cli]);
+    if (!sym || !/^\d{4}-\d{2}-\d{2}$/.test(c[di] || "") || !isFinite(close)) continue;
+    const adj = ai >= 0 && isFinite(parseFloat(c[ai])) ? parseFloat(c[ai]) : close;
+    const bar = [c[di], parseFloat(c[oi]), parseFloat(c[hi]), parseFloat(c[li]),
+                 close, adj, vi >= 0 ? (parseFloat(c[vi]) || 0) : 0];
+    if (!bySym.has(sym)) bySym.set(sym, new Map());
+    bySym.get(sym).set(c[di], bar);
+  }
+  const rows = [], details = {};
+  for (const [sym, m] of bySym) {
+    const bars = [...m.values()].sort((a, b) => a[0].localeCompare(b[0]));
+    if (bars.length < 56) continue;
+    const [row, detail] = analyzeImport(sym, bars);
+    rows.push(row); details[sym] = detail;
+  }
+  if (!rows.length) throw new Error("没有至少 56 日的有效股票");
+  return [rows, details];
+}
+
+/* ---------- export ---------- */
+function exportCSV() {
+  const src = mode === "import" ? "CSV 导入" : mode === "watch" ? "自选股票" : "市值榜";
+  const head = "来源,日期,代码,收盘价,涨跌幅,日 GG,周 GG,日线蓝底,MA271,偏离率,连蓝天数,近10日新蓝日期";
+  const lines = visibleRows().map(r => [
+    src, r.date || "", r.s, fmt2(r.close),
+    r.chg == null ? "" : (r.chg * 100).toFixed(2) + "%",
+    fmt2(r.gg), fmt2(r.wgg), r.status, fmt2(r.ma),
+    r.dev == null ? "" : (r.dev * 100).toFixed(2) + "%",
+    r.streak == null ? "" : r.streak,
+    r.recent10.length ? r.recent10.join(";") : "—",
+  ].join(","));
+  const blob = new Blob(["\uFEFF" + head + "\n" + lines.join("\n")],
+                        {type: "text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `gg-market-${snapshot ? snapshot.targetSession : "import"}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ---------- wiring ---------- */
+async function loadSnapshot() {
+  const r = await fetch("data.json?t=" + Date.now(), {cache: "no-store"});
+  if (!r.ok) throw new Error("data " + r.status);
+  const d = await r.json();
+  if (!d.rows || !d.counts) throw new Error("bad snapshot");
+  return d;
+}
+
+$("refreshBtn").addEventListener("click", async () => {
+  const btn = $("refreshBtn");
+  btn.disabled = true; btn.textContent = "刷新中…";
+  try {
+    const d = await loadSnapshot();
+    const changed = !snapshot || d.generatedAt !== snapshot.generatedAt;
+    snapshot = d; detailCache = {};
+    if (mode === "import") { mode = "market"; $("scopeSel").value = "market"; }
+    renderAll();
+    renderStatus(changed ? "已更新" : "已是最新");
+    btn.textContent = changed ? "已更新" : "已是最新";
+  } catch (e) {
+    renderStatus(snapshot ? "刷新失败 · 保留上次" : "刷新失败 · 无可用数据");
+    btn.textContent = "刷新失败";
+  } finally {
+    setTimeout(() => { btn.disabled = false; btn.textContent = "刷新数据"; }, 1600);
+  }
+});
+
+$("scopeSel").addEventListener("change", e => {
+  mode = e.target.value;
+  $("watchRow").classList.toggle("on", mode === "watch");
+  if (mode === "watch") applyWatch();
+  renderAll();
+});
+function applyWatch() {
+  const codes = $("watchInput").value.split(/[,，\s]+/)
+    .map(s => s.trim().toUpperCase()).filter(Boolean);
+  watchSet = new Set(codes);
+  const have = new Set((snapshot ? snapshot.rows : []).map(r => r.s));
+  const missing = codes.filter(c => !have.has(c));
+  $("watchNote").textContent = missing.length
+    ? `不在市值前 500 名单：${missing.join(", ")}（可导入日线查看）` : "";
+  try { localStorage.setItem("gg-market-watch", $("watchInput").value); } catch (e) {}
+}
+$("watchApply").addEventListener("click", () => { applyWatch(); renderAll(); });
+
+let searchTimer = null;
+$("search").addEventListener("input", e => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { search = e.target.value.trim(); renderAll(); }, 120);
+});
+$("exportBtn").addEventListener("click", exportCSV);
+$("helpBtn").addEventListener("click", () => $("helpDlg").showModal());
+$("helpClose").addEventListener("click", () => $("helpDlg").close());
+$("importBtn").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const [rows, details] = parseImport(await f.text());
+    importRows = rows; importDetails = details;
+    $("importOpt").disabled = false;
+    mode = "import"; $("scopeSel").value = "import";
+    $("watchRow").classList.remove("on");
+    chip = "all"; search = ""; $("search").value = "";
+    selected = null;
+    renderAll();
+  } catch (err) {
+    renderStatus("导入失败：" + err.message);
+  }
+  e.target.value = "";
+});
+document.addEventListener("antgwy:theme-change", () => renderDetail());
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(renderDetail, 150);
+});
+
+(async () => {
+  try {
+    const saved = localStorage.getItem("gg-market-watch");
+    if (saved) $("watchInput").value = saved;
+  } catch (e) {}
+  try {
+    snapshot = await loadSnapshot();
+    const fresh = snapshot.rows.find(r => r.status === "新变蓝");
+    selected = fresh ? fresh.s : null;
+    renderAll();
+  } catch (e) {
+    $("statusLine").textContent = "暂无已收盘数据 · 可导入日线";
+    renderCards(); renderChips(); renderHead(); renderTable();
+  }
+})();
+</script>
+</body>
+</html>
