@@ -180,8 +180,10 @@ dialog .close{width:100%;margin-top:14px}
   <li>数据为近 2 年已收盘日线，美元计价，指标用复权日线；收盘取最近已结束常规时段。</li>
   <li>日 GG / 周 GG：按 55 周期高低区间计算收盘位置 RSV = (收盘 − 55 日最低) / (55 日最高 − 55 日最低) × 100，再平滑 K（α=0.2）、D（α=1/3）、J = 3K − 2D、GG（α=0.5），种子取首个 RSV。周线按自然周聚合（含本周已收盘交易日），不足 56 周显示横线。</li>
   <li>底部变蓝：日 GG &lt; 10 且收盘高于 MA271（271 日收盘均线）；前一交易日未蓝、当日变蓝为「新变蓝」，其余蓝底为「持续蓝」；历史不足记「不足」，不算未蓝。判定用未四舍五入值。</li>
-  <li>近 3/5/10 日新蓝含当日，期间退蓝仍计入；连续蓝从当日向前计数，≥ 表示更早未知；偏离率 = 收盘 / MA271 − 1。</li>
-  <li>JJMM 信号：蓝底且 GG 较昨日回升记「初反」，蓝底其余记「蓝底」。</li>
+  <li>近 3/5/10 日新蓝含当日，期间退蓝仍计入；连续蓝从当日向前计数，≥ 表示更早未知；偏离率 = 收盘 / MA271 − 1。JJMM 信号：蓝底且 GG 较昨日回升记「初反」，其余蓝底记「蓝底」。</li>
+  <li>低位回升：昨日 GG &lt; 10，今日 GG 高于昨日。向上退蓝：昨日蓝底，今日 GG ≥ 10，收盘仍高于 MA271。</li>
+  <li>强势回调：当前蓝底，周 GG &gt; 50，MA271 高于 20 个交易日前。长期均线附近：当前蓝底，偏离率不超过 10%。</li>
+  <li>各筛选独立计数，可重复命中；所需历史不足不计入命中。</li>
   <li>市值榜优先 Nasdaq 市值排序，备用 Stock Analysis 超大盘 + 大盘合并；当前来源与覆盖计数见标题行。</li>
   <li>导入日线 CSV 表头：代码,日期,开盘,最高,最低,收盘,成交量,复权收盘；每只至少 56 日，日期 YYYY-MM-DD，复权收盘可省略（按原价），以文件最新日期为准。导入只在本机计算。</li>
   <li>自选股票在市值前 500 快照内筛选；不在名单的代码可通过导入日线查看。</li>
@@ -207,6 +209,10 @@ const CHIPS = [
  ["r5", "近5日新蓝", r => r.r5],
  ["r10", "近10日新蓝", r => r.r10],
  ["streak2", "连续蓝 ≥2日", r => (r.streak || 0) >= 2],
+ ["lowrise", "低位回升", r => r.fLowRise === true],
+ ["exitup", "向上退蓝", r => r.fExitUp === true],
+ ["strong", "强势回调", r => r.fStrong === true],
+ ["nearma", "长期均线附近", r => r.fNearMa === true],
 ];
 const COLS = [
  ["s", "代码"], ["close", "收盘价"], ["chg", "涨跌幅"], ["gg", "日 GG"],
@@ -567,7 +573,8 @@ function analyzeImport(sym, raw) { // raw [date,o,h,l,c,adj,v] sorted
     prevGG: i >= 1 ? gg[i - 1] : null,
     ggDelta: gg[i] != null && gg[i - 1] != null ? gg[i] - gg[i - 1] : null,
     status: "不足", streak: null, streakLB: false,
-    recent10: [], r3: false, r5: false, r10: false, signal: "不足"};
+    recent10: [], r3: false, r5: false, r10: false, signal: "不足",
+    fLowRise: null, fExitUp: null, fStrong: null, fNearMa: null};
   if (blue[i] === false) { row.status = "未蓝"; row.streak = 0; row.signal = "未蓝"; }
   else if (blue[i]) {
     row.status = blue[i - 1] === false ? "新变蓝" : "持续蓝";
@@ -583,6 +590,17 @@ function analyzeImport(sym, raw) { // raw [date,o,h,l,c,adj,v] sorted
   row.r5 = fresh.some(j => j > i - 5);
   row.r10 = fresh.some(j => j > i - 10);
   row.recent10 = fresh.filter(j => j > i - 10).map(j => bars[j][0]).reverse();
+  // four extra filters, mirrors collect.py (tri-state, null = unknown)
+  const prevBlue = i >= 1 ? blue[i - 1] : null;
+  const maPrev20 = i >= 20 ? ma[i - 20] : null;
+  if (gg[i] != null && row.prevGG != null)
+    row.fLowRise = row.prevGG < 10 && gg[i] > row.prevGG;
+  if (prevBlue != null && gg[i] != null && ma[i] != null)
+    row.fExitUp = prevBlue && gg[i] >= 10 && closes[i] > ma[i];
+  if (blue[i] != null && wgg != null && ma[i] != null && maPrev20 != null)
+    row.fStrong = blue[i] && wgg > 50 && ma[i] > maPrev20;
+  if (blue[i] != null && ma[i] != null)
+    row.fNearMa = blue[i] && closes[i] <= ma[i] * 1.1;
   const detail = {s: sym, date: last[0], bars: bars.slice(-60).map((b, k) => {
     const j = bars.length - Math.min(60, bars.length) + k;
     return [b[0], b[1], b[2], b[3], b[4], b[5], gg[j], ma[j], blue[j]];

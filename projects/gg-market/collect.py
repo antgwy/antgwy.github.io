@@ -267,6 +267,24 @@ def weekly_bars(bars):
             w[4] = b[4]; w[5] += b[5]
     return [weeks[k] for k in sorted(weeks)]
 
+def filter_flags(gg, prev_gg, blue, prev_blue, wgg, ma, ma_prev20, close):
+    """Four extra filters (GPT Plus 2026-12-25 enriched definitions).
+    Tri-state: None = unknown (insufficient history), never a hit.
+    低位回升 pure GG (today may exceed 10); 向上退蓝 excludes break-down
+    exits; 强势回调 includes blue; 长期均线附近 dev <= 10% inclusive,
+    compared as close <= MA271*1.1 to avoid float boundary error."""
+    return {
+        "fLowRise": None if gg is None or prev_gg is None
+                    else prev_gg < 10 and gg > prev_gg,
+        "fExitUp": None if prev_blue is None or gg is None or ma is None
+                   else bool(prev_blue) and gg >= 10 and close > ma,
+        "fStrong": None if blue is None or wgg is None or ma is None
+                   or ma_prev20 is None
+                   else bool(blue) and wgg > 50 and ma > ma_prev20,
+        "fNearMa": None if blue is None or ma is None
+                   else bool(blue) and close <= ma * 1.1,
+    }
+
 def analyze(sym, name, rank, cap, raw_bars, target):
     """Returns (row, detail) computed on adjusted bars up to target."""
     bars = [b for b in raw_bars if b[0] <= target.isoformat()]
@@ -281,7 +299,9 @@ def analyze(sym, name, rank, cap, raw_bars, target):
            "close": None, "chg": None, "gg": None, "wgg": None,
            "status": "不足", "ma": None, "dev": None, "streak": None,
            "streakLB": False, "recent10": [], "r3": False, "r5": False,
-           "r10": False, "prevGG": None, "ggDelta": None, "signal": "不足"}
+           "r10": False, "prevGG": None, "ggDelta": None, "signal": "不足",
+           "fLowRise": None, "fExitUp": None, "fStrong": None,
+           "fNearMa": None}
     if bars:
         row["close"] = round(bars[-1][4], 4)
         if len(bars) >= 2 and bars[-2][5]:
@@ -345,6 +365,9 @@ def analyze(sym, name, rank, cap, raw_bars, target):
     for n, key in ((3, "r3"), (5, "r5"), (10, "r10")):
         row[key] = any(j > i - n for j in fresh_idx)
     row["recent10"] = [adj[j][0] for j in fresh_idx if j > i - 10][::-1]
+    row.update(filter_flags(
+        gg[i], row["prevGG"], blue[i], blue[i - 1] if i >= 1 else None,
+        row["wgg"], ma[i], ma[i - 20] if i >= 20 else None, closes[i]))
     # JJMM signal label: blue + GG rising vs yesterday = 初反 (inferred
     # from original-site samples NVDA=蓝底 falling, AMD=初反 rising;
     # not part of the calibrated formula)
