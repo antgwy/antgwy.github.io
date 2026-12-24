@@ -1,4 +1,4 @@
-/* AGW 20261219b · shared toggle. Native controls are visible only after boot. */
+/* AGW 20261225a · shared toggle. Native controls are visible only after boot. */
 .agw-theme-toggle{display:none}
 [data-agw-theme] .agw-theme-toggle{
   display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:6px;

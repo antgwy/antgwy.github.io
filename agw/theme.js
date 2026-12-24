@@ -1,4 +1,4 @@
-/* AGW theme 20261219b · synchronous head bootstrap, no network APIs. */
+/* AGW theme 20261225a · synchronous head bootstrap, no network APIs. */
 (() => {
   'use strict';
   const area = document.currentScript?.dataset.agwArea || 'home';
@@ -11,7 +11,7 @@
     home: ['#F8F7F4', '#16191D'], projects: ['#F8F7F4', '#16191D'],
     blog: ['#FFFFF0', '#16191D'], note: ['#F8F5EC', '#16191D'],
     wiki: ['#FFFFFF', '#1E2129'], gallery: ['#F8F7F4', '#16191D'],
-    'seed-radio': ['#F3F2EB', '#0D1A1A'], 'drawdown-arcade': ['#EFF4F3', '#0A1017'],
+    'seed-radio': ['#F3F2EB', '#0D1A1A'],
     'glimmer-isles': ['#F5F5EA', '#111D19'], 'snowlight-christmas': ['#F0F4FA', '#061219'],
     'clawd-snowboard': ['#F1FAFF', '#10223B'], 'bahia-city-heat': ['#FFF4DF', '#131A38']
   };
