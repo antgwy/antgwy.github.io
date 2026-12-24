@@ -1,3 +1,4 @@
 data.json
 detail/
 cache/
+__pycache__/
