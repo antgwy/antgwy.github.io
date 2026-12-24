@@ -56,8 +56,8 @@ select,input[type=search],input[type=text]{background:var(--panel);color:var(--t
 .chip[aria-pressed=true]{background:var(--mint);color:#04241a;font-weight:650}
 html[data-agw-theme=light] .chip[aria-pressed=true]{color:#fff}
 .tablewrap{overflow:auto;max-height:min(64vh,680px);border-top:1px solid var(--line)}
-table{border-collapse:collapse;width:100%;min-width:820px;font-variant-numeric:tabular-nums}
-th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table{border-collapse:collapse;width:100%;min-width:780px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-size:12px;font-weight:600;z-index:1}
 th button{color:inherit;font:inherit;padding:2px}
 th:first-child,td:first-child{text-align:left}
@@ -101,7 +101,9 @@ dialog .close{width:100%;margin-top:14px}
  main{padding:0 12px 22px}
  .cards{grid-template-columns:1fr 1fr;gap:10px}
  .card{min-height:92px;padding:13px 14px}
- .brandbar .t2{display:none}
+ .brandbar .t2,.brandbar .sep{display:none}
+ .brandbar{gap:8px} .brandbar .t1{white-space:nowrap;font-size:18px}
+ .brandbar .btn{padding:8px 10px;white-space:nowrap}
  h1{font-size:24px}
  canvas.chart{height:380px}
  .stat4{grid-template-columns:1fr 1fr}
@@ -223,7 +225,8 @@ let watchSet = null;
 function scopedRows() {
   if (mode === "import") return importRows || [];
   const rows = snapshot ? snapshot.rows : [];
-  if (mode === "watch" && watchSet) return rows.filter(r => watchSet.has(r.s));
+  if (mode === "watch" && watchSet)
+    return rows.concat(snapshot.extraRows || []).filter(r => watchSet.has(r.s));
   return rows;
 }
 function searchedRows() {
@@ -678,7 +681,8 @@ function applyWatch() {
   const codes = $("watchInput").value.split(/[,，\s]+/)
     .map(s => s.trim().toUpperCase()).filter(Boolean);
   watchSet = new Set(codes);
-  const have = new Set((snapshot ? snapshot.rows : []).map(r => r.s));
+  const have = new Set(snapshot
+    ? snapshot.rows.concat(snapshot.extraRows || []).map(r => r.s) : []);
   const missing = codes.filter(c => !have.has(c));
   $("watchNote").textContent = missing.length
     ? `不在市值前 500 名单：${missing.join(", ")}（可导入日线查看）` : "";

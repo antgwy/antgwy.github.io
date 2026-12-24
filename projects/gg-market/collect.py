@@ -282,9 +282,16 @@ def analyze(sym, name, rank, cap, raw_bars, target):
            "status": "不足", "ma": None, "dev": None, "streak": None,
            "streakLB": False, "recent10": [], "r3": False, "r5": False,
            "r10": False, "prevGG": None, "ggDelta": None, "signal": "不足"}
+    if bars:
+        row["close"] = round(bars[-1][4], 4)
+        if len(bars) >= 2 and bars[-2][5]:
+            row["chg"] = bars[-1][5] / bars[-2][5] - 1
     if len(bars) < 56:
         row["reason"] = "日线不足"
-        return row, None
+        detail = {"s": sym, "date": row["date"], "bars": [
+            [b[0], round(b[1], 4), round(b[2], 4), round(b[3], 4),
+             round(b[4], 4), b[6], None, None, None] for b in bars[-60:]]} if bars else None
+        return row, detail
     # anchor adjusted OHLC to the last raw close scale
     last = bars[-1]
     anchor = (last[5] / last[4]) if last[4] else 1.0
@@ -363,6 +370,7 @@ def main():
     target = last_completed_session()
     universe, source, uni_asof = load_universe()
     rows, details = [], {}
+    extra_rows = []
     reasons = {}
     fetched = cached_n = 0
     for rank, u in enumerate(universe, 1):
@@ -389,6 +397,19 @@ def main():
         if row.get("reason"):
             reasons[row["reason"]] = reasons.get(row["reason"], 0) + 1
         rows.append(row)
+        if detail:
+            details[sym] = detail
+    have = {r["s"] for r in rows}
+    for sym in ("NVDA", "AMAT", "GOOG", "LRCX", "AMD", "TSLA", "AVGO"):
+        if sym in have:
+            continue
+        try:
+            bars, _how = load_bars(sym, target)
+        except Exception as e:
+            print(f"extra {sym} failed: {e}", file=sys.stderr)
+            continue
+        row, detail = analyze(sym, sym, None, None, bars, target)
+        extra_rows.append(row)
         if detail:
             details[sym] = detail
     valid = sum(1 for r in rows if r["date"] == target.isoformat())
@@ -425,7 +446,7 @@ def main():
         "targetSession": target.isoformat(),
         "universeSource": source, "universeAsOf": uni_asof,
         "barsSource": "Yahoo Finance 复权日线",
-        "counts": counts, "rows": rows,
+        "counts": counts, "rows": rows, "extraRows": extra_rows,
     }
     tmp = OUT + ".tmp"
     with open(tmp, "w") as f:
