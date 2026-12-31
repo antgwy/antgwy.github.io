@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><!--agw:theme--><script data-agw-area="projects" src="/agw/theme.js?v=20261225a"></script><link rel="stylesheet" href="/agw/theme.css?v=20261225a"><!--/agw:theme-->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title translate="no">Top 500 · 美股选股器</title>
-<meta name="description" content="市值前 500 美股选股工作台：日/周 GG、底部变蓝、MA271 筛选与详情图。">
+<title translate="no">Top 1500 · 美股选股器</title>
+<meta name="description" content="市值前 1500 美股选股工作台：日/周 GG、蓝底与拐头信号、组合筛选与详情图。">
 <link rel="canonical" href="https://antgwy.top/projects/gg-market/">
 <meta name="color-scheme" content="dark light">
 <!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261219b"><!--/agw:css-->
@@ -32,7 +32,9 @@ h1{font-size:30px;margin:0;line-height:1.15}
 .sub{color:var(--muted);margin-top:6px;font-size:13px}
 .sub b{color:var(--text);font-weight:600}
 .titlerow .sp{flex:1}
-select,input[type=search],input[type=text]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:42px;font:inherit}
+select,input[type=search],input[type=text],input[type=number]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:42px;font:inherit}
+.closedwrap{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;min-height:42px}
+.closedwrap input{width:18px;height:18px;accent-color:var(--mint)}
 .watchrow{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .watchrow.on{display:flex}
 .watchrow input{flex:1;min-width:240px}
@@ -42,10 +44,8 @@ select,input[type=search],input[type=text]{background:var(--panel);color:var(--t
 .card:hover{border-color:var(--muted)}
 .card .lab{color:var(--muted)}
 .card .num{font-size:30px;font-weight:750;margin-top:8px;font-variant-numeric:tabular-nums}
-.card .bars{position:absolute;right:16px;bottom:14px;display:flex;align-items:flex-end;gap:3px;height:30px}
-.card .bars i{width:4px;border-radius:2px;background:currentColor;opacity:.85}
 .grid{display:grid;grid-template-columns:minmax(0,62fr) minmax(340px,38fr);gap:18px;align-items:start}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 .panelhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .panelhead h2{font-size:17px;margin:0}
 .panelhead .cnt{color:var(--muted)}
@@ -53,11 +53,27 @@ select,input[type=search],input[type=text]{background:var(--panel);color:var(--t
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .chip{background:var(--chip);border:1px solid transparent;border-radius:8px;padding:7px 12px;color:var(--muted);min-height:36px}
 .chip .n{font-size:12px;margin-left:5px;opacity:.85}
+.chip.up{border-color:var(--green)}
+.chip.down{border-color:var(--red)}
 .chip[aria-pressed=true]{background:var(--mint);color:#04241a;font-weight:650}
 html[data-agw-theme=light] .chip[aria-pressed=true]{color:#fff}
-.tablewrap{overflow:auto;max-height:min(64vh,680px);border-top:1px solid var(--line)}
-table{border-collapse:collapse;width:100%;min-width:780px;font-variant-numeric:tabular-nums}
-th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.combo{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;background:var(--panel2)}
+.combo .chead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.combo .chead b{font-size:14px}
+.combo .active-note{color:var(--amber);font-size:13px}
+.combo .cbody{display:none;margin-top:12px}
+.combo.open .cbody{display:block}
+.combo .checks{display:flex;gap:8px 16px;flex-wrap:wrap}
+.combo .checks label{display:flex;align-items:center;gap:6px;color:var(--muted);min-height:32px}
+.combo .checks input{width:17px;height:17px;accent-color:var(--mint)}
+.combo .devrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;color:var(--muted)}
+.combo .devrow input{width:110px;min-height:38px}
+.combo .presetrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.combo .presetrow input[type=text]{flex:1;min-width:140px;min-height:38px}
+.combo .presetrow select{min-height:38px}
+.tablewrap{overflow:auto;max-width:100%;max-height:min(64vh,680px);border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:1080px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-size:12px;font-weight:600;z-index:1}
 th button{color:inherit;font:inherit;padding:2px}
 th:first-child,td:first-child{text-align:left}
@@ -69,6 +85,8 @@ tbody tr.sel{background:var(--sel)}
 .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px}
 .badge.blue{background:rgba(80,140,255,.18);color:var(--blue)}
 .badge.grey{color:var(--muted)}
+.badge.sig{background:rgba(62,230,176,.14);color:var(--mint);font-weight:650}
+.badge.sigdown{background:rgba(255,107,107,.14);color:var(--red);font-weight:650}
 .empty{padding:36px 0;text-align:center;color:var(--muted)}
 .detailhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .detailhead .sym{font-size:22px;font-weight:800}
@@ -79,13 +97,13 @@ tbody tr.sel{background:var(--sel)}
 html[data-agw-theme=light] .range button[aria-pressed=true]{color:#fff}
 .bigprice{font-size:30px;font-weight:800;margin-top:8px;font-variant-numeric:tabular-nums}
 .bigchg{font-weight:650}
-.infobox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0}
-.infobox .state{font-size:15px;margin-bottom:10px}
-.infobox .state b{color:var(--blue)}
+.sigcard{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0}
+.sigcard .big{font-size:24px;font-weight:800}
+.sigcard .state{color:var(--muted);margin:4px 0 12px}
+.sigcard .state b{color:var(--blue)}
 .infogrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
 .infogrid .k{color:var(--muted);font-size:12px}
 .infogrid .v{font-weight:700;font-variant-numeric:tabular-nums}
-.infobox .note{color:var(--muted);font-size:12px;margin-top:10px}
 canvas.chart{width:100%;height:430px;display:block;touch-action:pan-y pinch-zoom;cursor:crosshair}
 .chartwrap{position:relative}
 canvas.overlay{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
@@ -93,9 +111,13 @@ canvas.overlay{position:absolute;inset:0;width:100%;height:100%;display:block;po
 .readbar .d{font-weight:750}
 .readbar .k{color:var(--muted);margin-right:4px}
 .readbar .blue{color:var(--blue);font-weight:700}
-.stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;text-align:center}
-.stat4 .k{color:var(--muted);font-size:12px}
-.stat4 .v{font-weight:750;font-variant-numeric:tabular-nums}
+.threecards{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.dcard{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.dcard h3{margin:0 0 8px;font-size:14px}
+.dcard .rows{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.dcard .k{color:var(--muted);font-size:12px}
+.dcard .v{font-weight:700;font-variant-numeric:tabular-nums}
+.tri-yes{color:var(--mint)} .tri-no{color:var(--muted)} .tri-unk{color:var(--amber)}
 .foot{color:var(--muted);font-size:12px;margin-top:16px}
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;max-width:min(640px,92vw);padding:22px}
 dialog::backdrop{background:rgba(0,0,0,.55)}
@@ -112,7 +134,8 @@ dialog .close{width:100%;margin-top:14px}
  .brandbar .btn{padding:8px 10px;white-space:nowrap}
  h1{font-size:24px}
  canvas.chart{height:380px}
- .stat4{grid-template-columns:1fr 1fr}
+ table{min-width:760px}
+ .hide-m{display:none}
 }
 </style>
 </head>
@@ -121,7 +144,7 @@ dialog .close{width:100%;margin-top:14px}
 <main>
  <div class="brandbar">
   <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="11" width="3.4" height="8" rx="1" fill="#04241a"/><rect x="10.3" y="6" width="3.4" height="13" rx="1" fill="#04241a"/><rect x="16.6" y="3" width="3.4" height="16" rx="1" fill="#04241a"/></svg></span>
-  <span class="t1" translate="no">Top 500</span><span class="sep"></span><span class="t2">美股选股器</span>
+  <span class="t1" translate="no">Top 1500</span><span class="sep"></span><span class="t2">美股选股器</span>
   <span class="sp"></span>
   <button class="btn" id="helpBtn" type="button">ⓘ 指标说明</button>
   <button class="btn" id="importBtn" type="button">导入日线</button>
@@ -134,9 +157,13 @@ dialog .close{width:100%;margin-top:14px}
    <div class="sub" id="statusLine">载入中…</div>
   </div>
   <span class="sp"></span>
-  <label class="sub" for="scopeSel">扫描范围</label>
+  <label class="closedwrap"><input type="checkbox" id="closedOnly">只看已收盘周</label>
+  <label class="sub" for="scopeSel">股票池</label>
   <select id="scopeSel">
-   <option value="market">市值前 500</option>
+   <option value="500">市值前 500</option>
+   <option value="1000">市值前 1000</option>
+   <option value="1500">市值前 1500</option>
+   <option value="custom">自定义代码</option>
    <option value="watch">自选股票</option>
    <option value="import" id="importOpt" disabled>本地导入</option>
   </select>
@@ -147,6 +174,11 @@ dialog .close{width:100%;margin-top:14px}
   <input type="text" id="watchInput" value="NVDA, AMAT, GOOG, LRCX, AMD, TSLA, AVGO" aria-label="自选代码，逗号分隔">
   <button class="btn" id="watchApply" type="button">应用自选</button>
   <span class="note" id="watchNote"></span>
+ </div>
+ <div class="watchrow" id="customRow">
+  <input type="text" id="customInput" placeholder="输入代码，逗号/空格分隔，最多 100 只" aria-label="自定义代码，逗号分隔">
+  <button class="btn" id="customApply" type="button">应用</button>
+  <span class="note" id="customNote"></span>
  </div>
 
  <div class="cards" id="cards"></div>
@@ -160,6 +192,33 @@ dialog .close{width:100%;margin-top:14px}
     <button class="btn" id="exportBtn" type="button">↓ 导出</button>
    </div>
    <div class="chips" id="chips"></div>
+   <div class="combo" id="comboBox">
+    <div class="chead">
+     <button class="btn" id="comboToggle" type="button" aria-expanded="false">组合筛选 ▸</button>
+     <span class="active-note" id="comboNote"></span>
+     <span class="sp" style="flex:1"></span>
+     <button class="btn" id="comboClearTop" type="button" hidden>一键清除组合</button>
+    </div>
+    <div class="cbody">
+     <div class="checks" id="comboChecks"></div>
+     <div class="devrow">
+      <span>偏离率 %</span>
+      <input type="number" id="devMin" placeholder="最小" step="any" aria-label="偏离率最小值（百分比）">
+      <span>至</span>
+      <input type="number" id="devMax" placeholder="最大" step="any" aria-label="偏离率最大值（百分比）">
+      <span>（含端点，空=不限；未知偏离率不命中）</span>
+     </div>
+     <div class="presetrow">
+      <input type="text" id="presetName" placeholder="方案名称" aria-label="方案名称">
+      <button class="btn" id="presetSave" type="button">保存方案</button>
+      <select id="presetSel" aria-label="已保存方案"></select>
+      <button class="btn" id="presetLoad" type="button">载入</button>
+      <button class="btn" id="presetDelete" type="button">删除方案</button>
+      <button class="btn" id="comboClear" type="button">清空组合</button>
+     </div>
+     <div class="sub" id="presetNote"></div>
+    </div>
+   </div>
    <div class="tablewrap" id="tableWrap" tabindex="0" aria-label="股票表格，可滚动">
     <table id="tbl">
      <thead><tr id="theadRow"></tr></thead>
@@ -183,16 +242,16 @@ dialog .close{width:100%;margin-top:14px}
 <dialog id="helpDlg" aria-label="指标说明">
  <h2>指标说明</h2>
  <ul>
-  <li>数据为近 2 年已收盘日线，美元计价，指标用复权日线；收盘取最近已结束常规时段。</li>
-  <li>日 GG / 周 GG：按 55 周期高低区间计算收盘位置 RSV = (收盘 − 55 日最低) / (55 日最高 − 55 日最低) × 100，再平滑 K（α=0.2）、D（α=1/3）、J = 3K − 2D、GG（α=0.5），种子取首个 RSV。周线按自然周聚合（含本周已收盘交易日），不足 56 周显示横线。</li>
-  <li>底部变蓝：日 GG &lt; 10 且收盘高于 MA271（271 日收盘均线）；前一交易日未蓝、当日变蓝为「新变蓝」，其余蓝底为「持续蓝」；历史不足记「不足」，不算未蓝。判定用未四舍五入值。</li>
-  <li>近 3/5/10 日新蓝含当日，期间退蓝仍计入；连续蓝从当日向前计数，≥ 表示更早未知；偏离率 = 收盘 / MA271 − 1。JJMM 信号：蓝底且 GG 较昨日回升记「初反」，其余蓝底记「蓝底」。</li>
-  <li>低位回升：昨日 GG &lt; 10，今日 GG 高于昨日。向上退蓝：昨日蓝底，今日 GG ≥ 10，收盘仍高于 MA271。</li>
-  <li>强势回调：当前蓝底，周 GG &gt; 50，MA271 高于 20 个交易日前。长期均线附近：当前蓝底，偏离率不超过 10%。</li>
-  <li>各筛选独立计数，可重复命中；所需历史不足不计入命中。</li>
-  <li>市值榜优先 Nasdaq 市值排序，备用 Stock Analysis 超大盘 + 大盘合并；当前来源与覆盖计数见标题行。</li>
-  <li>导入日线 CSV 表头：代码,日期,开盘,最高,最低,收盘,成交量,复权收盘；每只至少 56 日，日期 YYYY-MM-DD，复权收盘可省略（按原价），以文件最新日期为准。导入只在本机计算。</li>
-  <li>自选股票在市值前 500 快照内筛选；不在名单的代码可通过导入日线查看。</li>
+  <li>数据为已收盘日线（美元、复权），收盘取最近已结束常规时段；股票池为市值前 1500 母池，前端按名次切 500/1000/1500。判定用未四舍五入值；历史不足记「未知/不足」，不计入命中，也不算未蓝。</li>
+  <li>GG（校准口径）：RSV = (收盘 − 55 日最低) / (55 日最高 − 55 日最低) × 100，再平滑 K（α=0.2）、D（α=1/3）、J = 3K − 2D、GG（α=0.5），种子取首个 RSV，不截断；日线与周线（自然周聚合）同公式，近 2 年切片计算，不足 56 根为未知。原站 V15 弹窗称 34 日/21 周，未经黑盒复核（授权门），本站暂用校准版 GG55。</li>
+  <li>日线蓝底（状态）：日 GG &lt; 10 且收盘 &gt; MA271（271 日收盘均线）；昨日未蓝、今日蓝底为「新变蓝」，其余蓝底为「持续蓝」；连蓝天数从当日向前计数，≥ 表示更早未知。</li>
+  <li>初反·低位拐头：昨日 GG &lt; 10、今日 GG ≥ 10 且收盘 &gt; MA271（两名同一信号）。底部变蓝（事件）：GG 连续 ≥2 日 &lt; 10 后首次回到 ≥10 且收盘 &gt; MA271，只在触发当天标记。确认：初反后 1–3 个交易日内收盘首次站上初反日最高价，标记在站上当天，同一初反只确认一次。</li>
+  <li>高位拐头向下：昨日 GG &gt; 90、今日 GG ≤ 90（等于 90 算跌破）。放量突破：成交量 ≥ 前 20 日均量（不含当日）1.5 倍，且收盘 &gt; 前 20 日最高价（不含当日）。日周双低：日 GG &lt; 10 且周 GG &lt; 10。</li>
+  <li>周线：默认含本周已收盘交易日（暂定），勾选「只看已收盘周」切到最近完整交易周；周线蓝底 = 周 GG &lt; 10 且周收盘 &gt; 周 MA271（271 周均线，需约 5.2 年历史，不足为未知）；周线新变蓝/拐头向上/拐头向下与日线同形。</li>
+  <li>近 3/5/10 日新蓝含当日，期间退蓝仍计入。偏离率 = 收盘 / MA271 − 1。组合筛选与标签、搜索、股票池同时生效（AND），方案保存在本机浏览器。</li>
+  <li>本站四筛选：低位回升（昨日 GG &lt; 10、今日 GG 上升）；向上退蓝（昨日蓝底、今日 GG ≥ 10、收盘仍 &gt; MA271）；强势回调（蓝底、周 GG &gt; 50、MA271 高于 20 日前）；长期均线附近（蓝底、偏离率 ≤ 10%）。</li>
+  <li>市值榜优先 Nasdaq 市值排序，备用 Stock Analysis 合并榜；当前来源与覆盖计数见标题行。自定义代码在母池内命中显示，未覆盖单独标注，可用导入日线查看。</li>
+  <li>导入日线 CSV 表头：代码,日期,开盘,最高,最低,收盘,成交量,复权收盘；每只至少 56 日，日期 YYYY-MM-DD，复权收盘可省略（按原价）；导入在本机按同一口径计算全部信号（周 MA271 需导入含 ≥271 周）。自选在母池快照内筛选。</li>
  </ul>
  <button class="btn primary close" id="helpClose" type="button">知道了</button>
 </dialog>
@@ -204,62 +263,153 @@ const fmt2 = v => v == null || !isFinite(v) ? "—" : v.toFixed(2);
 const fmtPct = v => v == null || !isFinite(v) ? "—" : (v >= 0 ? "+" : "") + (v * 100).toFixed(2) + "%";
 const pctCls = v => v == null ? "" : (v >= 0 ? "pos" : "neg");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tri = v => v === true ? true : v === false ? false : null;
+const hit = v => v === true;
+const triText = v => v === true ? "是" : v === false ? "否" : "未知";
+const triCls = v => v === true ? "tri-yes" : v === false ? "tri-no" : "tri-unk";
 
-const CHIPS = [
- ["all", "全部", r => true],
- ["gg10", "GG < 10", r => r.gg != null && r.gg < 10],
- ["blue", "底部变蓝", r => r.status === "新变蓝" || r.status === "持续蓝"],
- ["fresh", "新变蓝", r => r.status === "新变蓝"],
- ["wgg10", "周 GG < 10", r => r.wgg != null && r.wgg < 10],
- ["r3", "近3日新蓝", r => r.r3],
- ["r5", "近5日新蓝", r => r.r5],
- ["r10", "近10日新蓝", r => r.r10],
- ["streak2", "连续蓝 ≥2日", r => (r.streak || 0) >= 2],
- ["lowrise", "低位回升", r => r.fLowRise === true],
- ["exitup", "向上退蓝", r => r.fExitUp === true],
- ["strong", "强势回调", r => r.fStrong === true],
- ["nearma", "长期均线附近", r => r.fNearMa === true],
-];
-const COLS = [
- ["s", "代码"], ["close", "收盘价"], ["chg", "涨跌幅"], ["gg", "日 GG"],
- ["wgg", "周 GG"], ["status", "日线蓝底"], ["ma", "MA271"], ["dev", "偏离率"],
- ["streak", "连蓝天数"], ["recent10", "近10日新蓝日期"],
-];
-
-let snapshot = null;          // market data.json payload
+let snapshot = null;
 let importRows = null, importDetails = {};
-let mode = "market";          // market | watch | import
+let scope = "500";            // 500|1000|1500|custom|watch|import
 let chip = "all", search = "", sortKey = "gg", sortDir = 1;
 let selected = null, rangeDays = 60;
 let detailCache = {};
-let watchSet = null;
+let watchSet = null, customSet = null;
+let closedOnly = false;
+let combo = new Set(), devMin = null, devMax = null;
+
+function W(r) { // current weekly口径 object; legacy snapshot fallback
+  const w = closedOnly ? r.weekly_closed : r.weekly_live;
+  if (w) return w;
+  if (!closedOnly && r.wgg !== undefined)
+    return {date: r.wDate || null, gg: r.wgg, prevGG: null, ma271: null,
+      ggLow: r.wgg == null ? null : r.wgg < 10, blue: null, newBlue: null,
+      turnUp: null, turnDownHigh: null, signal: "未知",
+      provisional: true, weeks: 0};
+  return {date: null, gg: null, prevGG: null, ma271: null, ggLow: null,
+    blue: null, newBlue: null, turnUp: null, turnDownHigh: null,
+    signal: "未知", provisional: false, weeks: 0};
+}
+const isBlue = r => r.blue !== undefined && r.blue !== null ? r.blue === true
+  : (r.status === "新变蓝" || r.status === "持续蓝");
+const isFresh = r => r.newBlue !== undefined && r.newBlue !== null
+  ? r.newBlue === true : r.status === "新变蓝";
+function dualLowOf(r) {
+  const v = closedOnly ? r.dualLowClosed : r.dualLow;
+  if (v !== undefined) return tri(v);
+  const w = W(r);
+  if (r.gg == null || w.gg == null) return null;
+  return r.gg < 10 && w.gg < 10;
+}
+function daySignal(r) {
+  if (r.signal && snapshot && snapshot.schema >= 2) return r.signal;
+  if (r.signal && scope === "import") return r.signal;
+  if (r.status === "新变蓝") return "新变蓝";
+  if (r.status === "持续蓝") return "蓝底";
+  return r.status || "不足";
+}
+
+const CHIPS = [
+ ["all", "全部", r => true, ""],
+ ["gg10", "GG<10", r => r.gg != null && r.gg < 10, ""],
+ ["blue", "日线蓝底", r => isBlue(r), ""],
+ ["fresh", "新变蓝", r => isFresh(r), ""],
+ ["wgg10", "周GG<10", r => { const g = W(r).gg; return g != null && g < 10; }, ""],
+ ["r3", "近3日新蓝", r => !!r.r3, ""],
+ ["r5", "近5日新蓝", r => !!r.r5, ""],
+ ["r10", "近10日新蓝", r => !!r.r10, ""],
+ ["streak2", "连续蓝≥2日", r => r.streak2 !== undefined && r.streak2 !== null
+    ? r.streak2 === true : (r.streak || 0) >= 2, ""],
+ ["turnup", "初反·低位拐头", r => hit(r.turnUp), "up"],
+ ["bottom", "底部变蓝", r => hit(r.bottomEvent), "up"],
+ ["duallow", "日周双低", r => dualLowOf(r) === true, ""],
+ ["confirm", "确认", r => hit(r.confirm), "up"],
+ ["volbreak", "放量突破", r => hit(r.volBreak), ""],
+ ["turndown", "高位拐头向下", r => hit(r.turnDownHigh), "down"],
+ ["wturnup", "周线拐头向上", r => hit(W(r).turnUp), "up"],
+ ["wturndown", "周线拐头向下", r => hit(W(r).turnDownHigh), "down"],
+ ["lowrise", "低位回升", r => hit(r.fLowRise), "up"],
+ ["exitup", "向上退蓝", r => hit(r.fExitUp), "up"],
+ ["strong", "强势回调", r => hit(r.fStrong), ""],
+ ["nearma", "长期均线附近", r => hit(r.fNearMa), ""],
+];
+const COMBO = [
+ ["c_blue", "日线蓝底", r => isBlue(r)],
+ ["c_wblue", "周线蓝底", r => hit(W(r).blue)],
+ ["c_newblue", "日线新变蓝", r => isFresh(r)],
+ ["c_bottom", "底部变蓝", r => hit(r.bottomEvent)],
+ ["c_wnewblue", "周线新变蓝", r => hit(W(r).newBlue)],
+ ["c_r3", "近3日新蓝", r => !!r.r3],
+ ["c_r5", "近5日新蓝", r => !!r.r5],
+ ["c_r10", "近10日新蓝", r => !!r.r10],
+ ["c_streak2", "连续蓝≥2日", r => r.streak2 !== undefined && r.streak2 !== null
+    ? r.streak2 === true : (r.streak || 0) >= 2],
+ ["c_turnup", "低位拐头向上", r => hit(r.turnUp)],
+ ["c_turndown", "高位拐头向下", r => hit(r.turnDownHigh)],
+ ["c_volbreak", "放量突破", r => hit(r.volBreak)],
+];
+const COLS = [
+ ["s", "代码", ""], ["signal", "日线信号", ""], ["wsignal", "周线信号", ""],
+ ["wstate", "周线状态", ""], ["wdate", "周线日期", "hide-m"],
+ ["close", "收盘价", ""], ["chg", "涨跌幅", ""], ["gg", "日GG", ""],
+ ["wgg", "周GG", ""], ["status", "日线蓝底", ""], ["ma", "MA271", "hide-m"],
+ ["dev", "偏离率", ""], ["streak", "连蓝天数", ""],
+ ["recent10", "近10日新蓝日期", "hide-m"], ["spark", "迷你走势", ""],
+];
 
 function scopedRows() {
-  if (mode === "import") return importRows || [];
-  const rows = snapshot ? snapshot.rows : [];
-  if (mode === "watch" && watchSet)
-    return rows.concat(snapshot.extraRows || []).filter(r => watchSet.has(r.s));
-  return rows;
+  if (scope === "import") return importRows || [];
+  if (!snapshot) return [];
+  const rows = snapshot.rows || [], extra = snapshot.extraRows || [];
+  if (scope === "watch" && watchSet)
+    return rows.concat(extra).filter(r => watchSet.has(r.s));
+  if (scope === "custom" && customSet)
+    return rows.concat(extra).filter(r => customSet.has(r.s));
+  const n = +scope;
+  return rows.filter(r => r.rank != null && r.rank <= n);
 }
-function searchedRows() {
-  const rows = scopedRows();
-  if (!search) return rows;
-  const q = search.toUpperCase();
-  return rows.filter(r => r.s.toUpperCase().includes(q));
+function comboActive() { return combo.size > 0 || devMin != null || devMax != null; }
+function baseRows() { // scope ∩ search ∩ combo (chip counts/cards base)
+  let rows = scopedRows();
+  if (search) {
+    const q = search.toUpperCase();
+    rows = rows.filter(r => r.s.toUpperCase().includes(q));
+  }
+  for (const [k, , pred] of COMBO)
+    if (combo.has(k)) rows = rows.filter(pred);
+  if (devMin != null || devMax != null)
+    rows = rows.filter(r => r.dev != null &&
+      (devMin == null || r.dev * 100 >= devMin) &&
+      (devMax == null || r.dev * 100 <= devMax));
+  return rows;
 }
 function statusRank(r) {
   return {"新变蓝": 0, "持续蓝": 1, "未蓝": 2, "不足": 3}[r.status] ?? 3;
 }
+const SIG_RANK = {"确认":0,"初反":1,"底部变蓝":2,"新变蓝":3,"蓝底":4,
+  "高位拐头":5,"放量突破":6,"未蓝":7,"不足":8};
+const WSIG_RANK = {"周新变蓝":0,"周线蓝底":1,"周拐头向上":2,"周拐头向下":3,
+  "周低值":4,"未知":5,"—":6,"不足":7};
+function sortVal(r, key) {
+  const w = W(r);
+  switch (key) {
+    case "s": return r.s;
+    case "signal": return SIG_RANK[daySignal(r)] ?? 8;
+    case "wsignal": return WSIG_RANK[w.signal] ?? 7;
+    case "wstate": return w.blue === true ? 0 : w.ggLow === true ? 1
+      : w.blue === false ? 2 : 3;
+    case "wdate": return w.date;
+    case "wgg": return w.gg;
+    case "status": return statusRank(r);
+    case "recent10": return r.recent10 && r.recent10[0] || null;
+    default: return r[key];
+  }
+}
 function visibleRows() {
   const pred = CHIPS.find(c => c[0] === chip)[2];
-  const rows = searchedRows().filter(pred);
-  const key = sortKey;
+  const rows = baseRows().filter(pred);
   rows.sort((a, b) => {
-    let va, vb;
-    if (key === "status") { va = statusRank(a); vb = statusRank(b); }
-    else if (key === "recent10") { va = a.recent10[0] || null; vb = b.recent10[0] || null; }
-    else if (key === "s") { va = a.s; vb = b.s; }
-    else { va = a[key]; vb = b[key]; }
+    const va = sortVal(a, sortKey), vb = sortVal(b, sortKey);
     if (va == null && vb == null) return (a.rank || 9999) - (b.rank || 9999);
     if (va == null) return 1;
     if (vb == null) return -1;
@@ -271,34 +421,35 @@ function visibleRows() {
 
 function renderStatus(extra) {
   const el = $("statusLine");
-  if (mode === "import") {
-    const d = importRows && importRows.length ? importRows.map(r => r.date).sort().pop() : "—";
+  if (scope === "import") {
+    const d = importRows && importRows.length
+      ? importRows.map(r => r.date).sort().pop() : "—";
     el.innerHTML = `CSV 导入 · 交易日 <b>${esc(d)}</b>（文件） · ${importRows ? importRows.length : 0} 只`;
   } else if (snapshot) {
     const c = snapshot.counts;
-    const partial = c.valid < c.listed ? ` · <b>部分</b>` : "";
-    el.innerHTML = `市值榜 · 交易日 <b>${esc(snapshot.targetSession)}</b>（美东）${partial} · 名单 ${c.listed} · 有效 ${c.valid} · 日 GG ${c.dayGG} · 周 GG ${c.weekGG} · 跳过 ${c.skipped}`;
+    const sc = c.scopes && c.scopes[scope];
+    const listed = sc ? sc.listed : c.listed, valid = sc ? sc.valid : c.valid;
+    const partial = valid < listed ? ` · <b>部分</b>` : "";
+    const pool = ["500","1000","1500"].includes(scope)
+      ? `市值前 ${scope}` : scope === "custom" ? "自定义代码" : "自选股票";
+    el.innerHTML = `${pool} · 交易日 <b>${esc(snapshot.targetSession)}</b>（美东）${partial} · 名单 ${listed} · 有效 ${valid} · 日 GG ${c.dayGG} · 周 GG ${c.weekGG} · 跳过 ${c.skipped}`;
     $("footLine").textContent =
-      `近 2 年日线 · 股票池 ${snapshot.universeSource}（${snapshot.universeAsOf}） · 行情 ${snapshot.barsSource} · 美元计价 · 周线含本周已收盘交易日 · 快照生成 ${snapshot.generatedAt.replace("T", " ").replace("Z", " UTC")}`;
+      `日线近 2 年切片算 GG/信号、长历史算周 MA271 · 股票池 ${snapshot.universeSource}（${snapshot.universeAsOf}） · 行情 ${snapshot.barsSource} · 美元计价 · 周线${closedOnly ? "只看已收盘周" : "含本周已收盘交易日（暂定）"} · 快照生成 ${String(snapshot.generatedAt).replace("T", " ").replace("Z", " UTC")}`;
   }
   if (extra) el.innerHTML += ` · <b>${esc(extra)}</b>`;
 }
 
 function renderCards() {
-  const rows = scopedRows();
+  const rows = baseRows();
   const defs = [
-    ["已载入股票", rows.filter(r => r.close != null).length, "var(--blue)", "all"],
-    ["日 GG < 10", rows.filter(r => r.gg != null && r.gg < 10).length, "var(--mint)", "gg10"],
-    ["底部变蓝", rows.filter(r => r.status === "新变蓝" || r.status === "持续蓝").length, "var(--blue)", "blue"],
-    ["新变蓝", rows.filter(r => r.status === "新变蓝").length, "var(--purple)", "fresh"],
+    ["组合内股票", rows.length, "var(--blue)", "all"],
+    ["日GG<10", rows.filter(r => r.gg != null && r.gg < 10).length, "var(--mint)", "gg10"],
+    ["日线蓝底", rows.filter(isBlue).length, "var(--blue)", "blue"],
+    ["新变蓝", rows.filter(isFresh).length, "var(--purple)", "fresh"],
   ];
-  $("cards").innerHTML = defs.map(([lab, n, color, ck]) => {
-    const bars = Array.from({length: 12}, (_, i) =>
-      `<i style="height:${4 + i * 2.2}px;opacity:${0.25 + i * 0.06}"></i>`).join("");
-    return `<button type="button" class="card" data-chip="${ck}" style="color:${color}">
-      <span class="lab">${lab}</span><div class="num">${n}</div>
-      <span class="bars" aria-hidden="true">${bars}</span></button>`;
-  }).join("");
+  $("cards").innerHTML = defs.map(([lab, n, color, ck]) =>
+    `<button type="button" class="card" data-chip="${ck}" style="color:${color}">
+      <span class="lab">${lab}</span><div class="num">${n}</div></button>`).join("");
   document.querySelectorAll(".card").forEach(el => el.addEventListener("click", () => {
     search = ""; $("search").value = "";
     setChip(el.dataset.chip);
@@ -306,20 +457,36 @@ function renderCards() {
 }
 
 function renderChips() {
-  const rows = searchedRows();
-  $("chips").innerHTML = CHIPS.map(([k, lab, pred]) =>
-    `<button type="button" class="chip" data-chip="${k}" aria-pressed="${chip === k}">${lab}<span class="n">${rows.filter(pred).length}</span></button>`
+  const rows = baseRows();
+  $("chips").innerHTML = CHIPS.map(([k, lab, pred, cls]) =>
+    `<button type="button" class="chip ${cls}" data-chip="${k}" aria-pressed="${chip === k}">${lab}<span class="n">${rows.filter(pred).length}</span></button>`
   ).join("");
   document.querySelectorAll(".chip").forEach(el =>
     el.addEventListener("click", () => setChip(el.dataset.chip)));
 }
 function setChip(k) { chip = k; renderAll(); }
 
+function renderCombo() {
+  $("comboChecks").innerHTML = COMBO.map(([k, lab]) =>
+    `<label><input type="checkbox" data-combo="${k}" ${combo.has(k) ? "checked" : ""}>${lab}</label>`
+  ).join("");
+  document.querySelectorAll("[data-combo]").forEach(el =>
+    el.addEventListener("change", () => {
+      if (el.checked) combo.add(el.dataset.combo);
+      else combo.delete(el.dataset.combo);
+      renderAll();
+    }));
+  const n = combo.size + (devMin != null || devMax != null ? 1 : 0);
+  $("comboNote").textContent = n ? `组合筛选中（${n} 项，与标签/搜索/股票池同时生效）` : "";
+  $("comboClearTop").hidden = !n;
+}
+
 function renderHead() {
-  $("theadRow").innerHTML = COLS.map(([k, lab]) => {
+  $("theadRow").innerHTML = COLS.map(([k, lab, cls]) => {
+    if (k === "spark") return `<th class="${cls}">${lab}</th>`;
     const arrow = sortKey === k ? (sortDir === 1 ? " ↑" : " ↓") : "";
     const aria = sortKey === k ? ` aria-sort="${sortDir === 1 ? "ascending" : "descending"}"` : "";
-    return `<th${aria}><button type="button" data-sort="${k}">${lab}${arrow}</button></th>`;
+    return `<th class="${cls}"${aria}><button type="button" data-sort="${k}">${lab}${arrow}</button></th>`;
   }).join("");
   document.querySelectorAll("[data-sort]").forEach(el =>
     el.addEventListener("click", () => {
@@ -330,26 +497,56 @@ function renderHead() {
 }
 
 function badge(r) {
-  if (r.status === "新变蓝" || r.status === "持续蓝")
-    return `<span class="badge blue">${r.status}</span>`;
-  return `<span class="badge grey">${r.status}</span>`;
+  if (isBlue(r)) return `<span class="badge blue">${esc(r.status)}</span>`;
+  return `<span class="badge grey">${esc(r.status || "不足")}</span>`;
+}
+function sigBadge(r) {
+  const s = daySignal(r);
+  if (["确认","初反","底部变蓝","新变蓝","蓝底","放量突破"].includes(s))
+    return `<span class="badge sig">${esc(s)}</span>`;
+  if (s === "高位拐头") return `<span class="badge sigdown">${esc(s)}</span>`;
+  return `<span class="badge grey">${esc(s)}</span>`;
+}
+function wStateText(w) {
+  if (w.gg == null) return "不足";
+  let t = w.blue === true ? "蓝底" : w.ggLow === true ? "低值"
+    : w.blue === false ? "未蓝" : "未知";
+  if (w.provisional) t += "·暂定";
+  return t;
+}
+function sparkSVG(r) {
+  const s = r.spark;
+  if (!s || s.length < 2) return "—";
+  const w = 72, h = 24, lo = Math.min(...s), hi = Math.max(...s);
+  const pts = s.map((v, i) =>
+    `${(i / (s.length - 1) * (w - 2) + 1).toFixed(1)},${(hi === lo ? h / 2 : h - 2 - (v - lo) / (hi - lo) * (h - 4)).toFixed(1)}`).join(" ");
+  const col = s[s.length - 1] >= s[0] ? "var(--green)" : "var(--red)";
+  return `<svg width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.5"/></svg>`;
 }
 
 function renderTable() {
   const rows = visibleRows();
   $("resultCnt").textContent = `${rows.length} 只`;
   $("emptyState").hidden = rows.length > 0;
-  $("tbody").innerHTML = rows.map(r => `<tr data-sym="${esc(r.s)}" class="${r.s === selected ? "sel" : ""}" tabindex="0">
+  $("tbody").innerHTML = rows.map(r => {
+    const w = W(r);
+    return `<tr data-sym="${esc(r.s)}" class="${r.s === selected ? "sel" : ""}" tabindex="0">
     <td class="sym">${esc(r.s)}</td>
+    <td style="text-align:center">${sigBadge(r)}</td>
+    <td style="text-align:center">${esc(w.signal || "未知")}</td>
+    <td style="text-align:center">${esc(wStateText(w))}</td>
+    <td class="hide-m">${w.date ? esc(w.date) : "—"}</td>
     <td>${fmt2(r.close)}</td>
     <td class="${pctCls(r.chg)}">${fmtPct(r.chg)}</td>
     <td class="${r.gg != null && r.gg < 10 ? "pos" : ""}">${fmt2(r.gg)}</td>
-    <td>${fmt2(r.wgg)}</td>
+    <td class="${w.gg != null && w.gg < 10 ? "pos" : ""}">${fmt2(w.gg)}</td>
     <td style="text-align:center">${badge(r)}</td>
-    <td>${fmt2(r.ma)}</td>
+    <td class="hide-m">${fmt2(r.ma)}</td>
     <td class="${pctCls(r.dev)}">${fmtPct(r.dev)}</td>
     <td>${r.streak == null ? "—" : (r.streakLB ? "≥" : "") + r.streak}</td>
-    <td>${r.recent10.length ? esc(r.recent10[0]) : "—"}</td></tr>`).join("");
+    <td class="hide-m">${r.recent10 && r.recent10.length ? esc(r.recent10[0]) : "—"}</td>
+    <td>${sparkSVG(r)}</td></tr>`;
+  }).join("");
   document.querySelectorAll("#tbody tr").forEach(tr => {
     const pick = () => selectSymbol(tr.dataset.sym, true);
     tr.addEventListener("click", pick);
@@ -359,7 +556,7 @@ function renderTable() {
 }
 
 async function loadDetail(sym) {
-  if (mode === "import") return importDetails[sym] || null;
+  if (scope === "import") return importDetails[sym] || null;
   if (detailCache[sym]) return detailCache[sym];
   const file = sym.replace(/\./g, "-") + ".json";
   const r = await fetch("detail/" + file, {cache: "no-cache"});
@@ -375,42 +572,76 @@ function stateSentence(r) {
   if (r.status === "未蓝") return `<b>未蓝</b> ${r.gg != null && r.gg < 10 ? "日 GG 低于 10，收盘未高于 271 日均线" : "日 GG 未低于 10"}`;
   return `<b>不足</b> 历史数据不足以判定蓝底`;
 }
+const triRow = (k, v, extra) =>
+  `<div><div class="k">${k}</div><div class="v ${triCls(tri(v))}">${triText(tri(v))}${extra || ""}</div></div>`;
 
 async function renderDetail() {
   const body = $("detailBody");
-  const row = scopedRows().find(r => r.s === selected);
+  const row = scopedRows().find(r => r.s === selected) ||
+    (snapshot ? (snapshot.rows || []).concat(snapshot.extraRows || [])
+      .find(r => r.s === selected) : null);
   if (!row) { body.innerHTML = `<div class="empty">暂无可展示的日线</div>`; return; }
-  const tag = mode === "import" ? "导入" : "日线";
+  const w = W(row);
+  const tag = scope === "import" ? "导入" : "日线";
+  const confirmExtra = row.confirm === true && row.confirmFrom
+    ? `（初反 ${esc(row.confirmFrom)} · 高点 ${fmt2(row.confirmHigh)}）` : "";
+  const volExtra = row.volRatio != null
+    ? `（量比 ${row.volRatio.toFixed(2)}× · 前20日高 ${fmt2(row.prevHigh20)}）` : "";
   body.innerHTML = `
-   <div class="detailhead"><span class="sym">${esc(row.s)}</span><span class="tag">${tag}</span>
+   <div class="detailhead"><span class="sym">${esc(row.s)}</span><span class="tag">${tag}${row.name && row.name !== row.s ? " · " + esc(row.name) : ""}</span>
     <span class="sp"></span>
-    <span class="range">${[20, 40, 60].map(n =>
+    <span class="range">${[5, 20, 40, 60].map(n =>
       `<button type="button" data-range="${n}" aria-pressed="${rangeDays === n}">${n}日</button>`).join("")}</span>
    </div>
    <div class="bigprice">$${fmt2(row.close)}</div>
    <div class="bigchg ${pctCls(row.chg)}">${fmtPct(row.chg)}</div>
-   <div class="infobox">
+   <div class="sigcard">
+    <div class="big">${esc(daySignal(row))}</div>
     <div class="state">${stateSentence(row)}</div>
     <div class="infogrid">
-     <div><div class="k">271 日均线</div><div class="v">${fmt2(row.ma)}</div></div>
+     <div><div class="k">日 GG</div><div class="v">${fmt2(row.gg)}</div></div>
+     <div><div class="k">周 GG（${closedOnly ? "已收盘周" : "含本周暂定"}）</div><div class="v">${fmt2(w.gg)}</div></div>
+     <div><div class="k">昨日 GG</div><div class="v">${fmt2(row.prevGG)}</div></div>
+     <div><div class="k">GG 变化</div><div class="v ${pctCls(row.ggDelta)}">${row.ggDelta == null ? "—" : (row.ggDelta >= 0 ? "+" : "") + row.ggDelta.toFixed(2)}</div></div>
+     <div><div class="k">MA271</div><div class="v">${fmt2(row.ma)}</div></div>
      <div><div class="k">偏离率</div><div class="v ${pctCls(row.dev)}">${fmtPct(row.dev)}</div></div>
      <div><div class="k">连续蓝底</div><div class="v">${row.streak == null ? "—" : (row.streakLB ? "≥" : "") + row.streak + " 天"}</div></div>
-     <div><div class="k">近10日新蓝日期</div><div class="v">${row.recent10.length ? esc(row.recent10.join("、")) : "—"}</div></div>
-     <div><div class="k">日 GG</div><div class="v">${fmt2(row.gg)}</div></div>
-     <div><div class="k">周 GG</div><div class="v">${fmt2(row.wgg)}</div></div>
+     <div><div class="k">近10日新蓝日期</div><div class="v">${row.recent10 && row.recent10.length ? esc(row.recent10.join("、")) : "—"}</div></div>
     </div>
-    <div class="note">蓝点标出日线蓝底 · 周线含本周已收盘数据</div>
    </div>
    <div class="readbar" id="readbar" aria-hidden="true"></div>
    <div class="chartwrap">
     <canvas class="chart" id="chart" tabindex="0" role="img" aria-label="${esc(row.s)} K线、成交量与日 GG 图，悬停或左右方向键逐日查看"></canvas>
     <canvas class="overlay" id="chartOverlay" aria-hidden="true"></canvas>
    </div>
-   <div class="stat4">
-    <div><div class="k">昨日 GG</div><div class="v">${fmt2(row.prevGG)}</div></div>
-    <div><div class="k">GG 变化</div><div class="v ${pctCls(row.ggDelta)}">${row.ggDelta == null ? "—" : (row.ggDelta >= 0 ? "+" : "") + row.ggDelta.toFixed(2)}</div></div>
-    <div><div class="k">底部状态</div><div class="v">${row.status}</div></div>
-    <div><div class="k">JJMM 信号</div><div class="v">${row.signal}</div></div>
+   <div class="threecards">
+    <div class="dcard"><h3>周GG状态</h3><div class="rows">
+     <div><div class="k">周 GG</div><div class="v">${fmt2(w.gg)}</div></div>
+     <div><div class="k">周线日期</div><div class="v">${w.date ? esc(w.date) : "—"}${w.provisional ? "（暂定）" : "（已收盘）"}</div></div>
+     <div><div class="k">周 MA271</div><div class="v">${fmt2(w.ma271)}${w.ma271 == null && w.weeks ? `（仅 ${w.weeks} 周）` : ""}</div></div>
+     ${triRow("周线蓝底", w.blue)}
+    </div></div>
+    <div class="dcard"><h3>日线信号</h3><div class="rows">
+     ${triRow("初反·低位拐头", row.turnUp)}
+     ${triRow("确认", row.confirm, confirmExtra)}
+     ${triRow("底部变蓝（事件）", row.bottomEvent)}
+     ${triRow("新变蓝", row.newBlue !== undefined ? row.newBlue : isFresh(row))}
+     ${triRow("高位拐头向下", row.turnDownHigh)}
+     ${triRow("放量突破", row.volBreak, volExtra)}
+     ${triRow("日周双低", dualLowOf(row))}
+     ${triRow("低位回升", row.fLowRise)}
+     ${triRow("向上退蓝", row.fExitUp)}
+     ${triRow("强势回调", row.fStrong)}
+     ${triRow("长期均线附近", row.fNearMa)}
+    </div></div>
+    <div class="dcard"><h3>周线信号</h3><div class="rows">
+     <div><div class="k">周线信号</div><div class="v">${esc(w.signal || "未知")}</div></div>
+     <div><div class="k">周线状态</div><div class="v">${esc(wStateText(w))}</div></div>
+     ${triRow("周线蓝底", w.blue)}
+     ${triRow("周线新变蓝", w.newBlue)}
+     ${triRow("周线拐头向上", w.turnUp)}
+     ${triRow("周线拐头向下", w.turnDownHigh)}
+    </div></div>
    </div>`;
   body.querySelectorAll("[data-range]").forEach(el =>
     el.addEventListener("click", () => { rangeDays = +el.dataset.range; renderDetail(); }));
@@ -421,10 +652,10 @@ async function renderDetail() {
       const view = detail.bars.slice(-rangeDays);
       drawChart(view, detail.bars, detail.bars.length - view.length, row.s);
     }
-  } catch (e) { /* keep info box; chart area stays blank */ }
+  } catch (e) { /* keep info cards; chart area stays blank */ }
 }
 
-let crossLocked = null; // {sym, date} 触摸/键盘锁定，按日期保留
+let crossLocked = null;
 const fmtVol = v => v == null || !isFinite(v) ? "—" :
   v >= 1e8 ? (v / 1e8).toFixed(2) + "亿" :
   v >= 1e4 ? (v / 1e4).toFixed(2) + "万" : String(Math.round(v));
@@ -679,6 +910,8 @@ function setupCrosshair(g) {
   restore();
 }
 
+
+
 function selectSymbol(sym, scroll) {
   selected = sym;
   document.querySelectorAll("#tbody tr").forEach(tr =>
@@ -692,15 +925,24 @@ function renderAll() {
   renderStatus();
   renderCards();
   renderChips();
+  renderCombo();
   renderHead();
   const rows = renderTable();
-  if (!rows.some(r => r.s === selected)) {
+  if (!rows.some(r => r.s === selected))
     selected = rows.length ? rows[0].s : null;
-  }
   renderDetail();
 }
 
-/* ---------- import CSV (local compute, mirrors collect.py) ---------- */
+/* ---------- import CSV (local compute, mirrors collect.py V15) ---------- */
+const NYSE_HOLIDAYS = new Set(["2026-01-01","2026-01-19","2026-02-16","2026-04-03","2026-05-25","2026-06-19","2026-07-03","2026-09-07","2026-11-26","2026-12-25","2027-01-01","2027-01-18","2027-02-15","2027-03-26","2027-05-31","2027-06-18","2027-07-05","2027-09-06","2027-11-25","2027-12-24","2028-01-17","2028-02-21","2028-04-14","2028-05-29","2028-06-19","2028-07-04","2028-09-04","2028-11-23","2028-12-25"]);
+const tAnd = (...cs) => cs.some(c => c === false) ? false
+  : cs.some(c => c === null || c === undefined) ? null : true;
+const tNot = c => c == null ? null : !c;
+const lt = (v, x) => v == null ? null : v < x;
+const ge = (v, x) => v == null ? null : v >= x;
+const gt = (v, x) => v == null ? null : v > x;
+const le = (v, x) => v == null ? null : v <= x;
+
 function ggSeries(bars) { // bars [date,o,h,l,c,v]
   const out = new Array(bars.length).fill(null);
   if (bars.length < 55) return out;
@@ -717,72 +959,224 @@ function ggSeries(bars) { // bars [date,o,h,l,c,v]
   }
   return out;
 }
+function maSeries(closes, n) {
+  const out = new Array(closes.length).fill(null);
+  let s = 0;
+  for (let i = 0; i < closes.length; i++) {
+    s += closes[i];
+    if (i >= n) s -= closes[i - n];
+    if (i >= n - 1) out[i] = s / n;
+  }
+  return out;
+}
+function weeklyKeyed(bars) {
+  const weeks = new Map();
+  for (const b of bars) {
+    const d = new Date(b[0] + "T00:00:00Z");
+    const monday = new Date(d - ((d.getUTCDay() + 6) % 7) * 864e5)
+      .toISOString().slice(0, 10);
+    if (!weeks.has(monday))
+      weeks.set(monday, {monday, date: b[0], o: b[1], h: b[2], l: b[3], c: b[4], v: b[5]});
+    else {
+      const w = weeks.get(monday);
+      w.date = b[0]; w.h = Math.max(w.h, b[2]); w.l = Math.min(w.l, b[3]);
+      w.c = b[4]; w.v += b[5];
+    }
+  }
+  return [...weeks.keys()].sort().map(k => weeks.get(k));
+}
+function weekIsClosed(lastBar, target) {
+  const mondayOf = ds => {
+    const d = new Date(ds + "T00:00:00Z");
+    return new Date(d - ((d.getUTCDay() + 6) % 7) * 864e5);
+  };
+  if (mondayOf(lastBar) < mondayOf(target)) return true;
+  const sunday = new Date(mondayOf(target).getTime() + 6 * 864e5);
+  for (let d = new Date(new Date(target + "T00:00:00Z").getTime() + 864e5);
+       d <= sunday; d = new Date(d.getTime() + 864e5)) {
+    const wd = d.getUTCDay();
+    if (wd >= 1 && wd <= 5 && !NYSE_HOLIDAYS.has(d.toISOString().slice(0, 10)))
+      return false;
+  }
+  return true;
+}
+function dailyEventFlags(gg, ma, closes, highs, vols) {
+  const n = closes.length;
+  const turnUp = [], bottom = [], turnDown = [], volBreak = [],
+        volRatio = [], prevHigh20 = [];
+  for (let i = 0; i < n; i++) {
+    const pg = i >= 1 ? gg[i - 1] : null, p2 = i >= 2 ? gg[i - 2] : null;
+    const above = ma[i] == null ? null : closes[i] > ma[i];
+    turnUp.push(tAnd(lt(pg, 10), ge(gg[i], 10), above));
+    bottom.push(tAnd(lt(p2, 10), lt(pg, 10), ge(gg[i], 10), above));
+    turnDown.push(tAnd(gt(pg, 90), le(gg[i], 90)));
+    if (i < 20 || vols.slice(i - 20, i + 1).some(v => v == null)) {
+      volBreak.push(null); volRatio.push(null); prevHigh20.push(null);
+    } else {
+      const base = vols.slice(i - 20, i).reduce((a, b) => a + b, 0) / 20;
+      const ph = Math.max(...highs.slice(i - 20, i));
+      prevHigh20.push(ph);
+      if (base <= 0) { volBreak.push(null); volRatio.push(null); }
+      else {
+        const ratio = vols[i] / base;
+        volRatio.push(ratio);
+        volBreak.push(ratio >= 1.5 && closes[i] > ph);
+      }
+    }
+  }
+  const confirm = [], confirmFrom = [];
+  for (let i = 0; i < n; i++) {
+    let definite = null, possible = i < 3;
+    for (const s of [i - 1, i - 2, i - 3]) {
+      if (s < 0 || closes[i] <= highs[s]) continue;
+      let already = false;
+      for (let k = s + 1; k < i; k++) if (closes[k] > highs[s]) already = true;
+      if (already) continue;
+      if (turnUp[s] === true) { if (definite === null) definite = s; }
+      else if (turnUp[s] === null) possible = true;
+    }
+    if (definite !== null) { confirm.push(true); confirmFrom.push(definite); }
+    else if (possible) { confirm.push(null); confirmFrom.push(null); }
+    else { confirm.push(false); confirmFrom.push(null); }
+  }
+  return {turnUp, bottomEvent: bottom, turnDownHigh: turnDown,
+    volBreak, volRatio, prevHigh20, confirm, confirmFrom};
+}
+function weeklyFlagsAt(idx, wgg, wcloses, wma) {
+  if (idx < 0 || idx >= wgg.length)
+    return {gg: null, prevGG: null, ma271: null, ggLow: null, blue: null,
+      newBlue: null, turnUp: null, turnDownHigh: null};
+  const g = wgg[idx], pg = idx >= 1 ? wgg[idx - 1] : null, m = wma[idx];
+  const above = m == null ? null : wcloses[idx] > m;
+  const blue = tAnd(lt(g, 10), above);
+  let prevBlue = null;
+  if (idx >= 1) {
+    const pm = wma[idx - 1];
+    prevBlue = tAnd(lt(pg, 10), pm == null ? null : wcloses[idx - 1] > pm);
+  }
+  return {gg: g, prevGG: pg, ma271: m, ggLow: lt(g, 10), blue,
+    newBlue: tAnd(blue, tNot(prevBlue)),
+    turnUp: tAnd(lt(pg, 10), ge(g, 10), above),
+    turnDownHigh: tAnd(gt(pg, 90), le(g, 90))};
+}
+function weeklyLabel(wf) {
+  if (wf.gg === null) return "不足";
+  if (wf.newBlue === true) return "周新变蓝";
+  if (wf.blue === true) return "周线蓝底";
+  if (wf.turnUp === true) return "周拐头向上";
+  if (wf.turnDownHigh === true) return "周拐头向下";
+  if (wf.gg < 10) return "周低值";
+  if (wf.turnUp === null && wf.prevGG !== null && wf.prevGG < 10) return "未知";
+  return "—";
+}
+function dailyLabel(confirm, turnUp, bottom, newBlue, blue, turnDown, volBreak) {
+  for (const [f, lab] of [[confirm, "确认"], [turnUp, "初反"],
+       [bottom, "底部变蓝"], [newBlue, "新变蓝"], [blue, "蓝底"],
+       [turnDown, "高位拐头"], [volBreak, "放量突破"]])
+    if (f === true) return lab;
+  return blue === false ? "未蓝" : "不足";
+}
+
 function analyzeImport(sym, raw) { // raw [date,o,h,l,c,adj,v] sorted
   const last = raw[raw.length - 1];
   const anchor = last[4] ? last[5] / last[4] : 1;
-  const bars = raw.map(b => {
+  const adjAll = raw.map(b => {
     const f = b[4] ? (b[5] / b[4]) / anchor : 1;
     return [b[0], b[1] * f, b[2] * f, b[3] * f, b[4] * f, b[6]];
   });
-  const closes = bars.map(b => b[4]);
-  const gg = ggSeries(bars);
-  const ma = closes.map((_, i) => i >= 270
-    ? closes.slice(i - 270, i + 1).reduce((a, b) => a + b, 0) / 271 : null);
-  const blue = bars.map((_, i) =>
-    gg[i] != null && ma[i] != null ? (gg[i] < 10 && closes[i] > ma[i]) : null);
-  // weekly
-  const weeks = new Map();
-  bars.forEach(b => {
-    const d = new Date(b[0] + "T00:00:00Z");
-    const monday = new Date(d - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
-    if (!weeks.has(monday)) weeks.set(monday, [...b]);
-    else {
-      const w = weeks.get(monday);
-      w[0] = b[0]; w[2] = Math.max(w[2], b[2]); w[3] = Math.min(w[3], b[3]);
-      w[4] = b[4]; w[5] += b[5];
-    }
-  });
-  const wk = [...weeks.entries()].sort().map(e => e[1]);
-  const wgg = wk.length >= 56 ? ggSeries(wk).pop() : null;
-  const i = bars.length - 1;
+  // trailing ~2y slice for GG/MA/signals (calibration seeding)
+  const td = new Date(last[0] + "T00:00:00Z");
+  td.setUTCFullYear(td.getUTCFullYear() - 2);
+  const start = td.toISOString().slice(0, 10);
+  const bars = adjAll.filter(b => b[0] >= start);
+  const closes = bars.map(b => b[4]), highs = bars.map(b => b[2]),
+        vols = bars.map(b => b[5]);
+  const n = bars.length, i = n - 1;
+  const gg = n >= 56 ? ggSeries(bars) : new Array(n).fill(null);
+  const ma = maSeries(closes, 271);
+  const blue = bars.map((_, j) =>
+    gg[j] != null && ma[j] != null ? (gg[j] < 10 && closes[j] > ma[j]) : null);
+  const events = dailyEventFlags(gg, ma, closes, highs, vols);
+  // weekly: GG from 2y slice, MA271 from full history by Monday key
+  const wk = weeklyKeyed(bars);
+  const wkBars = wk.map(w => [w.date, w.o, w.h, w.l, w.c, w.v]);
+  const wgg = wk.length >= 56 ? ggSeries(wkBars) : new Array(wk.length).fill(null);
+  const wkLong = weeklyKeyed(adjAll);
+  const wmaLong = maSeries(wkLong.map(w => w.c), 271);
+  const wmaByMonday = new Map(wkLong.map((w, p) => [w.monday, [wmaLong[p], p + 1]]));
+  const wcloses = wk.map(w => w.c);
+  const wma = wk.map(w => wmaByMonday.get(w.monday)[0]);
+  const weeklyObj = (idx, provisional) => {
+    const wf = weeklyFlagsAt(idx, wgg, wcloses, wma);
+    return {date: idx >= 0 && idx < wk.length ? wk[idx].date : null,
+      gg: wf.gg, prevGG: wf.prevGG, ma271: wf.ma271, ggLow: wf.ggLow,
+      blue: wf.blue, newBlue: wf.newBlue, turnUp: wf.turnUp,
+      turnDownHigh: wf.turnDownHigh, signal: weeklyLabel(wf),
+      provisional, weeks: idx >= 0 && idx < wk.length
+        ? wmaByMonday.get(wk[idx].monday)[1] : 0};
+  };
+  const closed = weekIsClosed(bars[i][0], last[0]);
+  const liveIdx = wk.length - 1;
+  const weeklyLive = weeklyObj(liveIdx, !closed);
+  const weeklyClosed = weeklyObj(closed ? liveIdx : liveIdx - 1, false);
   const row = {s: sym, name: sym, rank: null, cap: null, date: last[0],
-    bars: bars.length, close: last[4],
-    chg: raw.length > 1 && raw[i - 1][5] ? last[5] / raw[i - 1][5] - 1 : null,
-    gg: gg[i], wgg, ma: ma[i],
-    dev: ma[i] ? closes[i] / ma[i] - 1 : null,
+    bars: n, barsLong: adjAll.length, close: last[4],
+    chg: raw.length > 1 && raw[raw.length - 2][5]
+      ? last[5] / raw[raw.length - 2][5] - 1 : null,
+    gg: gg[i], ggLow: lt(gg[i], 10),
     prevGG: i >= 1 ? gg[i - 1] : null,
     ggDelta: gg[i] != null && gg[i - 1] != null ? gg[i] - gg[i - 1] : null,
-    status: "不足", streak: null, streakLB: false,
+    ma: ma[i], dev: ma[i] ? closes[i] / ma[i] - 1 : null,
+    blue: blue[i],
+    newBlue: tAnd(blue[i], tNot(i >= 1 ? blue[i - 1] : null)),
+    status: "不足", streak: null, streakLB: false, streak2: null,
     recent10: [], r3: false, r5: false, r10: false, signal: "不足",
+    bottomEvent: events.bottomEvent[i], turnUp: events.turnUp[i],
+    confirm: events.confirm[i],
+    confirmFrom: events.confirmFrom[i] != null ? bars[events.confirmFrom[i]][0] : null,
+    confirmHigh: events.confirmFrom[i] != null ? highs[events.confirmFrom[i]] : null,
+    turnDownHigh: events.turnDownHigh[i], volBreak: events.volBreak[i],
+    volRatio: events.volRatio[i], prevHigh20: events.prevHigh20[i],
+    dualLow: tAnd(lt(gg[i], 10), weeklyLive.ggLow),
+    dualLowClosed: tAnd(lt(gg[i], 10), weeklyClosed.ggLow),
+    spark: closes.slice(-20),
+    wgg: weeklyLive.gg, wDate: weeklyLive.date, wBlue: weeklyLive.blue,
+    wNewBlue: weeklyLive.newBlue, wTurnUp: weeklyLive.turnUp,
+    wTurnDownHigh: weeklyLive.turnDownHigh, wMa271: weeklyLive.ma271,
+    wSignal: weeklyLive.signal,
+    weekly_live: weeklyLive, weekly_closed: weeklyClosed,
     fLowRise: null, fExitUp: null, fStrong: null, fNearMa: null};
-  if (blue[i] === false) { row.status = "未蓝"; row.streak = 0; row.signal = "未蓝"; }
+  if (blue[i] === false) { row.status = "未蓝"; row.streak = 0; }
   else if (blue[i]) {
     row.status = blue[i - 1] === false ? "新变蓝" : "持续蓝";
     let s = 0, j = i;
     while (j >= 0 && blue[j]) { s++; j--; }
     row.streak = s; row.streakLB = j < 0 || blue[j] === null;
-    row.signal = row.ggDelta > 0 ? "初反" : "蓝底";
   }
+  if (row.streak !== null)
+    row.streak2 = row.streak >= 2 ? true
+      : (row.streak === 1 && row.streakLB ? null : false);
   const fresh = [];
-  for (let j = 1; j < bars.length; j++)
+  for (let j = 1; j < n; j++)
     if (blue[j] && blue[j - 1] === false) fresh.push(j);
   row.r3 = fresh.some(j => j > i - 3);
   row.r5 = fresh.some(j => j > i - 5);
   row.r10 = fresh.some(j => j > i - 10);
   row.recent10 = fresh.filter(j => j > i - 10).map(j => bars[j][0]).reverse();
-  // four extra filters, mirrors collect.py (tri-state, null = unknown)
   const prevBlue = i >= 1 ? blue[i - 1] : null;
   const maPrev20 = i >= 20 ? ma[i - 20] : null;
   if (gg[i] != null && row.prevGG != null)
     row.fLowRise = row.prevGG < 10 && gg[i] > row.prevGG;
   if (prevBlue != null && gg[i] != null && ma[i] != null)
-    row.fExitUp = prevBlue && gg[i] >= 10 && closes[i] > ma[i];
-  if (blue[i] != null && wgg != null && ma[i] != null && maPrev20 != null)
-    row.fStrong = blue[i] && wgg > 50 && ma[i] > maPrev20;
+    row.fExitUp = !!prevBlue && gg[i] >= 10 && closes[i] > ma[i];
+  if (blue[i] != null && weeklyLive.gg != null && ma[i] != null && maPrev20 != null)
+    row.fStrong = !!blue[i] && weeklyLive.gg > 50 && ma[i] > maPrev20;
   if (blue[i] != null && ma[i] != null)
-    row.fNearMa = blue[i] && closes[i] <= ma[i] * 1.1;
+    row.fNearMa = !!blue[i] && closes[i] <= ma[i] * 1.1;
+  row.signal = dailyLabel(row.confirm, row.turnUp, row.bottomEvent,
+    row.newBlue, blue[i], row.turnDownHigh, row.volBreak);
   const detail = {s: sym, date: last[0], bars: bars.slice(-60).map((b, k) => {
-    const j = bars.length - Math.min(60, bars.length) + k;
+    const j = n - Math.min(60, n) + k;
     return [b[0], b[1], b[2], b[3], b[4], b[5], gg[j], ma[j], blue[j]];
   })};
   return [row, detail];
@@ -822,16 +1216,31 @@ function parseImport(text) {
 
 /* ---------- export ---------- */
 function exportCSV() {
-  const src = mode === "import" ? "CSV 导入" : mode === "watch" ? "自选股票" : "市值榜";
-  const head = "来源,日期,代码,收盘价,涨跌幅,日 GG,周 GG,日线蓝底,MA271,偏离率,连蓝天数,近10日新蓝日期";
-  const lines = visibleRows().map(r => [
-    src, r.date || "", r.s, fmt2(r.close),
-    r.chg == null ? "" : (r.chg * 100).toFixed(2) + "%",
-    fmt2(r.gg), fmt2(r.wgg), r.status, fmt2(r.ma),
-    r.dev == null ? "" : (r.dev * 100).toFixed(2) + "%",
-    r.streak == null ? "" : r.streak,
-    r.recent10.length ? r.recent10.join(";") : "—",
-  ].join(","));
+  const src = scope === "import" ? "CSV 导入" : scope === "watch" ? "自选股票"
+    : scope === "custom" ? "自定义代码" : "市值前" + scope;
+  const head = ["来源","名次","代码","名称","日期","收盘价","涨跌幅","日GG","昨GG",
+    "周GG","日线蓝底","状态","日线信号","底部变蓝","初反","确认","高位拐头向下",
+    "放量突破","日周双低","MA271","偏离率","连蓝天数","近10日新蓝日期","周线日期",
+    "周线蓝底","周线信号","低位回升","向上退蓝","强势回调","长期均线附近"].join(",");
+  const triCsv = v => v === true ? "是" : v === false ? "否" : "未知";
+  const lines = visibleRows().map(r => {
+    const w = W(r);
+    return [src, r.rank == null ? "" : r.rank, r.s,
+      `"${String(r.name || "").replace(/"/g, '""')}"`, r.date || "",
+      fmt2(r.close), r.chg == null ? "" : (r.chg * 100).toFixed(2) + "%",
+      fmt2(r.gg), fmt2(r.prevGG), fmt2(w.gg),
+      triCsv(r.blue !== undefined ? tri(r.blue) : isBlue(r) ? true : null),
+      r.status || "", daySignal(r), triCsv(tri(r.bottomEvent)),
+      triCsv(tri(r.turnUp)), triCsv(tri(r.confirm)),
+      triCsv(tri(r.turnDownHigh)), triCsv(tri(r.volBreak)),
+      triCsv(dualLowOf(r)), fmt2(r.ma),
+      r.dev == null ? "" : (r.dev * 100).toFixed(2) + "%",
+      r.streak == null ? "" : r.streak,
+      r.recent10 && r.recent10.length ? r.recent10.join(";") : "—",
+      w.date || "", triCsv(tri(w.blue)), w.signal || "未知",
+      triCsv(tri(r.fLowRise)), triCsv(tri(r.fExitUp)),
+      triCsv(tri(r.fStrong)), triCsv(tri(r.fNearMa))].join(",");
+  });
   const blob = new Blob(["\uFEFF" + head + "\n" + lines.join("\n")],
                         {type: "text/csv;charset=utf-8"});
   const a = document.createElement("a");
@@ -839,6 +1248,28 @@ function exportCSV() {
   a.download = `gg-market-${snapshot ? snapshot.targetSession : "import"}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
+}
+
+/* ---------- presets (localStorage) ---------- */
+const PRESET_KEY = "gg-market-presets-v15";
+function loadPresets() {
+  try { return JSON.parse(localStorage.getItem(PRESET_KEY)) || []; }
+  catch (e) { return []; }
+}
+function savePresets(p) {
+  try { localStorage.setItem(PRESET_KEY, JSON.stringify(p)); return true; }
+  catch (e) { return false; }
+}
+function renderPresets() {
+  const p = loadPresets();
+  $("presetSel").innerHTML = p.length
+    ? p.map(x => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join("")
+    : `<option value="">（无已保存方案）</option>`;
+}
+function clearCombo() {
+  combo.clear(); devMin = null; devMax = null;
+  $("devMin").value = ""; $("devMax").value = "";
+  renderAll();
 }
 
 /* ---------- wiring ---------- */
@@ -857,7 +1288,7 @@ $("refreshBtn").addEventListener("click", async () => {
     const d = await loadSnapshot();
     const changed = !snapshot || d.generatedAt !== snapshot.generatedAt;
     snapshot = d; detailCache = {};
-    if (mode === "import") { mode = "market"; $("scopeSel").value = "market"; }
+    if (scope === "import") { scope = "500"; $("scopeSel").value = "500"; }
     renderAll();
     renderStatus(changed ? "已更新" : "已是最新");
     btn.textContent = changed ? "已更新" : "已是最新";
@@ -870,23 +1301,115 @@ $("refreshBtn").addEventListener("click", async () => {
 });
 
 $("scopeSel").addEventListener("change", e => {
-  mode = e.target.value;
-  $("watchRow").classList.toggle("on", mode === "watch");
-  if (mode === "watch") applyWatch();
+  scope = e.target.value;
+  $("watchRow").classList.toggle("on", scope === "watch");
+  $("customRow").classList.toggle("on", scope === "custom");
+  if (scope === "watch") applyWatch();
+  if (scope === "custom") applyCustom();
   renderAll();
 });
+$("closedOnly").addEventListener("change", e => {
+  closedOnly = e.target.checked;
+  renderAll();
+});
+function parseCodes(text) {
+  return [...new Set(text.split(/[,，\s]+/)
+    .map(s => s.trim().toUpperCase()).filter(Boolean))];
+}
+function knownSet() {
+  return new Set(snapshot
+    ? (snapshot.rows || []).concat(snapshot.extraRows || []).map(r => r.s) : []);
+}
 function applyWatch() {
-  const codes = $("watchInput").value.split(/[,，\s]+/)
-    .map(s => s.trim().toUpperCase()).filter(Boolean);
+  const codes = parseCodes($("watchInput").value);
   watchSet = new Set(codes);
-  const have = new Set(snapshot
-    ? snapshot.rows.concat(snapshot.extraRows || []).map(r => r.s) : []);
+  const have = knownSet();
   const missing = codes.filter(c => !have.has(c));
   $("watchNote").textContent = missing.length
-    ? `不在市值前 500 名单：${missing.join(", ")}（可导入日线查看）` : "";
+    ? `不在母池名单：${missing.join(", ")}（可导入日线查看）` : "";
   try { localStorage.setItem("gg-market-watch", $("watchInput").value); } catch (e) {}
 }
 $("watchApply").addEventListener("click", () => { applyWatch(); renderAll(); });
+function applyCustom() {
+  let codes = parseCodes($("customInput").value);
+  const over = codes.length > 100;
+  if (over) codes = codes.slice(0, 100);
+  customSet = new Set(codes);
+  const have = knownSet();
+  const missing = codes.filter(c => !have.has(c));
+  const notes = [];
+  if (over) notes.push("超过 100 只，只取前 100 只");
+  if (codes.length)
+    notes.push(`自定义 ${codes.length} · 母池覆盖 ${codes.length - missing.length} · 未覆盖 ${missing.length}`);
+  if (missing.length)
+    notes.push(`未覆盖：${missing.join(", ")}（可用导入日线查看）`);
+  $("customNote").textContent = notes.join("；");
+  try { localStorage.setItem("gg-market-custom", $("customInput").value); } catch (e) {}
+}
+$("customApply").addEventListener("click", () => { applyCustom(); renderAll(); });
+
+$("comboToggle").addEventListener("click", () => {
+  const box = $("comboBox");
+  const open = box.classList.toggle("open");
+  $("comboToggle").setAttribute("aria-expanded", String(open));
+  $("comboToggle").textContent = open ? "组合筛选 ▾" : "组合筛选 ▸";
+});
+const devChanged = () => {
+  const a = $("devMin").value.trim(), b = $("devMax").value.trim();
+  devMin = a === "" || !isFinite(+a) ? null : +a;
+  devMax = b === "" || !isFinite(+b) ? null : +b;
+  if (devMin != null && devMax != null && devMin > devMax)
+    $("presetNote").textContent = "偏离率最小值大于最大值，结果为空";
+  else $("presetNote").textContent = "";
+  renderAll();
+};
+$("devMin").addEventListener("change", devChanged);
+$("devMax").addEventListener("change", devChanged);
+$("comboClear").addEventListener("click", clearCombo);
+$("comboClearTop").addEventListener("click", clearCombo);
+$("presetSave").addEventListener("click", () => {
+  const name = $("presetName").value.trim();
+  if (!name) { $("presetNote").textContent = "先填方案名称"; return; }
+  const p = loadPresets().filter(x => x.name !== name);
+  p.push({name, scope: ["500","1000","1500","custom","watch"].includes(scope) ? scope : "500",
+    custom: $("customInput").value, watch: $("watchInput").value,
+    closedOnly, combo: [...combo], devMin, devMax, chip});
+  if (!savePresets(p)) {
+    $("presetNote").textContent = "本机存储不可用，方案仅本次有效";
+    return;
+  }
+  renderPresets();
+  $("presetSel").value = name;
+  $("presetNote").textContent = `已保存方案「${name}」`;
+});
+$("presetLoad").addEventListener("click", () => {
+  const name = $("presetSel").value;
+  const p = loadPresets().find(x => x.name === name);
+  if (!p) { $("presetNote").textContent = "没有可载入的方案"; return; }
+  scope = p.scope || "500"; $("scopeSel").value = scope;
+  $("watchRow").classList.toggle("on", scope === "watch");
+  $("customRow").classList.toggle("on", scope === "custom");
+  if (p.custom != null) $("customInput").value = p.custom;
+  if (p.watch != null) $("watchInput").value = p.watch;
+  if (scope === "watch") applyWatch();
+  if (scope === "custom") applyCustom();
+  closedOnly = !!p.closedOnly; $("closedOnly").checked = closedOnly;
+  combo = new Set((p.combo || []).filter(k => COMBO.some(c => c[0] === k)));
+  devMin = p.devMin ?? null; devMax = p.devMax ?? null;
+  $("devMin").value = devMin == null ? "" : devMin;
+  $("devMax").value = devMax == null ? "" : devMax;
+  chip = CHIPS.some(c => c[0] === p.chip) ? p.chip : "all";
+  search = ""; $("search").value = "";
+  $("presetNote").textContent = `已载入方案「${name}」`;
+  renderAll();
+});
+$("presetDelete").addEventListener("click", () => {
+  const name = $("presetSel").value;
+  if (!name) return;
+  savePresets(loadPresets().filter(x => x.name !== name));
+  renderPresets();
+  $("presetNote").textContent = `已删除方案「${name}」`;
+});
 
 let searchTimer = null;
 $("search").addEventListener("input", e => {
@@ -904,8 +1427,9 @@ $("importFile").addEventListener("change", async e => {
     const [rows, details] = parseImport(await f.text());
     importRows = rows; importDetails = details;
     $("importOpt").disabled = false;
-    mode = "import"; $("scopeSel").value = "import";
+    scope = "import"; $("scopeSel").value = "import";
     $("watchRow").classList.remove("on");
+    $("customRow").classList.remove("on");
     chip = "all"; search = ""; $("search").value = "";
     selected = null;
     renderAll();
@@ -925,17 +1449,21 @@ window.addEventListener("resize", () => {
   try {
     const saved = localStorage.getItem("gg-market-watch");
     if (saved) $("watchInput").value = saved;
+    const savedCustom = localStorage.getItem("gg-market-custom");
+    if (savedCustom) $("customInput").value = savedCustom;
   } catch (e) {}
+  renderPresets();
   try {
     snapshot = await loadSnapshot();
-    const fresh = snapshot.rows.find(r => r.status === "新变蓝");
+    const fresh = snapshot.rows.find(r => isFresh(r));
     selected = fresh ? fresh.s : null;
     renderAll();
   } catch (e) {
     $("statusLine").textContent = "暂无已收盘数据 · 可导入日线";
-    renderCards(); renderChips(); renderHead(); renderTable();
+    renderCards(); renderChips(); renderCombo(); renderHead(); renderTable();
   }
 })();
+
 </script>
 </body>
 </html>
