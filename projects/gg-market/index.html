@@ -432,7 +432,10 @@ function renderStatus(extra) {
     const partial = valid < listed ? ` · <b>部分</b>` : "";
     const pool = ["500","1000","1500"].includes(scope)
       ? `市值前 ${scope}` : scope === "custom" ? "自定义代码" : "自选股票";
-    el.innerHTML = `${pool} · 交易日 <b>${esc(snapshot.targetSession)}</b>（美东）${partial} · 名单 ${listed} · 有效 ${valid} · 日 GG ${c.dayGG} · 周 GG ${c.weekGG} · 跳过 ${c.skipped}`;
+    const sr = scopedRows();
+    const dGG = sr.filter(r => r.gg != null).length;
+    const wGG = sr.filter(r => W(r).gg != null).length;
+    el.innerHTML = `${pool} · 交易日 <b>${esc(snapshot.targetSession)}</b>（美东）${partial} · 名单 ${listed} · 有效 ${valid} · 日 GG ${dGG} · 周 GG ${wGG} · 跳过 ${listed - valid}`;
     $("footLine").textContent =
       `日线近 2 年切片算 GG/信号、长历史算周 MA271 · 股票池 ${snapshot.universeSource}（${snapshot.universeAsOf}） · 行情 ${snapshot.barsSource} · 美元计价 · 周线${closedOnly ? "只看已收盘周" : "含本周已收盘交易日（暂定）"} · 快照生成 ${String(snapshot.generatedAt).replace("T", " ").replace("Z", " UTC")}`;
   }
